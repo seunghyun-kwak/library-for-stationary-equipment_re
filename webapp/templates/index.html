@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}설비 목록 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+  border-radius: 14px; padding: 32px 36px; margin-bottom: 24px;
+  color: #fff; display: flex; align-items: center; gap: 32px;
+}
+.page-hero .hero-text h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.page-hero .hero-text p  { font-size: 13px; color: #bbb; }
+.page-hero .hero-stats    { margin-left: auto; display: flex; gap: 24px; }
+.stat-box { text-align: center; background: rgba(255,255,255,.08); border-radius: 10px; padding: 14px 22px; }
+.stat-box .num { font-size: 28px; font-weight: 700; color: #e8521a; }
+.stat-box .lbl { font-size: 11px; color: #bbb; margin-top: 2px; }
+
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.eq-card {
+  background: #fff; border-radius: 12px; padding: 20px 22px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  border-left: 4px solid #e8521a;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  display: block;
+}
+.eq-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.eq-card .eq-id   { font-size: 18px; font-weight: 700; color: #e8521a; }
+.eq-card .eq-name { font-size: 14px; font-weight: 600; color: #333; margin: 4px 0 10px; }
+.eq-card .eq-meta { font-size: 12px; color: #888; display: flex; flex-wrap: wrap; gap: 10px; }
+.eq-card .eq-meta span::before { content: "· "; }
+.eq-card .eq-meta span:first-child::before { content: ""; }
+.eq-card .eq-counts {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid #f0f2f5;
+  display: flex; gap: 12px;
+}
+.count-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: #666;
+}
+.count-pill .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.dot-ecms { background: #1a7abf; }
+.dot-ncr  { background: #c0392b; }
+.dot-maps { background: #1e8c3a; }
+
+.filter-bar { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.filter-bar .search-wrap { flex: 1; max-width: 360px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="hero-text">
+    <h1>⚙️ 고정기계 검사이력 관리시스템</h1>
+    <p>ECMS · NCR · MAPS 검사보고서를 통합하여 설비별 이력을 조회하고 보고서를 생성합니다.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-box">
+      <div class="num">{{ equipments|length }}</div>
+      <div class="lbl">등록 설비</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">{{ equipments|map(attribute='history')|map('length')|sum }}</div>
+      <div class="lbl">ECMS 이력</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">{{ equipments|map(attribute='ncr')|map('length')|sum }}</div>
+      <div class="lbl">NCR 건수</div>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="설비코드 또는 설비명 검색...">
+  </div>
+</div>
+
+<div class="eq-grid" id="eqGrid">
+  {% for eq in equipments %}
+  <a class="eq-card" href="/equipment/{{ eq.id }}" data-search="{{ eq.id }} {{ eq.name }} {{ eq.unit }}">
+    <div class="eq-id">{{ eq.id }}</div>
+    <div class="eq-name">{{ eq.name }}</div>
+    <div class="eq-meta">
+      <span>{{ eq.plant }}</span>
+      <span>{{ eq.unit }}</span>
+      <span>{{ eq.design_data.fluid }}</span>
+    </div>
+    <div class="eq-counts">
+      <div class="count-pill"><span class="dot dot-ecms"></span>ECMS {{ eq.history|length }}건</div>
+      <div class="count-pill"><span class="dot dot-ncr"></span>NCR {{ eq.ncr|length }}건</div>
+      <div class="count-pill"><span class="dot dot-maps"></span>MAPS {{ eq.reports|length }}건</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.eq-card').forEach(card => {
+    const text = card.dataset.search.toLowerCase();
+    card.style.display = text.includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

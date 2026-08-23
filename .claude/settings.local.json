@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(try { $r = Invoke-WebRequest \"http://localhost:5000/equipment/U1-DA2302A\" -UseBasicParsing -TimeoutSec 5; Write-Host \"HTTP $\\($r.StatusCode\\)\"; if \\($r.Content -match 'EDISON'\\) { Write-Host \"EDISON 섹션 있음\" } else { Write-Host \"EDISON 섹션 없음\" } } catch { Write-Host \"에러: $_\" })",
+      "PowerShell(Start-Sleep -Seconds 3; try { $r = Invoke-WebRequest \"http://localhost:5000/equipment/U1-DA2302A\" -UseBasicParsing -TimeoutSec 5; Write-Host \"HTTP $\\($r.StatusCode\\)\"; if \\($r.Content -match 'EDISON'\\) { Write-Host \"EDISON 섹션 있음\" } else { Write-Host \"EDISON 섹션 없음\" } } catch { Write-Host \"에러: $_\"; Get-Content \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_error.txt\" -Tail 10 })",
+      "Bash(py *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/equipment/U1-DA2302A)",
+      "PowerShell(Start-Process -FilePath \"py\" -ArgumentList \"webapp\\\\app.py\" -WorkingDirectory \"D:\\\\Cowork\\\\library_for_stationary_equipment\" -RedirectStandardOutput \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_out.txt\" -RedirectStandardError \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_err.txt\" -NoNewWindow; Start-Sleep -Seconds 3; Get-Content \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_err.txt\")",
+      "PowerShell(Start-Process -FilePath \"D:\\\\Cowork\\\\python.exe\" -ArgumentList \"webapp\\\\app.py\" -WorkingDirectory \"D:\\\\Cowork\\\\library_for_stationary_equipment\" -RedirectStandardOutput \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_out.txt\" -RedirectStandardError \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_err.txt\" -NoNewWindow; Start-Sleep -Seconds 3; Get-Content \"D:\\\\Cowork\\\\library_for_stationary_equipment\\\\System\\\\app_err.txt\")",
+      "PowerShell(\\(Get-Command py\\).Source)"
+    ]
+  }
+}

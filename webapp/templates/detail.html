@@ -1,0 +1,706 @@
+{% extends "base.html" %}
+{% block title %}{{ eq.id }} — 고정기계 검사이력{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ── 설비 헤더 ── */
+.eq-header {
+  background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+  border-radius: 14px; padding: 28px 32px; margin-bottom: 24px; color: #fff;
+  display: flex; align-items: flex-start; gap: 32px;
+}
+.eq-header .eq-main { flex: 1; }
+.eq-header .eq-id   { font-size: 26px; font-weight: 800; color: #e8521a; }
+.eq-header .eq-name { font-size: 16px; font-weight: 600; margin: 4px 0 10px; }
+.eq-header .eq-unit { font-size: 13px; color: #bbb; }
+.eq-header .eq-actions { display: flex; gap: 10px; align-items: center; }
+
+/* ── Design Data 표 ── */
+.design-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.design-table th {
+  background: #f7f8fa; font-weight: 600; color: #555;
+  padding: 8px 12px; text-align: left; white-space: nowrap;
+  border: 1px solid #eee; width: 160px;
+}
+.design-table td { padding: 8px 12px; border: 1px solid #eee; color: #333; }
+
+/* ── 필터 탭 ── */
+.filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 2px solid transparent; background: #fff;
+  transition: all .15s; color: #666;
+}
+.tab-btn:hover { border-color: #e8521a; color: #e8521a; }
+.tab-btn.active { background: #e8521a; color: #fff; border-color: #e8521a; }
+.tab-btn .cnt {
+  background: rgba(0,0,0,.12); border-radius: 10px;
+  padding: 1px 7px; font-size: 11px; margin-left: 4px;
+}
+.tab-btn.active .cnt { background: rgba(255,255,255,.25); }
+.btn-report {
+  margin-left: auto;
+  background: #e9fbe9; color: #1e8c3a;
+  border: 2px solid #1e8c3a44;
+}
+.btn-report:hover { background: #1e8c3a; color: #fff; }
+.btn-report.active { background: #1e8c3a; color: #fff; }
+
+.btn-upload {
+  background: #eef3ff; color: #2255cc;
+  border: 2px solid #2255cc44; margin-left: 8px;
+}
+.btn-upload:hover { background: #2255cc; color: #fff; }
+.btn-upload.active { background: #2255cc; color: #fff; }
+
+/* ── 업로드 섹션 ── */
+.upload-section { display: none; }
+.upload-section.show { display: block; }
+
+.drop-zone {
+  border: 2px dashed #c0cfe8; border-radius: 12px;
+  padding: 40px 24px; text-align: center;
+  background: #f7f9ff; margin-bottom: 20px;
+  transition: border-color .15s, background .15s; cursor: pointer;
+}
+.drop-zone.dragover { border-color: #2255cc; background: #eef3ff; }
+.drop-zone .dz-icon { font-size: 36px; margin-bottom: 10px; }
+.drop-zone .dz-text { font-size: 14px; color: #555; font-weight: 600; }
+.drop-zone .dz-hint { font-size: 12px; color: #999; margin-top: 6px; }
+.drop-zone input[type=file] { display: none; }
+
+.upload-list { display: flex; flex-direction: column; gap: 8px; }
+.upload-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid #eee; border-radius: 10px;
+  padding: 10px 14px;
+}
+.upload-item .up-icon { font-size: 22px; flex-shrink: 0; }
+.upload-item .up-info { flex: 1; min-width: 0; }
+.upload-item .up-name { font-size: 13px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upload-item .up-meta { font-size: 11px; color: #999; margin-top: 2px; }
+.upload-item .up-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.btn-del { background: #fdecea; color: #c0392b; border: none; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.btn-del:hover { background: #c0392b; color: #fff; }
+.upload-empty { text-align: center; color: #bbb; font-size: 13px; padding: 20px; }
+
+/* ── 보고서 양식 섹션 ── */
+.report-section { display: none; }
+.report-section.show { display: block; }
+.report-section-title {
+  font-size: 13px; font-weight: 700; color: #555;
+  margin: 20px 0 10px; padding-left: 10px;
+  border-left: 3px solid #1e8c3a;
+}
+.form-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;
+}
+.form-card {
+  background: #f7f8fa; border-radius: 10px; border: 1px solid #eee;
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  transition: background .15s, border-color .15s;
+}
+.form-card:hover { background: #fff; border-color: #1e8c3a44; }
+.form-card.disabled { opacity: .4; }
+.form-card .form-icon { font-size: 22px; flex-shrink: 0; }
+.form-card .form-info { flex: 1; min-width: 0; }
+.form-card .form-name {
+  font-size: 12px; font-weight: 600; color: #222;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.form-card .form-meta { font-size: 11px; color: #999; margin-top: 2px; }
+.disabled-badge {
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px;
+  background: #fdecea; color: #c0392b; margin-left: 5px;
+}
+
+/* ── 검색창 ── */
+.timeline-controls { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.timeline-controls .search-wrap { flex: 1; max-width: 400px; }
+
+/* ── 타임라인 ── */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: ""; position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(180deg, #e8521a, #dde);
+}
+
+.tl-item {
+  position: relative; margin-bottom: 20px;
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+.tl-dot {
+  position: absolute; left: -27px; top: 16px;
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 2px currentColor;
+}
+.tl-dot.ecms { color: #1a7abf; background: #1a7abf; }
+.tl-dot.ncr  { color: #c0392b; background: #c0392b; }
+.tl-dot.maps { color: #1e8c3a; background: #1e8c3a; }
+
+.tl-card {
+  background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  border: 1px solid #f0f2f5;
+  transition: box-shadow .15s;
+}
+.tl-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+
+.tl-card-head {
+  padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+  cursor: pointer; user-select: none;
+}
+.tl-card-head .date { font-size: 12px; color: #888; min-width: 90px; }
+.tl-card-head .title { flex: 1; font-weight: 600; font-size: 13px; color: #222; }
+.tl-card-head .result-badge { margin-left: auto; }
+.tl-card-head .chevron {
+  font-size: 11px; color: #aaa; transition: transform .2s; margin-left: 6px;
+}
+.tl-card-head.open .chevron { transform: rotate(180deg); }
+
+.tl-card-body {
+  display: none; padding: 0 18px 16px;
+  border-top: 1px solid #f0f2f5;
+}
+.tl-card-body.show { display: block; }
+
+.tl-content { font-size: 12.5px; line-height: 1.8; color: #444; white-space: pre-wrap; margin: 10px 0; }
+
+/* ── 이미지 그리드 ── */
+.img-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.img-grid img {
+  height: 140px; width: auto; max-width: 200px;
+  object-fit: cover; border-radius: 8px; cursor: pointer;
+  border: 1px solid #eee; transition: transform .15s;
+}
+.img-grid img:hover { transform: scale(1.04); }
+
+/* ── NCR 상태 표시 ── */
+.ncr-status-bar {
+  display: flex; gap: 12px; padding: 10px 0; margin-bottom: 8px;
+}
+.ncr-section { font-size: 12px; }
+.ncr-section strong { display: block; color: #888; margin-bottom: 3px; font-size: 11px; text-transform: uppercase; }
+
+/* ── 다운로드 버튼 ── */
+.tl-card-foot {
+  padding: 8px 18px 12px;
+  display: flex; gap: 8px;
+}
+
+/* ── 라이트박스 ── */
+#lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.85); z-index: 999;
+  align-items: center; justify-content: center;
+}
+#lightbox.show { display: flex; }
+#lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+#lightbox .close {
+  position: absolute; top: 20px; right: 28px;
+  color: #fff; font-size: 32px; cursor: pointer;
+}
+
+/* ── 빈 상태 ── */
+.empty-state { text-align: center; padding: 60px 20px; color: #bbb; font-size: 14px; }
+.empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+
+/* ── 레이아웃 ── */
+.layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.sidebar { position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; }
+
+/* ── 도면 목록 ── */
+.drawing-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.drawing-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  background: #f7f8fa; border: 1px solid #eee;
+  transition: background .15s;
+}
+.drawing-item:hover { background: #fff3ee; border-color: #e8521a33; }
+.drawing-icon { font-size: 18px; flex-shrink: 0; }
+.drawing-info { flex: 1; min-width: 0; }
+.drawing-name { font-size: 11.5px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawing-meta { font-size: 10.5px; color: #999; margin-top: 1px; }
+.drawing-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ── PDF 뷰어 모달 ── */
+#pdfModal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 1000;
+  flex-direction: column;
+}
+#pdfModal.show { display: flex; }
+.pdf-modal-head {
+  background: #1a1a2e; color: #fff;
+  padding: 12px 20px; display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.pdf-modal-head .pdf-title { flex: 1; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdf-modal-head .pdf-dl { color: #e8521a; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.pdf-modal-head .pdf-close { font-size: 22px; cursor: pointer; color: #aaa; margin-left: 8px; line-height: 1; }
+.pdf-modal-head .pdf-close:hover { color: #fff; }
+#pdfFrame { flex: 1; border: none; background: #555; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 설비 헤더 -->
+<div class="eq-header">
+  <div class="eq-main">
+    <div class="eq-id">{{ eq.id }}</div>
+    <div class="eq-name">{{ eq.name }}</div>
+    <div class="eq-unit">{{ eq.plant }} · {{ eq.unit }}</div>
+  </div>
+  <div class="eq-actions">
+    <a href="/" class="btn btn-secondary">← 목록으로</a>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- 사이드바: Design Data -->
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-title"><span class="icon">📐</span> Design Data</div>
+      <table class="design-table">
+        {% set dd = eq.design_data %}
+        <tr><th>설계압력</th><td>{{ dd.design_pressure }}</td></tr>
+        <tr><th>운전압력</th><td>{{ dd.oper_pressure }}</td></tr>
+        <tr><th>설계온도</th><td>{{ dd.design_temp }}</td></tr>
+        <tr><th>운전온도</th><td>{{ dd.oper_temp }}</td></tr>
+        <tr><th>재질</th><td>{{ dd.material }}</td></tr>
+        <tr><th>두께</th><td>{{ dd.thickness }}</td></tr>
+        <tr><th>유체</th><td>{{ dd.fluid }}</td></tr>
+        <tr><th>용량</th><td>{{ dd.capacity }}</td></tr>
+        <tr><th>부식여유</th><td>{{ dd.corr_allow }}</td></tr>
+      </table>
+    </div>
+
+    <!-- 이력 요약 -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> 이력 요약</div>
+      <table class="design-table">
+        <tr><th>ECMS 이력</th><td>{{ eq.history|length }}건</td></tr>
+        <tr><th>NCR</th><td>{{ eq.ncr|length }}건</td></tr>
+        <tr><th>MAPS 보고서</th><td>{{ eq.reports|length }}건</td></tr>
+        <tr><th>조치 완료</th><td>{{ eq.ncr|selectattr('status','eq','조치완료')|list|length }}건</td></tr>
+        <tr><th>조치 필요</th><td>{{ eq.ncr|selectattr('status','eq','미조치')|list|length }}건</td></tr>
+      </table>
+    </div>
+
+    <!-- EDISON 도면 목록 -->
+    {% if drawings %}
+    <div class="card">
+      <div class="card-title"><span class="icon">📐</span> EDISON 도면 <span style="font-size:12px;color:#aaa;font-weight:400;margin-left:4px;">{{ drawings|length }}건</span></div>
+      <ul class="drawing-list">
+        {% for d in drawings %}
+        <li class="drawing-item">
+          <span class="drawing-icon">📄</span>
+          <div class="drawing-info">
+            <div class="drawing-name" title="{{ d.filename }}">{{ d.filename }}</div>
+            <div class="drawing-meta">{{ d.size_kb }} KB</div>
+          </div>
+          <div class="drawing-btns">
+            <button class="btn btn-primary btn-sm" onclick="openPdf('{{ d.filename|urlencode }}', '{{ d.filename }}')">열기</button>
+            <a href="/download/edison/{{ d.filename|urlencode }}" class="btn btn-secondary btn-sm" title="다운로드">⬇</a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 메인: 타임라인 -->
+  <div class="main-content">
+    <div class="card" style="padding-bottom:8px;">
+      <div class="card-title"><span class="icon">📋</span> 검사이력 타임라인</div>
+
+      <!-- 필터 탭 -->
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">
+          전체 <span class="cnt">{{ timeline|length }}</span>
+        </button>
+        <button class="tab-btn" data-filter="ECMS">
+          ECMS <span class="cnt">{{ eq.history|length }}</span>
+        </button>
+        <button class="tab-btn" data-filter="NCR">
+          NCR <span class="cnt">{{ eq.ncr|length }}</span>
+        </button>
+        <button class="tab-btn" data-filter="MAPS">
+          MAPS 보고서 <span class="cnt">{{ eq.reports|length }}</span>
+        </button>
+        <button class="btn btn-report" id="reportToggleBtn" onclick="toggleSection('report', this)">
+          📝 보고서 작성
+        </button>
+        <button class="btn btn-upload" id="uploadToggleBtn" onclick="toggleSection('upload', this)">
+          ⬆ 보고서 업로드
+        </button>
+      </div>
+
+      <!-- 검색 -->
+      <div class="timeline-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="tlSearch" placeholder="날짜, 내용, 검사결과 검색...">
+        </div>
+      </div>
+
+      <!-- 보고서 양식 섹션 -->
+      <div class="report-section" id="reportSection">
+        {% if sheet_forms %}
+        <div class="report-section-title">검사 Sheet (설비 유형별)</div>
+        <div class="form-grid">
+          {% for f in sheet_forms %}
+          <div class="form-card {% if f.disabled %}disabled{% endif %}">
+            <span class="form-icon">📄</span>
+            <div class="form-info">
+              <div class="form-name" title="{{ f.filename }}">
+                {{ f.filename | replace('.docx','') }}
+                {% if f.disabled %}<span class="disabled-badge">사용금지</span>{% endif %}
+              </div>
+              <div class="form-meta">{{ f.size_kb }} KB</div>
+            </div>
+            {% if not f.disabled %}
+            <a href="/generate/{{ eq.id }}/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm" title="설비 정보 자동완성 후 다운로드">⬇</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if ncr_forms %}
+        <div class="report-section-title">NCR 양식</div>
+        <div class="form-grid">
+          {% for f in ncr_forms %}
+          <div class="form-card">
+            <span class="form-icon">⚠️</span>
+            <div class="form-info">
+              <div class="form-name" title="{{ f.filename }}">{{ f.filename | replace('.docx','') }}</div>
+              <div class="form-meta">{{ f.size_kb }} KB</div>
+            </div>
+            <a href="/generate/{{ eq.id }}/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm" title="설비 정보 자동완성 후 다운로드">⬇</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if etc_forms %}
+        <div class="report-section-title">기타 양식</div>
+        <div class="form-grid">
+          {% for f in etc_forms %}
+          <div class="form-card">
+            <span class="form-icon">📋</span>
+            <div class="form-info">
+              <div class="form-name" title="{{ f.filename }}">{{ f.filename | replace('.docx','') }}</div>
+              <div class="form-meta">{{ f.size_kb }} KB</div>
+            </div>
+            <a href="/generate/{{ eq.id }}/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm" title="설비 정보 자동완성 후 다운로드">⬇</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 업로드 섹션 -->
+      <div class="upload-section" id="uploadSection">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="dz-icon">📂</div>
+          <div class="dz-text">클릭하거나 파일을 여기에 끌어다 놓으세요</div>
+          <div class="dz-hint">docx · pdf · xlsx · png · jpg · hwp 허용</div>
+          <input type="file" id="fileInput" multiple
+                 accept=".docx,.pdf,.xlsx,.xls,.png,.jpg,.jpeg,.hwp">
+        </div>
+        <div class="upload-list" id="uploadList"></div>
+      </div>
+
+      <!-- 타임라인 -->
+      <div class="timeline" id="timeline">
+        {% for item in timeline %}
+        <div class="tl-item"
+             data-source="{{ item.source_type }}"
+             data-text="{{ (item.title ~ ' ' ~ item.get('content','') ~ ' ' ~ item.get('result','') ~ ' ' ~ item.get('status',''))|lower }}">
+
+          <!-- 도트 -->
+          <div class="tl-dot {{ item.source_type|lower }}"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">{{ item.date }}</span>
+
+              <!-- 소스 배지 -->
+              {% if item.source_type == 'ECMS' %}
+                <span class="badge badge-ecms">ECMS</span>
+              {% elif item.source_type == 'NCR' %}
+                <span class="badge badge-ncr">NCR</span>
+              {% else %}
+                <span class="badge badge-maps">MAPS</span>
+              {% endif %}
+
+              <span class="title">
+                {% if item.source_type == 'ECMS' %}
+                  {{ item.get('type','') }} · {{ item.title[:60] }}
+                {% elif item.source_type == 'NCR' %}
+                  {{ item.title[:70] }}
+                {% else %}
+                  {{ item.title[:70] }}
+                {% endif %}
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                {% if item.source_type == 'ECMS' %}
+                  {% if item.result == '양호' %}
+                    <span class="badge badge-good">양호</span>
+                  {% elif item.result == '조치필요' %}
+                    <span class="badge badge-bad">조치필요</span>
+                  {% elif item.result == '이상' %}
+                    <span class="badge badge-warn">이상</span>
+                  {% endif %}
+                {% elif item.source_type == 'NCR' %}
+                  {% if item.status == '조치완료' %}
+                    <span class="badge badge-done">조치완료</span>
+                  {% elif item.status == '임시조치' %}
+                    <span class="badge badge-tmp">임시조치</span>
+                  {% else %}
+                    <span class="badge badge-open">미조치</span>
+                  {% endif %}
+                {% elif item.type == 'NCR' %}
+                  <span class="badge badge-ncr">NCR</span>
+                {% else %}
+                  <span class="badge badge-maps">보고서</span>
+                {% endif %}
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              {% if item.source_type == 'ECMS' %}
+                <div class="tl-content">{{ item.content }}</div>
+                {% if item.images %}
+                <div class="img-grid">
+                  {% for img in item.images %}
+                  <img src="{{ img }}" alt="검사사진" onclick="openLightbox(this.src)">
+                  {% endfor %}
+                </div>
+                {% endif %}
+
+              {% elif item.source_type == 'NCR' %}
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>{{ item.problem[:300] }}
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>{{ item.cause[:150] }}
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>{{ item.action[:150] }}
+                  </div>
+                </div>
+                {% if item.result %}
+                <div class="ncr-section" style="margin-top:8px; padding:10px; background:#f7f8fa; border-radius:8px;">
+                  <strong>✅ 조치결과</strong>{{ item.result[:300] }}
+                </div>
+                {% endif %}
+
+              {% else %}
+                <div class="tl-content">{{ item.summary }}</div>
+              {% endif %}
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            {% if item.source_type == 'NCR' and item.file %}
+            <div class="tl-card-foot">
+              <a href="/download/ncr/{{ item.file }}" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            {% elif item.source_type == 'MAPS' and item.file %}
+            <div class="tl-card-foot">
+              <a href="/download/maps/{{ item.file }}" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <div>이력 데이터가 없습니다.</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 라이트박스 -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span class="close">✕</span>
+  <img id="lightboxImg" src="">
+</div>
+
+<!-- PDF 뷰어 모달 -->
+<div id="pdfModal">
+  <div class="pdf-modal-head">
+    <span style="font-size:18px;">📄</span>
+    <span class="pdf-title" id="pdfTitle"></span>
+    <a id="pdfDlLink" href="#" class="pdf-dl">⬇ 다운로드</a>
+    <span class="pdf-close" onclick="closePdf()">✕</span>
+  </div>
+  <iframe id="pdfFrame" src=""></iframe>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── 카드 토글 ──────────────────────────────────────────────────────
+function toggleCard(head) {
+  head.classList.toggle('open');
+  head.nextElementSibling.classList.toggle('show');
+}
+
+// ── 탭 전환 ──────────────────────────────────────────────────────
+const timeline      = document.getElementById('timeline');
+const tlSearch      = document.querySelector('.timeline-controls');
+const reportSection = document.getElementById('reportSection');
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    showTimeline();
+  });
+});
+
+const uploadSection = document.getElementById('uploadSection');
+const EQ_ID = "{{ eq.id }}";
+
+function toggleSection(type, btn) {
+  const isOpen = btn.classList.contains('active');
+  // 모두 닫기
+  document.getElementById('reportToggleBtn').classList.remove('active');
+  document.getElementById('uploadToggleBtn').classList.remove('active');
+  reportSection.classList.remove('show');
+  uploadSection.classList.remove('show');
+  showTimeline();
+  if (!isOpen) {
+    btn.classList.add('active');
+    timeline.style.display = 'none';
+    tlSearch.style.display = 'none';
+    if (type === 'report') {
+      reportSection.classList.add('show');
+    } else {
+      uploadSection.classList.add('show');
+      loadUploadList();
+    }
+  }
+}
+
+function showTimeline() {
+  timeline.style.display = '';
+  tlSearch.style.display = '';
+  applyFilters();
+}
+
+// ── 업로드 목록 로드 ─────────────────────────────────────────────
+function fileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  return {pdf:'📕', docx:'📘', xlsx:'📗', xls:'📗', png:'🖼️', jpg:'🖼️', jpeg:'🖼️', hwp:'📙'}[ext] || '📄';
+}
+
+function loadUploadList() {
+  fetch('/api/uploads/' + EQ_ID)
+    .then(r => r.json())
+    .then(files => {
+      const el = document.getElementById('uploadList');
+      if (!files.length) {
+        el.innerHTML = '<div class="upload-empty">업로드된 파일이 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = files.map(f => `
+        <div class="upload-item" id="ui-${CSS.escape(f.filename)}">
+          <span class="up-icon">${fileIcon(f.filename)}</span>
+          <div class="up-info">
+            <div class="up-name" title="${f.filename}">${f.filename}</div>
+            <div class="up-meta">${f.size_kb} KB</div>
+          </div>
+          <div class="up-btns">
+            <a href="/download/upload/${EQ_ID}/${encodeURIComponent(f.filename)}" class="btn btn-secondary btn-sm">⬇</a>
+            <button class="btn-del" onclick="deleteUpload('${f.filename.replace(/'/g,"\\'")}')">삭제</button>
+          </div>
+        </div>`).join('');
+    });
+}
+
+function deleteUpload(filename) {
+  if (!confirm(filename + '\n삭제하시겠습니까?')) return;
+  fetch('/delete/upload/' + EQ_ID + '/' + encodeURIComponent(filename), {method:'DELETE'})
+    .then(r => r.json()).then(() => loadUploadList());
+}
+
+// ── 파일 업로드 ──────────────────────────────────────────────────
+function uploadFiles(files) {
+  Array.from(files).forEach(file => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fetch('/upload/' + EQ_ID, {method:'POST', body: fd})
+      .then(r => r.json())
+      .then(d => { if (d.ok) loadUploadList(); else alert(d.error); });
+  });
+}
+
+document.getElementById('fileInput').addEventListener('change', function() {
+  uploadFiles(this.files); this.value = '';
+});
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  uploadFiles(e.dataTransfer.files);
+});
+
+// ── 텍스트 검색 ────────────────────────────────────────────────────
+document.getElementById('tlSearch').addEventListener('input', applyFilters);
+
+function applyFilters() {
+  const src = document.querySelector('.tab-btn.active').dataset.filter;
+  const q   = document.getElementById('tlSearch').value.toLowerCase();
+  document.querySelectorAll('.tl-item').forEach(item => {
+    const srcMatch  = src === 'all' || item.dataset.source === src;
+    const textMatch = !q || item.dataset.text.includes(q);
+    item.style.display = (srcMatch && textMatch) ? '' : 'none';
+  });
+}
+
+// ── 라이트박스 ────────────────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ── PDF 뷰어 ──────────────────────────────────────────────────────
+function openPdf(encodedFilename, displayName) {
+  document.getElementById('pdfTitle').textContent = displayName;
+  document.getElementById('pdfFrame').src = '/view/edison/' + encodedFilename;
+  document.getElementById('pdfDlLink').href = '/download/edison/' + encodedFilename;
+  document.getElementById('pdfModal').classList.add('show');
+}
+function closePdf() {
+  document.getElementById('pdfModal').classList.remove('show');
+  document.getElementById('pdfFrame').src = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLightbox(); closePdf(); }
+});
+</script>
+{% endblock %}

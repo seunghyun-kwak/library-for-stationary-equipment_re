@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}보고서 작성 양식{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+  border-radius: 14px; padding: 28px 32px; margin-bottom: 28px; color: #fff;
+}
+.page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.page-header p  { font-size: 13px; color: #aaa; }
+
+.section-title {
+  font-size: 14px; font-weight: 700; color: #555;
+  margin: 28px 0 12px;
+  padding-left: 10px;
+  border-left: 3px solid #e8521a;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.form-card {
+  background: #fff; border-radius: 12px;
+  border: 1px solid #f0f2f5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px;
+  transition: box-shadow .15s, border-color .15s;
+}
+.form-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.1); border-color: #e8521a44; }
+.form-card.disabled { opacity: .45; }
+
+.form-icon { font-size: 26px; flex-shrink: 0; }
+.form-info { flex: 1; min-width: 0; }
+.form-name {
+  font-size: 13px; font-weight: 600; color: #222;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.form-meta { font-size: 11px; color: #999; margin-top: 3px; }
+.disabled-badge {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  padding: 1px 7px; border-radius: 10px; margin-left: 6px;
+  background: #fdecea; color: #c0392b;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📝 보고서 작성 양식</h1>
+  <p>양식을 다운로드하여 작성하세요 &middot; 총 {{ total }}종</p>
+</div>
+
+<!-- 검사 Sheet -->
+{% if sheet_forms %}
+<div class="section-title">검사 Sheet (설비 유형별)</div>
+<div class="form-grid">
+  {% for f in sheet_forms %}
+  <div class="form-card {% if f.disabled %}disabled{% endif %}">
+    <span class="form-icon">📄</span>
+    <div class="form-info">
+      <div class="form-name" title="{{ f.filename }}">
+        {{ f.filename | replace('.docx','') }}
+        {% if f.disabled %}<span class="disabled-badge">사용금지</span>{% endif %}
+      </div>
+      <div class="form-meta">{{ f.size_kb }} KB &middot; Word 문서</div>
+    </div>
+    {% if not f.disabled %}
+    <a href="/download/form/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm">⬇</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- NCR 양식 -->
+{% if ncr_forms %}
+<div class="section-title">NCR 양식</div>
+<div class="form-grid">
+  {% for f in ncr_forms %}
+  <div class="form-card">
+    <span class="form-icon">⚠️</span>
+    <div class="form-info">
+      <div class="form-name" title="{{ f.filename }}">{{ f.filename | replace('.docx','') }}</div>
+      <div class="form-meta">{{ f.size_kb }} KB &middot; Word 문서</div>
+    </div>
+    <a href="/download/form/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm">⬇</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- 기타 양식 -->
+{% if etc_forms %}
+<div class="section-title">기타 양식</div>
+<div class="form-grid">
+  {% for f in etc_forms %}
+  <div class="form-card">
+    <span class="form-icon">📋</span>
+    <div class="form-info">
+      <div class="form-name" title="{{ f.filename }}">{{ f.filename | replace('.docx','') }}</div>
+      <div class="form-meta">{{ f.size_kb }} KB &middot; Word 문서</div>
+    </div>
+    <a href="/download/form/{{ f.filename | urlencode }}" class="btn btn-primary btn-sm">⬇</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

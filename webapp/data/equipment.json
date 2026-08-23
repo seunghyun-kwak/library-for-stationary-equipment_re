@@ -1,0 +1,435 @@
+{
+  "equipments": [
+    {
+      "id": "U1-DA2302A",
+      "name": "ANION TOWER",
+      "plant": "동력팀",
+      "unit": "1단지 수처리",
+      "tag": "U1-DA2302A / U1-DA2302B",
+      "design_data": {
+        "design_pressure": "7 ㎏/㎠",
+        "oper_pressure": "5 ㎏/㎠.g",
+        "design_temp": "40 ℃",
+        "oper_temp": "25 ℃",
+        "material": "SS400 (Shell/Head)",
+        "thickness": "14t / 18t (Shell/Head)",
+        "fluid": "Permeated Water (R/O Water)",
+        "capacity": "ID2800 × H2500 ㎜",
+        "corr_allow": "0 ㎜"
+      },
+      "history": [
+        {
+          "date": "2012-11-05",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "",
+          "title": "[PM]U1-DA2302A 개방검사",
+          "content": "2012-11-05\n육안\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A 개방검사\n[작업 내역]\n[PM]U1-DA2302A(Anion Tower) 개방검사\n- 내용: 내부 Resin충진물의 일부 유실문제점 관련 개방검사 실시\n- 결과:\n1)Inlet Distributor Header(PEM Pipe)의 균열 문제점으로 기존 Wrapping보수부위가\n틈새발생되어 Resin유출된 것으로 확인됨→Header는 New Spare part로 교체조치 완료\n2)본체 Shell 및 Head부식검사결과 기존 보수도장 표면에 녹이 발청된 상태임(전면적 기준 10%이내)\n/부식으로 인한 두께감소는 없는 수준으로 사용 가능함→차기 개방시 보수도장 반영검토\n3)New Distributor설치검사: Inlet Nozzle과 Distributor연결 Flange체결상태 검사결과 총16개소 중\n8개소 Washer 없이 체결된 상태임→Washer추가삽입 설치완료",
+          "images": []
+        },
+        {
+          "date": "2014-02-20",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "",
+          "title": "[PM]U1-DA2302A 개방검사",
+          "content": "2014-02-20\n육안\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A 개방검사\n[작업 내역]\n[PM]U1-DA2302A(Anion Tower) 개방검사\n1)Item No.: U1-DA2302A (Anion Tower) Fluid: R/O Water, Capacity: (ID2800xH2500)㎥\n운전압력: 5㎞/㎠, 운전온도: 25℃, 재질SS41(14t)+ R/L(3t)\n2)개방목적: Distributor의 Branch Pipe 파손 관련 보수 위한 개방검사\n3)내용: 내부 Distributor의 Branch Pipe 연결부 파단 2개소 검출\n기존 1개소 동일위치 파단 손상발생\n4)결과: Plugging 보수조치 완료",
+          "images": []
+        },
+        {
+          "date": "2014-12-02",
+          "source": "ECMS",
+          "type": "기타검사",
+          "result": "",
+          "title": "[PM]U1-DA2302A(Anion Tower) 개방 검사",
+          "content": "2014-12-02\n기타검사\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A(Anion Tower) 개방 검사\n[작업 내역]\n[PM]U1-DA2302A(Anion Tower) 개방 검사\n1)Design Data: 운전압력 7㎏/㎠, 운전온도 40℃ 재질 SS400 유체 UW\n1)개방목적: U1-DA2302A(Anion Tower) 내부 Regin 교체를 위한 개방\n2)내용: Tank 내부 Shell 녹제거 후 육안검사\n3)결과:\n-Tank 내부 Paint 부식발생 구간 녹제거 완료.\n-금일 Tank 내부 Paint 보수작업 진행중(코레포탈-EH173)",
+          "images": []
+        },
+        {
+          "date": "2014-12-03",
+          "source": "ECMS",
+          "type": "기타검사",
+          "result": "",
+          "title": "[PM]U1-DA2302A(Anion Tower) 개방 검사",
+          "content": "2014-12-03\n기타검사\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A(Anion Tower) 개방 검사\n[작업 내역]\n[PM]U1-DA2302A(Anion Tower) 개방 검사\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n1/13\n\n1)Design Data: 운전압력 7㎏/㎠, 운전온도 40℃, 재질 SS400, 유체 UW\n1)개방목적: U1-DA2302A(Anion Tower) 내부 Regin 교체를 위한 개방\n2)내용: 본체 Shell 내부 녹발청 손상부위 녹제거 후 도장 보수검사\n3)결과:\n-Tower 내부 전처리 구간 도장(코레포탈-EH173) 육안 검사결과 누락된 부분없이 양호함.\n-명일 Tower 내부 Regin 충진예정.",
+          "images": []
+        },
+        {
+          "date": "2016-07-13",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "",
+          "title": "[PM]U1-DA2302A 개방 관련 보수검사",
+          "content": "2016-07-13\n육안\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A 개방 관련 보수검사\n[작업 내역]\n[PM]U1-DA2302A 개방 관련 보수검사\n1)장치: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water\n3)내용: U1-DA2302A의 내부 도장 보수검사.\n4)결과:\n-Shell 상부 부식 발생구간에 대한 도장 검사 결과, 시공 결함 및 누락된 구간 없이 양호.\n-명일 Top Head의 부식 발생부 도장 보수 예정.",
+          "images": []
+        },
+        {
+          "date": "2016-07-15",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "",
+          "title": "[PM]U1-DA2302A 개방 관련 보수검사",
+          "content": "2016-07-15\n육안\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A 개방 관련 보수검사\n[작업 내역]\n[PM]U1-DA2302A 개방 관련 보수검사\n1)장치: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water\n3)내용: U1-DA2302A의 내부 도장 보수검사.\n4)결과:\n-부식 발생한 Top Head에 대한 도장보수 검사 결과, 도장 시공 결함 및 누락 구간 없이 양호.\n-Paint 품명: KCC社 KOREPOTAR EH173(Tar-Epoxy)",
+          "images": []
+        },
+        {
+          "date": "2016-08-26",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "",
+          "title": "[PM]U1-DA2302A 개방 관련 내부검사",
+          "content": "2016-08-26\n육안\n수처리\nU1-DA2302A\nANION TOWER\n[PM]U1-DA2302A 개방 관련 내부검사\n[작업 내역]\n[PM]U1-DA2302A 개방 관련 내부검사\n1)장치: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water\n3)내용: U1-DA2302A의 Resin 유실 관련 개방검사.\n4)결과:\n-상부 Inlet Distributor의 PE Nozzle 1EA에서 Thread부위 손상으로 인한 Resin 유실 발생.\n-손상 발생한 PE Nozzle 취외 후 Inlet Header에 Plug 시공 완료.",
+          "images": []
+        },
+        {
+          "date": "2019-08-23",
+          "source": "ECMS",
+          "type": "NDE",
+          "result": "조치필요",
+          "title": "[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 개방검사",
+          "content": "2019-08-23\nNDE\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 개방검사\n1)장치: U1-DA2302A (Anion Tower)\n2)Design Data: SS400 (Shell/Head), 14t/18t (Shell/Head)\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n2/13\n\n3)운전조건: 25℃, 5㎏/㎠, R/O Permeated Water\n4)검사결과: 1Point Leak 발생.\n -Water Inlet 8\" Nozzle Neak 9시방향 약 ф14㎜ PinHole성 Leak 발생.\n *Nozzle Neck: A53Gr.A, 8\" SCH40, ERW\n -Leak발생 주변 비파괴 검사(TG) 결과, 설계두께 8.18㎜ 기준 최소두께 2.4㎜ 내부부식 (부식율 71%)\n5)대책:\n -명일 Water Inlet 8\" Nozzle Neak 교체 보수예정.\n                U1-DA2302A                                                   Water Inlet Distributor\n                      8\" Nozzle Neak                        약 ф14㎜ PinHole성 Leak 발생",
+          "images": [
+            "/static/images/p03_img01.png"
+          ]
+        },
+        {
+          "date": "2019-08-24",
+          "source": "ECMS",
+          "type": "NDE",
+          "result": "양호",
+          "title": "[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 보수검사",
+          "content": "2019-08-24\nNDE\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 보수검사\n1)장치: U1-DA2302A (Anion Tower)\n2)Design Data: SS400 (Shell/Head), 14t/18t (Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠, R/O Permeated Water\n4)보수조치 및 검사:\n -Water Inlet Leak 발생 관련 8\" Nozzle Neak + Flange 교체 보수 완료.\n *Nozzle Neck: 8\" Pipe x 160㎜ SCH40, A106 GR.B, SMLS\n *Flange: 8\" 150#, A105, Slip-on, Raised Face\n -교체 보수 관련 비파괴검사(PT, MT)결과, 특이 문제점 없음.\n -교체 보수 후 방식도장 시공 완료.(PPG社 Sigmaprime700, 1회 Coating)\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n3/13\n\n                 U1-DA2302A                                                 Water Inlet Distributor\n              8\" Nozzle Neak + Flange                               교체 보수 완료                                  방식도장 시공 완료",
+          "images": [
+            "/static/images/p03_img02.png"
+          ]
+        },
+        {
+          "date": "2019-12-04",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "이상",
+          "title": "[PM]FE-UT1-2 고정장치 On-Stream Inspection",
+          "content": "2019-12-04\n육안\n이상\n수처리\nU1-DA2302A\nANION TOWER\n[PM]FE-UT1-2 고정장치 On-Stream Inspection\n1)Item No.: U1-DA2302A(Anion Tower-A)\n2)검사결과:\n -Foundation 2개소의 Concrete 박리 및 균열 발생.\n -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.\n -긴급 보수가 필요한 문제점은 없는 상태.\n3)대책:\n -손상 발생한 Foundation의 Concrete 보수 요함.\n -Cutting된 Mid-bar의 용접 보수 요함.\n           U1-DA2302A(Anion Tower-A)              Foundation에 Concrete 균열 발생                 Handrail의 Mid-bar 상태",
+          "images": [
+            "/static/images/p04_img01.png",
+            "/static/images/p04_img02.png",
+            "/static/images/p04_img03.png"
+          ]
+        },
+        {
+          "date": "2021-01-05",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사",
+          "content": "2021-01-05\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n4/13\n\n[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water\n4)검사결과:\n -2B2T-A Anion Tower의 Resin 유출 관련 내부 검사 실시.\n -상부 Inlet Distributor의 남쪽열 9번 PE Nozzle 1개소에서 Thread 파단으로 Resin 유실 발생.\n5)대책: 명일 파단된 PE Nozzle 교체 예정.\n          상부 Inlet Distributor Nozzle                        PE Nozzle의 Thread부 파단                   PE Nozzle의 Thread부 파\n단",
+          "images": [
+            "/static/images/p05_img01.png"
+          ]
+        },
+        {
+          "date": "2021-01-06",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사",
+          "content": "2021-01-06\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water\n4)검사결과:\n -2B2T-A Anion Tower의 Resin 유출 관련 보수검사 실시.\n -파단된 Inlet Distributor의 PE Nozzle 1개소에 대한 신규 교체 완료.\n -교체 후 육안검사 결과, PE Nozzle의 Thread 연결부 조립 상태 및 Mesh 설치 상태 양호.\n             파단된 PE Nozzle의 교체 완료                Thread 연결부 조립상태 양호                       Mesh 설치 상태 양호",
+          "images": [
+            "/static/images/p05_img02.png"
+          ]
+        },
+        {
+          "date": "2021-01-11",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사",
+          "content": "2021-01-11\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water\n4)검사결과:\n -2B2T-A Anion Tower의 Resin 유출 관련 내부 검사 실시.\n -육안검사 결과, 8\" Water Inlet Nozzle의 내부 Nozzle 용접부 240° ~ 320° 구간에 부식으로 인한 관통 2개소 발생.\n  (각각 길이 70㎜, 10㎜)\n -관통부 주변 두께측정 결과, 설계두께 8.18t 기준, 측정최소두께 2.32㎜, 두께감소율 72% 수준으로 Nozzle 내부부식 심함.\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n5/13\n\n5)원인: Resin 재생시 가성소다 Service Nozzle로 Caustic Corrosion 손상 추정.\n6)대책: Water Inlet Nozzle의 내부 Nozzle 신규교체 및 부식 방지를 위한 내,외부 방식도장 시공 요함.\n               내부 8\" Water Inlet Nozzle                   부식으로 관통 발생 상태                         부식으로 관통 발생 상태",
+          "images": [
+            "/static/images/p06_img01.png"
+          ]
+        },
+        {
+          "date": "2021-01-13",
+          "source": "ECMS",
+          "type": "NDE",
+          "result": "양호",
+          "title": "[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사",
+          "content": "2021-01-13\nNDE\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water\n4)검사결과:\n -2B2T-A Anion Tower의 Water Inlet Nozzle 보수 작업 관련 검사.\n -내부부식 발생한 8\" Water Inlet Nozzle의 내부 Nozzle 신규 교체 완료.\n -Nozzle 재질: Nozzle Neck(8\" A106 Gr.B, STD), Flange(8\" A105, #150, Slip-on, RF)\n -교체 후 용접부 비파괴검사(PT) 결과 양호.\n         8\" Water Inlet Nozzle 내부 구간                내부부식 발생 Nozzle 교체 완료              용접부 비파괴검사(PT) 결과 양\n호",
+          "images": [
+            "/static/images/p06_img02.png"
+          ]
+        },
+        {
+          "date": "2021-01-14",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사",
+          "content": "2021-01-14\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)\n3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water\n4)검사결과:\n -2B2T-A Anion Tower의 Water Inlet Nozzle 보수 작업 관련 검사.\n -내부부식 발생 Nozzle 교체 후 내,외부 방식도장 완료.\n -Paint Spec.: 하도 PPG Phenguard 930 100㎛, 상도 PPG Phenguard 940 100㎛, Total 200㎛\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n6/13\n\n              Water Inlet Nozzle 교체 구간                    교체 후 방시도장 완료                          교체 후 방시도장 완료",
+          "images": []
+        },
+        {
+          "date": "2022-07-14",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]1단지, U1-DA2302A 개방검사",
+          "content": "2022-07-14\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A 개방검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -2B2T-A Anion Tower의 Resin 교체 관련 개방검사 실시.\n -상부 Inlet Distributor의 PE Nozzle 1EA 탈락 발생.\n -Top Head 내면에 산발적인 부식 발생한 상태이며, Top Head 280° 방향의 PE Nozzle 끝단 위치에서 잔존두께\n  3.8mm 수준으로 내부부식 심함.\n4)원인:\n -운전 중 내부 유체 및 Resin의 유동으로 인하여, PE Nozzle에 작용하는 외력이 Joint 연결부에 집중되어 손상\n  발생한 것으로 추정\n -PE Nozzle의 끝단부와 Top Head 내면의 접촉부 마찰로 인한 도장 손상 발생 추정.\n5)대책:\n -PE Nozzle 1EA의 신규 교체 요함.\n -Top Head 내면에 부식 발생 관련 용접보수 및 도장보수 요함.\n               상부 Inlet Distributor                          PE Nozzle 1개소 탈락 발생                          탈락된 PE Nozzle\n               Top Head 280° 방향                       잔존두께 3.8mm 수준의 부식 발생         Top Head 내면에 산발적인 부식 발\n생",
+          "images": [
+            "/static/images/p07_img01.png"
+          ]
+        },
+        {
+          "date": "2022-07-15",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사",
+          "content": "2022-07-15\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사\n1)Item No.: U1-DA2302A(Anion Tower)\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n7/13\n\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -2B2T-A Anion Tower의 Resin 교체 관련 내부 Bottom Head 구간 검사.\n -하부 Outlet Header의 PE Nozzle 탈락, 변형, Mesh 손상 없이 건전함.\n -Bottom Head 및 Shell 하단 구간에 도장 손상, 부식 없이 양호.\n -차주 상부 Inlet Distributor Ass'y 취외 후 Top Head 내면에 추가 부식검사 실시 예정.\n           Bottom Head 구간 내부 검사                   PE Nozzle 손상 없이 건전함                  내면에 도장손상 및 부식 없음",
+          "images": [
+            "/static/images/p07_img02.png",
+            "/static/images/p07_img03.png"
+          ]
+        },
+        {
+          "date": "2022-07-18",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사",
+          "content": "2022-07-18\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -2B2T-A Anion Tower의 Inlet Distributor 취외 후 부식검사.\n -육안검사 결과, Top Head 및 Shell 상부 1300㎜ 구간에 산발적으로 도장 부풀음, Pitting Corrosion 등의\n  내부부식 발생.\n -Depth Gauge 측정 결과, Top Head 18t 기준, 부식 깊이 Max. 13.22mm 수준으로 Pitting Corrosion 심함.\n -8\" Inlet Nozzle의 외부 Nozzle Neck 내면에 도장 부풀음 및 내부부식 심함.\n4)원인: 과거 도장보수 작업 관련 Top Head 및 Shell 상부에 전처리 미흡으로 인한 부식 재발생 추정.\n5)대잭: \n -Top Head 및 Shell 상부의 부식 심한 구간에 육성 용접 요함. (ER70S/GTAW)\n -8\" Inlet Nozzle의 외부 Nozzle Neck 내부부식 관련 전둘레 Jacketing 요함.\n      산발적으로 도장 부풀음, Pitting 발생              부식 깊이 Max. 13.22mm 수준으로 Pitting Corrosion 심함\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n8/13\n\n                상부 8\" Inlet Nozzle                      외부 Nozzle Neck 구간에 내부부식",
+          "images": [
+            "/static/images/p08_img01.png",
+            "/static/images/p08_img02.png",
+            "/static/images/p08_img03.png"
+          ]
+        },
+        {
+          "date": "2022-07-26",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사",
+          "content": "2022-07-26\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -Top Head 및 Shell 상부 1300㎜ 구간의 도장 부풀음, Pitting Corrosion 발생부에 대한 전처리 완료.\n -부식검사 결과, Pitting Corrosion 심한 25 points에 대하여 추가 용접보수 요함. (기존 1,2차 54 points 완료)\n -명일 Top Head 및 Shell 상부의 부식 심한 구간에 추가 육성용접 요함.\n           Top Head 및 Shell 상부 구간               산발적인 Pitting Corrosion 확인됨            산발적인 Pitting Corrosion 확\n인됨",
+          "images": [
+            "/static/images/p09_img01.png"
+          ]
+        },
+        {
+          "date": "2022-07-28",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사",
+          "content": "2022-07-28\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사\n1)Item No.: U1-DA2302A\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -Top Head 및 Shell 상부 1300㎜ 구간의 Pitting Corrosion 심한 31 Point에 대한 용접보수 완료. (ER70S/GTAW)\n -보수 후 육안검사 결과, 보수 누락 및 추가 보수 필요한 point 없는 상태.\n -차주 Top Head 및 Shell 상부 구간에 대한 방식도장 예정.\n          Top Head 및 Shell 상부 구간                Pitting 심한 구간에 용접보수 완료            Pitting 심한 구간에 용접보수 완\n료",
+          "images": [
+            "/static/images/p09_img02.png"
+          ]
+        },
+        {
+          "date": "2022-08-02",
+          "source": "ECMS",
+          "type": "NDE",
+          "result": "양호",
+          "title": "[PM]1단지, U1-DA2302A 상부 8\" Inlet Nozzle 보수 검사",
+          "content": "2022-08-02\nNDE\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A 상부 8\" Inlet Nozzle 보수 검사\n1)Item No.: U1-DA2302A\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -U1-DA2302A 상부 8\" Inlet Nozzle의 외부 Nozzle Neck 내부 부식 관련 Jacketing 보수 완료.\n -Jacket: 재질 10\"C/S Pipe, 9.27t, L55㎜\n -보수 후 용접부 비파괴검사(MT) 결과 결함 없이 양호.\n -현재 내부 전처리 후 도장작업 진행중.\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…\n9/13\n\n              U1-DA2302A 상부                           Nozzle Neck Jacketing 보수 완료                  비파괴검사(MT) 결과 양호",
+          "images": [
+            "/static/images/p10_img01.png"
+          ]
+        },
+        {
+          "date": "2022-08-03",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM]1단지, U1-DA2302A 내부 보수 검사",
+          "content": "2022-08-03\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A 내부 보수 검사\n1)Item No.: U1-DA2302A\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -U1-DA2302A 내부의 Top Head 및 Shell 상부 1300mm 구간에 대한 도장보수 완료.\n -도장보수 후 육안검사 결과, 도장 누락 구간 없이 양호. (건도막두께: 228㎛ ~ 551㎛)\n -Paint: 하도 Epoxy(PPG Sigmaprime200), 상도 Coal-Tar Epoxy(삼화페인트 슈퍼타르4000)\n                                                          Top head 및 Shell 상부 구간에 도장 보수 완료",
+          "images": [
+            "/static/images/p10_img02.png"
+          ]
+        },
+        {
+          "date": "2022-08-04",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM]1단지, U1-DA2302A 내부 보수 검사",
+          "content": "2022-08-04\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM]1단지, U1-DA2302A 내부 보수 검사\n1)Item No.: U1-DA2302A\n2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water\n3)검사결과:\n -U1-DA2302A Inlet Distributor의 손상 발생한 PE Nozzle 1EA 신규교체 완료.\n -Inlet Distributor 전체 PE Nozzle 끝단에 Rubber Sheet 보강 완료.\n4)조치완료: U1-DA2302A의 PE Nozzle 손상부 교체 및 내부부식 발생부에 대한 용접/도장보수 완료.\n           U1-DA2302A Inlet Distributor              손상 발생한 PE Nozzle 교체 완료            PE Nozzle 끝단에 Rubber\nSheet 보강",
+          "images": [
+            "/static/images/p10_img03.png"
+          ]
+        },
+        {
+          "date": "2023-12-15",
+          "source": "ECMS",
+          "type": "고정장치OSI",
+          "result": "양호",
+          "title": "[PM]FE-UT1-2 고정장치 On-Stream Inspection",
+          "content": "2023-12-15\n고정장치OSI\n양호\n수처리\nU1-DA2302A\nANION TOWER\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…\n10/13\n\n[PM]FE-UT1-2 고정장치 On-Stream Inspection\n1)Item No.: U1-DA2302A(Anion Tower-A)\n2)검사결과:\n -Foundation 2개소의 Concrete 박리 및 균열 발생.\n -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.\n3)대책:\n -손상 발생한 Foundation의 Concrete 보수 요함.\n -Cutting된 Mid-bar의 용접 보수 요함.\n           U1-DA2302A(Anion Tower-A)                      Handrail의 Mid-bar 상태                   Foundation에 Concrete 균열\n발생",
+          "images": [
+            "/static/images/p11_img01.png"
+          ]
+        },
+        {
+          "date": "2023-12-15",
+          "source": "ECMS",
+          "type": "고정장치OSI",
+          "result": "조치필요",
+          "title": "[PM]FE-UT1-2 고정장치 On-Stream Inspection",
+          "content": "2023-12-15\n고정장치OSI\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM]FE-UT1-2 고정장치 On-Stream Inspection\n1)Item No.: U1-DA2302A(Anion Tower-A)\n2)검사결과:\n -Foundation 2개소의 Concrete 박리 및 균열 발생.\n -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.\n3)대책:\n -손상 발생한 Foundation의 Concrete 보수 요함.\n -Cutting된 Mid-bar의 용접 보수 요함.\n       U1-DA2302A(Anion Tower-A)                         Handrail의 Mid-bar 상태                  Foundation에 Concrete 균열\n발생",
+          "images": [
+            "/static/images/p11_img01.png"
+          ]
+        },
+        {
+          "date": "2025-11-18",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "조치필요",
+          "title": "[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower 개방검사",
+          "content": "2025-11-18\n육안\n조치필요\n수처리\nU1-DA2302A\nANION TOWER\n[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower 개방검사\n1)Item No.: U1-DA2302A(Anion Tower)\n2)운전조건: 25℃, 5㎏/㎠.g, Permeated Water Service\n3)재질 및 사양: SS400(Shell/Head), 14t/18t(Shell/Head)\n4)검사결과:\n -2B2T-B(DA2302B) Anion Tower Resin 교체관련 Outlet Header 및 Rubber Lining 검사\n -Shell 내면의 Rubber Lining 손상 7 Point 발생\n  *길이 500mm 수준의 Mechanical Damage 1 point\n  *Sight Glass 하단부 Lining 터짐 1 point\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…\n11/13\n\n  *경미한 Lining 부풀음으로 국부적인 터짐 5 point\n -Outlet Header의 PE Nozzle 및 Mesh 손상없이 건전함\n5)원인:\n -장시간 사용으로 인한 내부 Rubber Lining의 경화 및 노후 손상 추정\n6)대책:\n -Rubber Lining 손상부에 대한 도장보수 요함\n    [2B2T-B(DA2302B) Anion Tower Shell 내면에 Rubber Lining 손상 7 Point 발생]",
+          "images": [
+            "/static/images/p12_img01.png"
+          ]
+        },
+        {
+          "date": "2025-11-21",
+          "source": "ECMS",
+          "type": "육안",
+          "result": "양호",
+          "title": "[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower의 Resin 교체 관련 개방검사",
+          "content": "2025-11-21\n육안\n양호\n수처리\nU1-DA2302A\nANION TOWER\n[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower의 Resin 교체 관련 개방검사\n1)Item No.: U1-DA2302B(Anion Tower)\n2)운전조건: 25℃, 5㎏/㎠.g, Permeated Water Service\n3)재질 및 사양: SS400(Shell/Head), 14t/18t(Shell/Head)\n4)검사결과:\n -2B2T-B Anion Tower의 Resin 일부 충진 후 상부 Water Inlet Distributor 검사\n -육안검사 결과, PE Nozzle 2EA에서 Mesh 내부에 파단 발생 (동쪽 방향의 남쪽#1번, 북쪽#1번 Nozzle)\n -Top Head 내면의 8\" Water Inlet Nozzle 및 주변 구간에 부분적인 부식Scale 발생 상태이며, Rubber Lining의 균열 발생\n5)원인:\n -운전 중 내부 유체 및 Resin의 유동으로 인하여 발생한 PE Nozzle 파단 손상 추정\n -장시간 사용으로 인한 내부 Rubber Lining의 경화 및 노후 손상 추정\n6)조치결과:\n -파단 발생한 남쪽#1번, 북쪽#1번 PE Nozzle 2EA에 대하여, PE Nozzle 및 Mesh 교체 완료\n7)장기대책:\n -부식 및 Rubber Lining 균열 발생 관련 계획 수립 후 Lining 재시공 또는 방식도장 요함\n    [파단 발생한 남쪽#1번, 북쪽#1번 PE Nozzle 2EA에 대하여, PE Nozzle 및 Mesh 교체 완료]\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…\n12/13\n\n    [Top Head 내면의 8\" Water Inlet Nozzle 및 주변 구간에 부분적인 부식Scale 발생 상태] \n닫기\n26. 6. 28. 오후 2:04\n한화토탈에너지스 eCMS 일괄보기\nhttps://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…\n13/13",
+          "images": [
+            "/static/images/p12_img02.png",
+            "/static/images/p12_img03.png"
+          ]
+        }
+      ],
+      "ncr": [
+        {
+          "date": "",
+          "source": "NCR",
+          "status": "조치완료",
+          "title": "U1-DA230 2 A 내부 8” Water Inlet 노즐 내부부식 손상 문제점",
+          "file": "[NCR조치완료] 1단지 U1-DA2302A Water Inlet노즐 부식손상 문제점(2019-08-23).docx",
+          "problem": "▪ 1단지 수처리장 내 U1-DA2302A(Anion Tower) 운전 중 Resin 유출 문제점관련 개방검사결과 8” Water Inlet노즐 내부부식 손상관련 보수작업 요청내용임 ▪ U1-DA230 2 A(Anion Tower ) Design Data ▪주요 문제점 - U1-DA2302A 내부 8” Water Inlet노즐 9시방향에서 ф 14㎜ 내부부식 손상 확인됨 *내부부식 손상발생 주변 초음파두께 측정결과 설계두께 8.18mm 기준 최소두께 2.4mm 수준으로 심한 내부부식 손상 확인됨 984885 533400 0 0 ▪명칭: U1-DA2302A Water Inlet ▪내용: 8” Nozzle 목부위 모재에서 관통손상 ▪명칭: U1-DA2302A Water Inlet ▪내용: 8” Nozzle 목부위 모재에서 관통손상 ▪ 손상원인 : L ow pH조건에서 Acid Corrosion 손상 [ 조치결과 ] 2019.08.24 ▪U1-DA230 2 A내부 8” Water Inle",
+          "cause": "",
+          "action": "",
+          "result": "",
+          "images": []
+        },
+        {
+          "date": "2015-02-03",
+          "source": "NCR",
+          "status": "미조치",
+          "title": "[NCR] U1-DA2301A to U1-DA2302A행 8” TW Line의 Leak발생 문제점(15020",
+          "file": "[NCR] U1-DA2301A to U1-DA2302A행 8” TW Line의 Leak발생 문제점(150203R1.docx",
+          "problem": "",
+          "cause": "",
+          "action": "",
+          "result": "",
+          "images": []
+        },
+        {
+          "date": "2021-01-11",
+          "source": "NCR",
+          "status": "미조치",
+          "title": "U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점",
+          "file": "[NCR] U1-DA2302A의 Water Inlet Nozzle 부식 발생 문제점(210111).docx",
+          "problem": "",
+          "cause": "",
+          "action": "",
+          "result": "□",
+          "images": []
+        },
+        {
+          "date": "2021-01-19",
+          "source": "NCR",
+          "status": "조치완료",
+          "title": "U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점 설비포탈 문서번호 : IR2000004856",
+          "file": "[NCR조치완료] U1-DA2302A의 Water Inlet Nozzle 부식 발생 문제점(210119).docx",
+          "problem": "",
+          "cause": "",
+          "action": "",
+          "result": "2021.1.18 □ 8” Water Inlet Nozzle 의 내부부식 발생 관련 교체 보수 완료. - Inlet Distributor 취외 후 내부 W ater Inlet Nozzle 교체 완료. - Nozzle S pec. * Nozzle Neck: 8” A106 Gr.B , SCH40 Pipe * Flange: 8 ” 150#, A105, Slip-on, R F - 교체 후 용접부 3 points 에 대한 비파괴검사( PT) 결과 양호. - 교체 Nozzle 의 내,외면에 방식도장 완료. * Paint Spec.: PPG Phenguard 9 30(100 ㎛ ) + PPG Phenguard 9 40(100 ㎛ ) □ 명칭 : 8 ” Water Inlet Nozzle □ 내용 : 내부 Water Inlet Nozzle 교체 완료 □ 명칭 : 8 ” Water Inlet Nozzle □ 내용: 용접부 비파괴검사( PT) 완료 □ 명칭 : 8 ” Water Inlet Nozzle ",
+          "images": []
+        },
+        {
+          "date": "2022-07-18",
+          "source": "NCR",
+          "status": "미조치",
+          "title": "동력 1 U 1- DA2302A( 2 B2T) P E Nozzle 탈락 및 내부부식 손상 문제점",
+          "file": "[NCR] 동력1 U1-DA2302A(2B2T) PE Nozzle 탈락 및 내부부식 손상 문제점(220718).docx",
+          "problem": "",
+          "cause": "",
+          "action": "",
+          "result": "□",
+          "images": []
+        },
+        {
+          "date": "2026-05-29",
+          "source": "NCR",
+          "status": "미조치",
+          "title": "1 단지 MBP-A(DA2303A) Chemical Collector 손상 문제점",
+          "file": "[NCR-26-동력팀-007] 1단지 U1-DA2303A(MBP) Chemical Collector 손상 문제점(260529).docx",
+          "problem": "□ M BP- A Resin 유출 관련 검사결과. - 장치 내부의 Chemical Collector Nozzle에서 균열 발생. * Chemical Collector Nozzle( 4 ” , N 4 )의 내부 Nozzle 구간. * Shell to Nozzle 용접부의 Nozzle Neck 용접 HAZ부위 9시~3시 범위로 균열 발생 . - Chemical Collector Assembly에 전반적으로 하방 처짐변형 발생. * 4 ” Main Pipe 및 1.1/2 ” Lateral Pipe등의 Spool 및 Support에 변형 매우 심함 . * Support 북동쪽 Lug 고정부 탈락 . 남서쪽 Lug 고정부 임시 연장부위 용접부 균열 발생. 558165 3044825 Spool 및 Support 하부방향 처짐 심함 0 Spool 및 Support 하부방향 처짐 심함 767080 3366770 [ Chemical Collector Assembly ] 0 [ Chemical Col",
+          "cause": "□ R esin 재생 반복 하중에 의한 Chemical Collector Assembly 하방 변형 및 용접부 균열 추정.",
+          "action": "□ 균열 발생한 4 ” Nozzle 교체 요함 . - 보수구간: 4 ” Chemical Collector Nozzle의 Shell 내부 Nozzle . * Nozzle Neck: 4 ” A106 Gr.B , SCH40. * Flange: 4 ” ANSI 150#, SO, FF, A105. * Nozzle 교체 후 전체 구간 방식도장 요함. (Nozzle 내,외면, Flange 및 Gasket Face 포함) * Paint: 하도 Epoxy(PPG Sigmaprime200), 상도 Coal-Tar Epoxy( 삼화페인트 슈퍼타르4000) □ 변형 발생한 Spool 및 Support의 신규 교체 또는 복원작업 요함 . - 보수구간: Chemical Collector의 4 ” Main Pipe, 1.1/2 ” Lateral Pipe(9EA), Support(2EA) - 변형 방지를 위한 4 ” Main Pipe 상부 보강Plate 설치 요함. - 보수작업 관련 1.1/2 ” Lateral",
+          "result": "□ -",
+          "images": []
+        }
+      ],
+      "reports": [
+        {
+          "date": "",
+          "source": "MAPS",
+          "type": "검사보고서",
+          "title": "U1-DA2302A(2019)",
+          "file": "U1-DA2302A(2019).docx",
+          "summary": "20 19 년 T/A T ower Inspection Report 1. P LANT/UNIT : 동력 1 파트 2. I TEM NO. : U1- DA 230 2A 3. ITEM NAME : Anion Tower 4. INSPECTION DATE : 2019-04-05 5. INSPECTOR : 이강혁 주요 검사내용 및 결과 개방범위 : ■ 미개방 □ M/H Open □ Internal취외 부품명 /구분 검사결과 및 내용 요약 Shell 부식 경향없이 양호함 BTM &amp; Head 부식 경향없이 양호함 Nozzle Nozzle 연"
+        },
+        {
+          "date": "2013-04-09",
+          "source": "MAPS",
+          "type": "검사보고서",
+          "title": "U1-DA2302A Check_Sheet(130409)",
+          "file": "U1-DA2302A Check_Sheet(130409).docx",
+          "summary": "결 재 입 안 심 사 결 정 / / / TOWER OSI CHECK SHEET PLANT : 동력 팀 동력 1 파트 DATE : 2013. 04. 0 9 INSPECTOR : 김지회 , 김종욱 ITEM NO. (NAME ) : U1-DA2302 A (Anion Tower) OSI결과 조치구분: 즉시 보수필요 , 차기 가동정지시 보수 (계획보수) , ■ 보수 불필요 (기록유지) 점검부위 점검항목 점검방법 판정기준 점검주기 점검결과 Platform Platform부식 VT 부식이 없을 것 2~4Y ■ 양호, 이상 Flange 플 랜지 "
+        },
+        {
+          "date": "2016-09-21",
+          "source": "MAPS",
+          "type": "검사보고서",
+          "title": "Y1-DA2302A Check Sheet(160921)",
+          "file": "Y1-DA2302A Check Sheet(160921).docx",
+          "summary": "TOWER OSI CHECK SHEET PLANT : 동력2파트 DATE : 2016-09-21 INSPECTOR : 이채경, 김필선 ITEM NO. (NAME) : Y1-DA2302A(Anion Tower-A) OSI결과 조치구분: 즉시 보수필요 , 차기 가동정지시 보수 (계획보수) , 보수 불필요 (기록유지) 점검부위 점검항목 점검방법 판정기준 점검주기 점검결과 Platform Platform부식 VT 부식이 없을 것 2~4Y 양호 이상 Flange 플랜지 Leak VT Leak현상이 없을 것 2~4Y 양호 이상 Shell 보온"
+        },
+        {
+          "date": "2019-08-27",
+          "source": "MAPS",
+          "type": "NCR",
+          "title": "[NCR임시조치] 1단지 U1-DA2302A Water Inlet Nozzle 부식손상 문제점(2019-08-27)",
+          "file": "[NCR임시조치] 1단지 U1-DA2302A Water Inlet Nozzle 부식손상 문제점(2019-08-27).docx",
+          "summary": "보수작업 요청서 ( 조치완료 ) 1. P LANT/UNIT : 동력팀 / 1 단지 D emineralized Unit 2. ITEM NO. : U1-DA2302A 3 . ITEM NAME : Anion Tower 4 . INSPECTION DATE : 20 1 9 - 08 - 23 5 . I NSPECTOR : 김지회 , 김필수 TITLE : U1-DA230 2 A 내부 8” Water Inlet 노즐 내부부식 손상 문제점 [문제점] ▪ 1단지 수처리장 내 U1-DA2302A(Anion Tower) 운전 중 Resin 유출 문제점관"
+        },
+        {
+          "date": "2021-01-19",
+          "source": "MAPS",
+          "type": "NCR",
+          "title": "[NCR조치완료] U1-DA2302A의 Water Inlet Nozzle 부식 발생 문제점(210119)",
+          "file": "[NCR조치완료] U1-DA2302A의 Water Inlet Nozzle 부식 발생 문제점(210119).docx",
+          "summary": "보수작업 요청서 [조치완료] 1. P lant /U nit : 동력1파트 / 수처리 2. I tem No. : U1- DA2302A 3. I tem N ame : 2B2T-A Anion Tower 4. Inspection Date: 20 21.01.11 5. Inspector: 이채경 , 유정우 TITLE: U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점 [개요] □ 동력1 U1-DA2302A( 2B2T-A A nion Tower) 에서 Resin 유실 발생으로 인한 개방검사. [Design Data] "
+        },
+        {
+          "date": "2022-07-18",
+          "source": "MAPS",
+          "type": "NCR",
+          "title": "[NCR조치완료] 동력1 U1-DA2302A(2B2T) PE Nozzle 탈락 및 내부부식 손상 문제점(220718)",
+          "file": "[NCR조치완료] 동력1 U1-DA2302A(2B2T) PE Nozzle 탈락 및 내부부식 손상 문제점(220718).docx",
+          "summary": "보수작업 요청서 [조치완료] 1. P lant /U nit : 동력 팀 / 1 단지 수처리 2. I tem No. : U 1-DA2302A 3. I tem N ame : Anion Tower-A 4. Inspection Date: 20 22.7.18 5. Inspector: 정규철 , 이채경, 유정우 TITLE: 동력 1 U 1- DA2302A( 2 B2T) P E Nozzle 탈락 및 내부부식 손상 문제점 [개요] □ 1단지 2B2T-A A nion Tower 의 Resin 교체 관련 내부 입조검사 결과 Inlet D istrib"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+Back_Data/
+Back_Data.zip
+New_Report/Uploaded/
+System/server.log
+System/*.log
+System/*.txt

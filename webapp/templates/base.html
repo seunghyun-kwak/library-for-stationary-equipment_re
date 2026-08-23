@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}고정기계 검사이력 관리{% endblock %}</title>
+<style>
+/* ── 리셋 & 기본 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; background: #f0f2f5; color: #222; font-size: 14px; }
+a { text-decoration: none; color: inherit; }
+
+/* ── 헤더 ── */
+.header {
+  background: #fff;
+  border-bottom: 3px solid #e8521a;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 60px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.header .logo { height: 36px; }
+.header .site-title { font-size: 16px; font-weight: 700; color: #333; }
+.header .site-title span { color: #e8521a; }
+.header nav { margin-left: auto; display: flex; gap: 8px; }
+.header nav a {
+  padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  color: #555; transition: background .15s;
+}
+.header nav a:hover, .header nav a.active { background: #fff3ee; color: #e8521a; }
+
+/* ── 컨테이너 ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+/* ── 카드 ── */
+.card {
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; color: #333;
+  margin-bottom: 16px; padding-bottom: 10px;
+  border-bottom: 2px solid #f0f2f5;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon { font-size: 18px; }
+
+/* ── 배지 ── */
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-ecms    { background: #e8f4fd; color: #1a7abf; }
+.badge-ncr     { background: #fdecea; color: #c0392b; }
+.badge-maps    { background: #e9fbe9; color: #1e8c3a; }
+.badge-good    { background: #e9fbe9; color: #1e8c3a; }
+.badge-warn    { background: #fff8e1; color: #c07800; }
+.badge-bad     { background: #fdecea; color: #c0392b; }
+.badge-done    { background: #e9fbe9; color: #1e8c3a; }
+.badge-tmp     { background: #fff3e0; color: #e65100; }
+.badge-open    { background: #fdecea; color: #c0392b; }
+
+/* ── 버튼 ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: #e8521a; color: #fff; }
+.btn-primary:hover { background: #c94210; }
+.btn-secondary { background: #f0f2f5; color: #555; }
+.btn-secondary:hover { background: #e0e3e8; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+/* ── 검색창 ── */
+.search-wrap { position: relative; }
+.search-wrap input {
+  width: 100%; padding: 10px 16px 10px 40px;
+  border: 1.5px solid #dde; border-radius: 8px;
+  font-size: 14px; outline: none;
+  transition: border-color .15s;
+}
+.search-wrap input:focus { border-color: #e8521a; }
+.search-wrap .search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #aaa; font-size: 16px;
+}
+
+/* ── 푸터 ── */
+.footer {
+  text-align: center; padding: 20px; color: #aaa; font-size: 12px;
+  margin-top: 40px;
+}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="header">
+  <img src="/static/images/logo_candidate4.png" class="logo" alt="한화토탈에너지스">
+  <span class="site-title">고정기계 <span>검사이력</span> 관리시스템</span>
+  <nav>
+    <a href="/" {% if request.endpoint=='index' %}class="active"{% endif %}>설비 목록</a>
+  </nav>
+</header>
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+<footer class="footer">© 한화토탈에너지스 동력팀 · 고정기계 검사이력 관리시스템</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

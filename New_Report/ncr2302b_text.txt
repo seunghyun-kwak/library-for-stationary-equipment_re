@@ -1,0 +1,104 @@
+000: 보수작업 요청서[조치완료]
+001: 1. Plant/Unit: 동력팀/수처리
+002: 2. Item No.: U1-DA2302B
+003: 3. Item Name: Anion Tower-B (2B2T-B)
+004: 4. Inspection Date: 2025.11.18
+005: 
+006: 
+007: TITLE: 동력팀 2단지 U1-DA2302B(2B2T-B) PE Nozzle 파단 및 Rubber Lining 손상 문제점
+008: 
+009: 
+010: 
+011: [개요]
+012: □ 동력팀 2단지 2B2T-B(DA2302B) Anion Tower Resin 교체 관련 개방검사 결과,  PE Nozzle 파단 및 Shell 내면 Rubber Lining 손상이 발생하여 보수작업을 요청함.
+013: 
+014: [Design Data]
+015: □ 해당법규: 에너지이용합리화법
+016: □ Item No.(Name) : U1-DA2302B (Anion Tower-B)
+017: □ 운전조건: 25℃,  5㎏/㎠.g,  Permeated Water Service
+018: 
+019: [설비이력]
+020: □ 2019.08.23 : 8" Water Inlet Nozzle 내부부식 PinHole Leak 발생 (부식율 71%)        → 2019.08.24 Nozzle Neck+Flange 신규교체, 방식도장 완료□ 2019.12.04 : [OSI] Foundation 2개소 Concrete 박리·균열, Platform Handrail Mid-bar Cutting 확인□ 2021.01.05 : PE Nozzle Thread 파단 → Resin 유실 발생 → 2021.01.06 PE Nozzle 신규교체□ 2021.01.11 : 8" Water Inlet Nozzle 용접부 관통 2개소 (두께감소율 72%)        → 2021.01.13/14 Nozzle 신규교체 + 방식도장 완료□ 2022.07.14 : PE Nozzle 1EA 탈락, Top Head 내면 Pitting Corrosion 심함 (잔존두께 3.8mm, 감소율 79%)□ 2022.07.18 : Top Head/Shell 상부 1300mm 구간 Pitting Corrosion, 부식깊이 Max. 13.22mm□ 2022.08.02 : 8" Inlet Nozzle Nozzle Neck 전둘레 Jacketing 보수, 비파괴검사(MT) 양호□ 2022.08.03 : Top Head/Shell 상부 육성용접(31 Point) 및 도장보수 완료□ 2022.08.04 : PE Nozzle 1EA 신규교체, 전체 PE Nozzle 끝단 Rubber Sheet 보강 완료□ 2023.12.15 : [OSI] Foundation Concrete 박리·균열, Handrail Mid-bar Cutting 지속 미조치 확인
+021:  
+022: [문제점]
+023: □ PE Nozzle 2EA Mesh 내부 파단 발생  - 동쪽 방향의 남쪽#1번, 북쪽#1번 Nozzle에서 파단 발생□ Shell 내면 Rubber Lining 손상 7 Point 발생  - 길이 500mm 수준의 Mechanical Damage 1 point  - Sight Glass 하단부 Lining 터짐 1 point  - 경미한 Lining 부풀음으로 국부적인 터짐 5 point□ Top Head 내면 8" Water Inlet Nozzle 주변 부식 Scale 및 Rubber Lining 균열 발생
+024: □ PE Nozzle 2EA Mesh 내부 파단 발생  - 동쪽 방향의 남쪽#1번, 북쪽#1번 Nozzle에서 파단 발생□ Shell 내면 Rubber Lining 손상 7 Point 발생  - 길이 500mm 수준의 Mechanical Damage 1 point  - Sight Glass 하단부 Lining 터짐 1 point  - 경미한 Lining 부풀음으로 국부적인 터짐 5 point□ Top Head 내면 8" Water Inlet Nozzle 주변 부식 Scale 및 Rubber Lining 균열 발생
+025:   관통 2개소 발생. (길이 각각 70㎜, 10㎜)
+026: - 관통부 주변 두께측정 결과, Nozzle Neck 전둘레에서 두께감소가 심함.(내부부식)
+027:  * 공칭두께 8.18t 기준, 측정최소두께 2.32㎜, 두께감소 72% 수준
+028: - 2019.08월 8” Water Inlet Nozzle 신규교체 후 사용기간 1년 4개월
+029: 
+030: 내부 Nozzle 용접부에
+031: 관통부식 발생
+032: 내부 Nozzle 용접부에
+033: 관통부식 발생
+034: 8” Water Inlet Nozzle에
+035: 내부부식 발생
+036: 8” Water Inlet Nozzle에
+037: 내부부식 발생
+038: &lt; Anion Tower-B (2B2T-B)의 Resin 유실 Point &gt;
+039: 
+040: 
+041: 
+042: Rubber Lining 손상 발생 현황 (2025.11.18)
+043: □내용: 내부 Nozzle 구간
+044: PE Nozzle Mesh 내부 파단 발생 (2025.11.21)
+045: □내용: Nozzle + Head 용접부에 관통 발생
+046: 
+047: 
+048: 
+049: PE Nozzle 및 Mesh 교체 완료 (2025.11.21)
+050: □내용: 270°~320° 구간에 길이 70㎜ 관통
+051: □명칭: 8” Water Inlet Nozzle
+052: □내용: 240° 방향에 Φ10㎜ 관통
+053: 
+054: 
+055: 
+056: &lt; Nozzle Neck의 두께측정 결과 &gt;
+057: 
+058: [원인]
+059: □ 운전 중 내부 유체 및 Resin의 유동으로 인하여 PE Nozzle에 작용하는 외력이  Joint 연결부에 집중되어 파단 손상 발생한 것으로 추정.□ 장시간 사용으로 인한 내부 Rubber Lining의 경화 및 노후 손상 추정.
+060: 
+061: 
+062: [대책]
+063: □ 파단 발생한 남쪽#1번, 북쪽#1번 PE Nozzle 2EA 신규 교체□ Rubber Lining 손상 7 Point에 대한 도장보수  [장기대책] 부식 및 Rubber Lining 균열 관련 계획 수립 후 Lining 재시공 또는 방식도장 요함.
+064:  - Nozzle Spec.
+065: * Nozzle Neck: 8” A106 Gr.B, SCH40 Pipe
+066: * Flange: 8” 150#, A105, Slip-on, RF
+067: - 교체 후 용접부 비파괴검사(PT) 요함.
+068: - Nozzle 신규교체 후 부식방지를 위하여 Nozzle 내∙외부에 방식도장 시공 요함.
+069: * Paint: PPG Phenguard 930(100㎛) + PPG Phenguard 940(100㎛)
+070: 
+071:   - 추천 재질 : C.S + Internal HR Linning
+072: 
+073: [조치결과] 2025.11.21
+074: □ 8” Water Inlet Nozzle의 내부부식 발생 관련 교체 보수 완료.
+075: - Inlet Distributor 취외 후 내부 Water Inlet Nozzle 교체 완료.
+076: - Nozzle Spec.
+077: * Nozzle Neck: 8” A106 Gr.B, SCH40 Pipe
+078: * Flange: 8” 150#, A105, Slip-on, RF
+079: - 교체 후 용접부 3 points에 대한 비파괴검사(PT) 결과 양호.
+080: - 교체 Nozzle의 내,외면에 방식도장 완료.
+081: * Paint Spec.: PPG Phenguard 930(100㎛) + PPG Phenguard 940(100㎛)
+082: 
+083: 
+084: 
+085: □명칭: 8” Water Inlet Nozzle
+086: □내용: 내부 Water Inlet Nozzle 교체 완료
+087: □명칭: 8” Water Inlet Nozzle
+088: □내용: 용접부 비파괴검사(PT) 완료
+089: 
+090: 
+091: 
+092: □명칭: 8” Water Inlet Nozzle
+093: □내용: Nozzle 내,외면 방식도장 완료
+094: □명칭: 8” Water Inlet Nozzle
+095: □내용: Nozzle 내,외면 방식도장 완료
+096: 
+097: 
+098: 
+099: □명칭: 8” Water Inlet Nozzle
+100: □내용: Nozzle 교체 후 Spool 조립 완료
+101: □명칭: 8” Water Inlet Nozzle
+102: □내용: Nozzle 교체 후 Spool 조립 완료
+103: 
