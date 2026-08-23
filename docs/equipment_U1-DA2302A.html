@@ -1,0 +1,3727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U1-DA2302A — 고정기계 검사이력</title>
+<style>
+/* ── 리셋 & 기본 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; background: #f0f2f5; color: #222; font-size: 14px; }
+a { text-decoration: none; color: inherit; }
+
+/* ── 헤더 ── */
+.header {
+  background: #fff;
+  border-bottom: 3px solid #e8521a;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 60px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.header .logo { height: 36px; }
+.header .site-title { font-size: 16px; font-weight: 700; color: #333; }
+.header .site-title span { color: #e8521a; }
+.header nav { margin-left: auto; display: flex; gap: 8px; }
+.header nav a {
+  padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  color: #555; transition: background .15s;
+}
+.header nav a:hover, .header nav a.active { background: #fff3ee; color: #e8521a; }
+
+/* ── 컨테이너 ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+/* ── 카드 ── */
+.card {
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; color: #333;
+  margin-bottom: 16px; padding-bottom: 10px;
+  border-bottom: 2px solid #f0f2f5;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon { font-size: 18px; }
+
+/* ── 배지 ── */
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-ecms    { background: #e8f4fd; color: #1a7abf; }
+.badge-ncr     { background: #fdecea; color: #c0392b; }
+.badge-maps    { background: #e9fbe9; color: #1e8c3a; }
+.badge-good    { background: #e9fbe9; color: #1e8c3a; }
+.badge-warn    { background: #fff8e1; color: #c07800; }
+.badge-bad     { background: #fdecea; color: #c0392b; }
+.badge-done    { background: #e9fbe9; color: #1e8c3a; }
+.badge-tmp     { background: #fff3e0; color: #e65100; }
+.badge-open    { background: #fdecea; color: #c0392b; }
+
+/* ── 버튼 ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: #e8521a; color: #fff; }
+.btn-primary:hover { background: #c94210; }
+.btn-secondary { background: #f0f2f5; color: #555; }
+.btn-secondary:hover { background: #e0e3e8; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+/* ── 검색창 ── */
+.search-wrap { position: relative; }
+.search-wrap input {
+  width: 100%; padding: 10px 16px 10px 40px;
+  border: 1.5px solid #dde; border-radius: 8px;
+  font-size: 14px; outline: none;
+  transition: border-color .15s;
+}
+.search-wrap input:focus { border-color: #e8521a; }
+.search-wrap .search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #aaa; font-size: 16px;
+}
+
+/* ── 푸터 ── */
+.footer {
+  text-align: center; padding: 20px; color: #aaa; font-size: 12px;
+  margin-top: 40px;
+}
+</style>
+
+<style>
+/* ── 설비 헤더 ── */
+.eq-header {
+  background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+  border-radius: 14px; padding: 28px 32px; margin-bottom: 24px; color: #fff;
+  display: flex; align-items: flex-start; gap: 32px;
+}
+.eq-header .eq-main { flex: 1; }
+.eq-header .eq-id   { font-size: 26px; font-weight: 800; color: #e8521a; }
+.eq-header .eq-name { font-size: 16px; font-weight: 600; margin: 4px 0 10px; }
+.eq-header .eq-unit { font-size: 13px; color: #bbb; }
+.eq-header .eq-actions { display: flex; gap: 10px; align-items: center; }
+
+/* ── Design Data 표 ── */
+.design-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.design-table th {
+  background: #f7f8fa; font-weight: 600; color: #555;
+  padding: 8px 12px; text-align: left; white-space: nowrap;
+  border: 1px solid #eee; width: 160px;
+}
+.design-table td { padding: 8px 12px; border: 1px solid #eee; color: #333; }
+
+/* ── 필터 탭 ── */
+.filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 2px solid transparent; background: #fff;
+  transition: all .15s; color: #666;
+}
+.tab-btn:hover { border-color: #e8521a; color: #e8521a; }
+.tab-btn.active { background: #e8521a; color: #fff; border-color: #e8521a; }
+.tab-btn .cnt {
+  background: rgba(0,0,0,.12); border-radius: 10px;
+  padding: 1px 7px; font-size: 11px; margin-left: 4px;
+}
+.tab-btn.active .cnt { background: rgba(255,255,255,.25); }
+.btn-report {
+  margin-left: auto;
+  background: #e9fbe9; color: #1e8c3a;
+  border: 2px solid #1e8c3a44;
+}
+.btn-report:hover { background: #1e8c3a; color: #fff; }
+.btn-report.active { background: #1e8c3a; color: #fff; }
+
+.btn-upload {
+  background: #eef3ff; color: #2255cc;
+  border: 2px solid #2255cc44; margin-left: 8px;
+}
+.btn-upload:hover { background: #2255cc; color: #fff; }
+.btn-upload.active { background: #2255cc; color: #fff; }
+
+/* ── 업로드 섹션 ── */
+.upload-section { display: none; }
+.upload-section.show { display: block; }
+
+.drop-zone {
+  border: 2px dashed #c0cfe8; border-radius: 12px;
+  padding: 40px 24px; text-align: center;
+  background: #f7f9ff; margin-bottom: 20px;
+  transition: border-color .15s, background .15s; cursor: pointer;
+}
+.drop-zone.dragover { border-color: #2255cc; background: #eef3ff; }
+.drop-zone .dz-icon { font-size: 36px; margin-bottom: 10px; }
+.drop-zone .dz-text { font-size: 14px; color: #555; font-weight: 600; }
+.drop-zone .dz-hint { font-size: 12px; color: #999; margin-top: 6px; }
+.drop-zone input[type=file] { display: none; }
+
+.upload-list { display: flex; flex-direction: column; gap: 8px; }
+.upload-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid #eee; border-radius: 10px;
+  padding: 10px 14px;
+}
+.upload-item .up-icon { font-size: 22px; flex-shrink: 0; }
+.upload-item .up-info { flex: 1; min-width: 0; }
+.upload-item .up-name { font-size: 13px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upload-item .up-meta { font-size: 11px; color: #999; margin-top: 2px; }
+.upload-item .up-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.btn-del { background: #fdecea; color: #c0392b; border: none; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.btn-del:hover { background: #c0392b; color: #fff; }
+.upload-empty { text-align: center; color: #bbb; font-size: 13px; padding: 20px; }
+
+/* ── 보고서 양식 섹션 ── */
+.report-section { display: none; }
+.report-section.show { display: block; }
+.report-section-title {
+  font-size: 13px; font-weight: 700; color: #555;
+  margin: 20px 0 10px; padding-left: 10px;
+  border-left: 3px solid #1e8c3a;
+}
+.form-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;
+}
+.form-card {
+  background: #f7f8fa; border-radius: 10px; border: 1px solid #eee;
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  transition: background .15s, border-color .15s;
+}
+.form-card:hover { background: #fff; border-color: #1e8c3a44; }
+.form-card.disabled { opacity: .4; }
+.form-card .form-icon { font-size: 22px; flex-shrink: 0; }
+.form-card .form-info { flex: 1; min-width: 0; }
+.form-card .form-name {
+  font-size: 12px; font-weight: 600; color: #222;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.form-card .form-meta { font-size: 11px; color: #999; margin-top: 2px; }
+.disabled-badge {
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px;
+  background: #fdecea; color: #c0392b; margin-left: 5px;
+}
+
+/* ── 검색창 ── */
+.timeline-controls { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.timeline-controls .search-wrap { flex: 1; max-width: 400px; }
+
+/* ── 타임라인 ── */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: ""; position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(180deg, #e8521a, #dde);
+}
+
+.tl-item {
+  position: relative; margin-bottom: 20px;
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+.tl-dot {
+  position: absolute; left: -27px; top: 16px;
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 2px currentColor;
+}
+.tl-dot.ecms { color: #1a7abf; background: #1a7abf; }
+.tl-dot.ncr  { color: #c0392b; background: #c0392b; }
+.tl-dot.maps { color: #1e8c3a; background: #1e8c3a; }
+
+.tl-card {
+  background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  border: 1px solid #f0f2f5;
+  transition: box-shadow .15s;
+}
+.tl-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+
+.tl-card-head {
+  padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+  cursor: pointer; user-select: none;
+}
+.tl-card-head .date { font-size: 12px; color: #888; min-width: 90px; }
+.tl-card-head .title { flex: 1; font-weight: 600; font-size: 13px; color: #222; }
+.tl-card-head .result-badge { margin-left: auto; }
+.tl-card-head .chevron {
+  font-size: 11px; color: #aaa; transition: transform .2s; margin-left: 6px;
+}
+.tl-card-head.open .chevron { transform: rotate(180deg); }
+
+.tl-card-body {
+  display: none; padding: 0 18px 16px;
+  border-top: 1px solid #f0f2f5;
+}
+.tl-card-body.show { display: block; }
+
+.tl-content { font-size: 12.5px; line-height: 1.8; color: #444; white-space: pre-wrap; margin: 10px 0; }
+
+/* ── 이미지 그리드 ── */
+.img-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.img-grid img {
+  height: 140px; width: auto; max-width: 200px;
+  object-fit: cover; border-radius: 8px; cursor: pointer;
+  border: 1px solid #eee; transition: transform .15s;
+}
+.img-grid img:hover { transform: scale(1.04); }
+
+/* ── NCR 상태 표시 ── */
+.ncr-status-bar {
+  display: flex; gap: 12px; padding: 10px 0; margin-bottom: 8px;
+}
+.ncr-section { font-size: 12px; }
+.ncr-section strong { display: block; color: #888; margin-bottom: 3px; font-size: 11px; text-transform: uppercase; }
+
+/* ── 다운로드 버튼 ── */
+.tl-card-foot {
+  padding: 8px 18px 12px;
+  display: flex; gap: 8px;
+}
+
+/* ── 라이트박스 ── */
+#lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.85); z-index: 999;
+  align-items: center; justify-content: center;
+}
+#lightbox.show { display: flex; }
+#lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+#lightbox .close {
+  position: absolute; top: 20px; right: 28px;
+  color: #fff; font-size: 32px; cursor: pointer;
+}
+
+/* ── 빈 상태 ── */
+.empty-state { text-align: center; padding: 60px 20px; color: #bbb; font-size: 14px; }
+.empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+
+/* ── 레이아웃 ── */
+.layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.sidebar { position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; }
+
+/* ── 도면 목록 ── */
+.drawing-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.drawing-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  background: #f7f8fa; border: 1px solid #eee;
+  transition: background .15s;
+}
+.drawing-item:hover { background: #fff3ee; border-color: #e8521a33; }
+.drawing-icon { font-size: 18px; flex-shrink: 0; }
+.drawing-info { flex: 1; min-width: 0; }
+.drawing-name { font-size: 11.5px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawing-meta { font-size: 10.5px; color: #999; margin-top: 1px; }
+.drawing-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ── PDF 뷰어 모달 ── */
+#pdfModal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 1000;
+  flex-direction: column;
+}
+#pdfModal.show { display: flex; }
+.pdf-modal-head {
+  background: #1a1a2e; color: #fff;
+  padding: 12px 20px; display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.pdf-modal-head .pdf-title { flex: 1; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdf-modal-head .pdf-dl { color: #e8521a; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.pdf-modal-head .pdf-close { font-size: 22px; cursor: pointer; color: #aaa; margin-left: 8px; line-height: 1; }
+.pdf-modal-head .pdf-close:hover { color: #fff; }
+#pdfFrame { flex: 1; border: none; background: #555; }
+</style>
+
+</head>
+<body>
+
+<header class="header">
+  <img src="static/images/logo_candidate4.png" class="logo" alt="한화토탈에너지스">
+  <span class="site-title">고정기계 <span>검사이력</span> 관리시스템</span>
+  <nav>
+    <a href="index.html" >설비 목록</a>
+  </nav>
+</header>
+
+<div class="container">
+  
+<!-- 설비 헤더 -->
+<div class="eq-header">
+  <div class="eq-main">
+    <div class="eq-id">U1-DA2302A</div>
+    <div class="eq-name">ANION TOWER</div>
+    <div class="eq-unit">동력팀 · 1단지 수처리</div>
+  </div>
+  <div class="eq-actions">
+    <a href="index.html" class="btn btn-secondary">← 목록으로</a>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- 사이드바: Design Data -->
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-title"><span class="icon">📐</span> Design Data</div>
+      <table class="design-table">
+        
+        <tr><th>설계압력</th><td>7 ㎏/㎠</td></tr>
+        <tr><th>운전압력</th><td>5 ㎏/㎠.g</td></tr>
+        <tr><th>설계온도</th><td>40 ℃</td></tr>
+        <tr><th>운전온도</th><td>25 ℃</td></tr>
+        <tr><th>재질</th><td>SS400 (Shell/Head)</td></tr>
+        <tr><th>두께</th><td>14t / 18t (Shell/Head)</td></tr>
+        <tr><th>유체</th><td>Permeated Water (R/O Water)</td></tr>
+        <tr><th>용량</th><td>ID2800 × H2500 ㎜</td></tr>
+        <tr><th>부식여유</th><td>0 ㎜</td></tr>
+      </table>
+    </div>
+
+    <!-- 이력 요약 -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> 이력 요약</div>
+      <table class="design-table">
+        <tr><th>ECMS 이력</th><td>27건</td></tr>
+        <tr><th>NCR</th><td>6건</td></tr>
+        <tr><th>MAPS 보고서</th><td>6건</td></tr>
+        <tr><th>조치 완료</th><td>2건</td></tr>
+        <tr><th>조치 필요</th><td>4건</td></tr>
+      </table>
+    </div>
+
+    <!-- EDISON 도면 목록 -->
+    
+  </div>
+
+  <!-- 메인: 타임라인 -->
+  <div class="main-content">
+    <div class="card" style="padding-bottom:8px;">
+      <div class="card-title"><span class="icon">📋</span> 검사이력 타임라인</div>
+
+      <!-- 필터 탭 -->
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">
+          전체 <span class="cnt">39</span>
+        </button>
+        <button class="tab-btn" data-filter="ECMS">
+          ECMS <span class="cnt">27</span>
+        </button>
+        <button class="tab-btn" data-filter="NCR">
+          NCR <span class="cnt">6</span>
+        </button>
+        <button class="tab-btn" data-filter="MAPS">
+          MAPS 보고서 <span class="cnt">6</span>
+        </button>
+        <button class="btn btn-report" id="reportToggleBtn" onclick="toggleSection('report', this)">
+          📝 보고서 작성
+        </button>
+        <button class="btn btn-upload" id="uploadToggleBtn" onclick="toggleSection('upload', this)">
+          ⬆ 보고서 업로드
+        </button>
+      </div>
+
+      <!-- 검색 -->
+      <div class="timeline-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="tlSearch" placeholder="날짜, 내용, 검사결과 검색...">
+        </div>
+      </div>
+
+      <!-- 보고서 양식 섹션 -->
+      <div class="report-section" id="reportSection">
+        
+
+        
+
+        
+      </div>
+
+      <!-- 업로드 섹션 -->
+      <div class="upload-section" id="uploadSection">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="dz-icon">📂</div>
+          <div class="dz-text">클릭하거나 파일을 여기에 끌어다 놓으세요</div>
+          <div class="dz-hint">docx · pdf · xlsx · png · jpg · hwp 허용</div>
+          <input type="file" id="fileInput" multiple
+                 accept=".docx,.pdf,.xlsx,.xls,.png,.jpg,.jpeg,.hwp">
+        </div>
+        <div class="upload-list" id="uploadList"></div>
+      </div>
+
+      <!-- 타임라인 -->
+      <div class="timeline" id="timeline">
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="1 단지 mbp-a(da2303a) chemical collector 손상 문제점  □ - 미조치">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2026-05-29</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  1 단지 MBP-A(DA2303A) Chemical Collector 손상 문제점
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-open">미조치</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>□ M BP- A Resin 유출 관련 검사결과. - 장치 내부의 Chemical Collector Nozzle에서 균열 발생. * Chemical Collector Nozzle( 4 ” , N 4 )의 내부 Nozzle 구간. * Shell to Nozzle 용접부의 Nozzle Neck 용접 HAZ부위 9시~3시 범위로 균열 발생 . - Chemical Collector Assembly에 전반적으로 하방 처짐변형 발생. * 4 ” Main Pipe 및 1.1/2 ” Lateral Pipe등의 Spool 및 Support에 변형 
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>□ R esin 재생 반복 하중에 의한 Chemical Collector Assembly 하방 변형 및 용접부 균열 추정.
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>□ 균열 발생한 4 ” Nozzle 교체 요함 . - 보수구간: 4 ” Chemical Collector Nozzle의 Shell 내부 Nozzle . * Nozzle Neck: 4 ” A106 Gr.B , SCH40. * Flange: 4 ” ANSI 150#, SO
+                  </div>
+                </div>
+                
+                <div class="ncr-section" style="margin-top:8px; padding:10px; background:#f7f8fa; border-radius:8px;">
+                  <strong>✅ 조치결과</strong>□ -
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm] 동력팀 2단지 2b2t-b(da2302b) anion tower의 resin 교체 관련 개방검사 2025-11-21
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm] 동력팀 2단지 2b2t-b(da2302b) anion tower의 resin 교체 관련 개방검사
+1)item no.: u1-da2302b(anion tower)
+2)운전조건: 25℃, 5㎏/㎠.g, permeated water service
+3)재질 및 사양: ss400(shell/head), 14t/18t(shell/head)
+4)검사결과:
+ -2b2t-b anion tower의 resin 일부 충진 후 상부 water inlet distributor 검사
+ -육안검사 결과, pe nozzle 2ea에서 mesh 내부에 파단 발생 (동쪽 방향의 남쪽#1번, 북쪽#1번 nozzle)
+ -top head 내면의 8" water inlet nozzle 및 주변 구간에 부분적인 부식scale 발생 상태이며, rubber lining의 균열 발생
+5)원인:
+ -운전 중 내부 유체 및 resin의 유동으로 인하여 발생한 pe nozzle 파단 손상 추정
+ -장시간 사용으로 인한 내부 rubber lining의 경화 및 노후 손상 추정
+6)조치결과:
+ -파단 발생한 남쪽#1번, 북쪽#1번 pe nozzle 2ea에 대하여, pe nozzle 및 mesh 교체 완료
+7)장기대책:
+ -부식 및 rubber lining 균열 발생 관련 계획 수립 후 lining 재시공 또는 방식도장 요함
+    [파단 발생한 남쪽#1번, 북쪽#1번 pe nozzle 2ea에 대하여, pe nozzle 및 mesh 교체 완료]
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+12/13
+
+    [top head 내면의 8" water inlet nozzle 및 주변 구간에 부분적인 부식scale 발생 상태] 
+닫기
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+13/13 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2025-11-21</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower의 Resin 교체 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2025-11-21
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower의 Resin 교체 관련 개방검사
+1)Item No.: U1-DA2302B(Anion Tower)
+2)운전조건: 25℃, 5㎏/㎠.g, Permeated Water Service
+3)재질 및 사양: SS400(Shell/Head), 14t/18t(Shell/Head)
+4)검사결과:
+ -2B2T-B Anion Tower의 Resin 일부 충진 후 상부 Water Inlet Distributor 검사
+ -육안검사 결과, PE Nozzle 2EA에서 Mesh 내부에 파단 발생 (동쪽 방향의 남쪽#1번, 북쪽#1번 Nozzle)
+ -Top Head 내면의 8" Water Inlet Nozzle 및 주변 구간에 부분적인 부식Scale 발생 상태이며, Rubber Lining의 균열 발생
+5)원인:
+ -운전 중 내부 유체 및 Resin의 유동으로 인하여 발생한 PE Nozzle 파단 손상 추정
+ -장시간 사용으로 인한 내부 Rubber Lining의 경화 및 노후 손상 추정
+6)조치결과:
+ -파단 발생한 남쪽#1번, 북쪽#1번 PE Nozzle 2EA에 대하여, PE Nozzle 및 Mesh 교체 완료
+7)장기대책:
+ -부식 및 Rubber Lining 균열 발생 관련 계획 수립 후 Lining 재시공 또는 방식도장 요함
+    [파단 발생한 남쪽#1번, 북쪽#1번 PE Nozzle 2EA에 대하여, PE Nozzle 및 Mesh 교체 완료]
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+12/13
+
+    [Top Head 내면의 8" Water Inlet Nozzle 및 주변 구간에 부분적인 부식Scale 발생 상태] 
+닫기
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+13/13</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p12_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p12_img03.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm] 동력팀 2단지 2b2t-b(da2302b) anion tower 개방검사 2025-11-18
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm] 동력팀 2단지 2b2t-b(da2302b) anion tower 개방검사
+1)item no.: u1-da2302a(anion tower)
+2)운전조건: 25℃, 5㎏/㎠.g, permeated water service
+3)재질 및 사양: ss400(shell/head), 14t/18t(shell/head)
+4)검사결과:
+ -2b2t-b(da2302b) anion tower resin 교체관련 outlet header 및 rubber lining 검사
+ -shell 내면의 rubber lining 손상 7 point 발생
+  *길이 500mm 수준의 mechanical damage 1 point
+  *sight glass 하단부 lining 터짐 1 point
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+11/13
+
+  *경미한 lining 부풀음으로 국부적인 터짐 5 point
+ -outlet header의 pe nozzle 및 mesh 손상없이 건전함
+5)원인:
+ -장시간 사용으로 인한 내부 rubber lining의 경화 및 노후 손상 추정
+6)대책:
+ -rubber lining 손상부에 대한 도장보수 요함
+    [2b2t-b(da2302b) anion tower shell 내면에 rubber lining 손상 7 point 발생] 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2025-11-18</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2025-11-18
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM] 동력팀 2단지 2B2T-B(DA2302B) Anion Tower 개방검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)운전조건: 25℃, 5㎏/㎠.g, Permeated Water Service
+3)재질 및 사양: SS400(Shell/Head), 14t/18t(Shell/Head)
+4)검사결과:
+ -2B2T-B(DA2302B) Anion Tower Resin 교체관련 Outlet Header 및 Rubber Lining 검사
+ -Shell 내면의 Rubber Lining 손상 7 Point 발생
+  *길이 500mm 수준의 Mechanical Damage 1 point
+  *Sight Glass 하단부 Lining 터짐 1 point
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+11/13
+
+  *경미한 Lining 부풀음으로 국부적인 터짐 5 point
+ -Outlet Header의 PE Nozzle 및 Mesh 손상없이 건전함
+5)원인:
+ -장시간 사용으로 인한 내부 Rubber Lining의 경화 및 노후 손상 추정
+6)대책:
+ -Rubber Lining 손상부에 대한 도장보수 요함
+    [2B2T-B(DA2302B) Anion Tower Shell 내면에 Rubber Lining 손상 7 Point 발생]</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p12_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]fe-ut1-2 고정장치 on-stream inspection 2023-12-15
+고정장치osi
+양호
+수처리
+u1-da2302a
+anion tower
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+10/13
+
+[pm]fe-ut1-2 고정장치 on-stream inspection
+1)item no.: u1-da2302a(anion tower-a)
+2)검사결과:
+ -foundation 2개소의 concrete 박리 및 균열 발생.
+ -platform handrail의 mid-bar에 부분적으로 cutting된 상태.
+3)대책:
+ -손상 발생한 foundation의 concrete 보수 요함.
+ -cutting된 mid-bar의 용접 보수 요함.
+           u1-da2302a(anion tower-a)                      handrail의 mid-bar 상태                   foundation에 concrete 균열
+발생 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2023-12-15</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  고정장치OSI · [PM]FE-UT1-2 고정장치 On-Stream Inspection
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2023-12-15
+고정장치OSI
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,38…
+10/13
+
+[PM]FE-UT1-2 고정장치 On-Stream Inspection
+1)Item No.: U1-DA2302A(Anion Tower-A)
+2)검사결과:
+ -Foundation 2개소의 Concrete 박리 및 균열 발생.
+ -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.
+3)대책:
+ -손상 발생한 Foundation의 Concrete 보수 요함.
+ -Cutting된 Mid-bar의 용접 보수 요함.
+           U1-DA2302A(Anion Tower-A)                      Handrail의 Mid-bar 상태                   Foundation에 Concrete 균열
+발생</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p11_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]fe-ut1-2 고정장치 on-stream inspection 2023-12-15
+고정장치osi
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]fe-ut1-2 고정장치 on-stream inspection
+1)item no.: u1-da2302a(anion tower-a)
+2)검사결과:
+ -foundation 2개소의 concrete 박리 및 균열 발생.
+ -platform handrail의 mid-bar에 부분적으로 cutting된 상태.
+3)대책:
+ -손상 발생한 foundation의 concrete 보수 요함.
+ -cutting된 mid-bar의 용접 보수 요함.
+       u1-da2302a(anion tower-a)                         handrail의 mid-bar 상태                  foundation에 concrete 균열
+발생 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2023-12-15</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  고정장치OSI · [PM]FE-UT1-2 고정장치 On-Stream Inspection
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2023-12-15
+고정장치OSI
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]FE-UT1-2 고정장치 On-Stream Inspection
+1)Item No.: U1-DA2302A(Anion Tower-A)
+2)검사결과:
+ -Foundation 2개소의 Concrete 박리 및 균열 발생.
+ -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.
+3)대책:
+ -손상 발생한 Foundation의 Concrete 보수 요함.
+ -Cutting된 Mid-bar의 용접 보수 요함.
+       U1-DA2302A(Anion Tower-A)                         Handrail의 Mid-bar 상태                  Foundation에 Concrete 균열
+발생</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p11_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a 내부 보수 검사 2022-08-04
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a 내부 보수 검사
+1)item no.: u1-da2302a
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -u1-da2302a inlet distributor의 손상 발생한 pe nozzle 1ea 신규교체 완료.
+ -inlet distributor 전체 pe nozzle 끝단에 rubber sheet 보강 완료.
+4)조치완료: u1-da2302a의 pe nozzle 손상부 교체 및 내부부식 발생부에 대한 용접/도장보수 완료.
+           u1-da2302a inlet distributor              손상 발생한 pe nozzle 교체 완료            pe nozzle 끝단에 rubber
+sheet 보강 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-08-04</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A 내부 보수 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-08-04
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A 내부 보수 검사
+1)Item No.: U1-DA2302A
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -U1-DA2302A Inlet Distributor의 손상 발생한 PE Nozzle 1EA 신규교체 완료.
+ -Inlet Distributor 전체 PE Nozzle 끝단에 Rubber Sheet 보강 완료.
+4)조치완료: U1-DA2302A의 PE Nozzle 손상부 교체 및 내부부식 발생부에 대한 용접/도장보수 완료.
+           U1-DA2302A Inlet Distributor              손상 발생한 PE Nozzle 교체 완료            PE Nozzle 끝단에 Rubber
+Sheet 보강</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p10_img03.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a 내부 보수 검사 2022-08-03
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a 내부 보수 검사
+1)item no.: u1-da2302a
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -u1-da2302a 내부의 top head 및 shell 상부 1300mm 구간에 대한 도장보수 완료.
+ -도장보수 후 육안검사 결과, 도장 누락 구간 없이 양호. (건도막두께: 228㎛ ~ 551㎛)
+ -paint: 하도 epoxy(ppg sigmaprime200), 상도 coal-tar epoxy(삼화페인트 슈퍼타르4000)
+                                                          top head 및 shell 상부 구간에 도장 보수 완료 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-08-03</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A 내부 보수 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-08-03
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A 내부 보수 검사
+1)Item No.: U1-DA2302A
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -U1-DA2302A 내부의 Top Head 및 Shell 상부 1300mm 구간에 대한 도장보수 완료.
+ -도장보수 후 육안검사 결과, 도장 누락 구간 없이 양호. (건도막두께: 228㎛ ~ 551㎛)
+ -Paint: 하도 Epoxy(PPG Sigmaprime200), 상도 Coal-Tar Epoxy(삼화페인트 슈퍼타르4000)
+                                                          Top head 및 Shell 상부 구간에 도장 보수 완료</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p10_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a 상부 8" inlet nozzle 보수 검사 2022-08-02
+nde
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a 상부 8" inlet nozzle 보수 검사
+1)item no.: u1-da2302a
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -u1-da2302a 상부 8" inlet nozzle의 외부 nozzle neck 내부 부식 관련 jacketing 보수 완료.
+ -jacket: 재질 10"c/s pipe, 9.27t, l55㎜
+ -보수 후 용접부 비파괴검사(mt) 결과 결함 없이 양호.
+ -현재 내부 전처리 후 도장작업 진행중.
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+9/13
+
+              u1-da2302a 상부                           nozzle neck jacketing 보수 완료                  비파괴검사(mt) 결과 양호 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-08-02</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  NDE · [PM]1단지, U1-DA2302A 상부 8" Inlet Nozzle 보수 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-08-02
+NDE
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A 상부 8" Inlet Nozzle 보수 검사
+1)Item No.: U1-DA2302A
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -U1-DA2302A 상부 8" Inlet Nozzle의 외부 Nozzle Neck 내부 부식 관련 Jacketing 보수 완료.
+ -Jacket: 재질 10"C/S Pipe, 9.27t, L55㎜
+ -보수 후 용접부 비파괴검사(MT) 결과 결함 없이 양호.
+ -현재 내부 전처리 후 도장작업 진행중.
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+9/13
+
+              U1-DA2302A 상부                           Nozzle Neck Jacketing 보수 완료                  비파괴검사(MT) 결과 양호</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p10_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a resin 교체 관련 개방검사 2022-07-28
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a resin 교체 관련 개방검사
+1)item no.: u1-da2302a
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -top head 및 shell 상부 1300㎜ 구간의 pitting corrosion 심한 31 point에 대한 용접보수 완료. (er70s/gtaw)
+ -보수 후 육안검사 결과, 보수 누락 및 추가 보수 필요한 point 없는 상태.
+ -차주 top head 및 shell 상부 구간에 대한 방식도장 예정.
+          top head 및 shell 상부 구간                pitting 심한 구간에 용접보수 완료            pitting 심한 구간에 용접보수 완
+료 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-28</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-07-28
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+1)Item No.: U1-DA2302A
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -Top Head 및 Shell 상부 1300㎜ 구간의 Pitting Corrosion 심한 31 Point에 대한 용접보수 완료. (ER70S/GTAW)
+ -보수 후 육안검사 결과, 보수 누락 및 추가 보수 필요한 point 없는 상태.
+ -차주 Top Head 및 Shell 상부 구간에 대한 방식도장 예정.
+          Top Head 및 Shell 상부 구간                Pitting 심한 구간에 용접보수 완료            Pitting 심한 구간에 용접보수 완
+료</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p09_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a resin 교체 관련 개방검사 2022-07-26
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a resin 교체 관련 개방검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -top head 및 shell 상부 1300㎜ 구간의 도장 부풀음, pitting corrosion 발생부에 대한 전처리 완료.
+ -부식검사 결과, pitting corrosion 심한 25 points에 대하여 추가 용접보수 요함. (기존 1,2차 54 points 완료)
+ -명일 top head 및 shell 상부의 부식 심한 구간에 추가 육성용접 요함.
+           top head 및 shell 상부 구간               산발적인 pitting corrosion 확인됨            산발적인 pitting corrosion 확
+인됨 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-26</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-07-26
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -Top Head 및 Shell 상부 1300㎜ 구간의 도장 부풀음, Pitting Corrosion 발생부에 대한 전처리 완료.
+ -부식검사 결과, Pitting Corrosion 심한 25 points에 대하여 추가 용접보수 요함. (기존 1,2차 54 points 완료)
+ -명일 Top Head 및 Shell 상부의 부식 심한 구간에 추가 육성용접 요함.
+           Top Head 및 Shell 상부 구간               산발적인 Pitting Corrosion 확인됨            산발적인 Pitting Corrosion 확
+인됨</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p09_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a resin 교체 관련 개방검사 2022-07-18
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a resin 교체 관련 개방검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -2b2t-a anion tower의 inlet distributor 취외 후 부식검사.
+ -육안검사 결과, top head 및 shell 상부 1300㎜ 구간에 산발적으로 도장 부풀음, pitting corrosion 등의
+  내부부식 발생.
+ -depth gauge 측정 결과, top head 18t 기준, 부식 깊이 max. 13.22mm 수준으로 pitting corrosion 심함.
+ -8" inlet nozzle의 외부 nozzle neck 내면에 도장 부풀음 및 내부부식 심함.
+4)원인: 과거 도장보수 작업 관련 top head 및 shell 상부에 전처리 미흡으로 인한 부식 재발생 추정.
+5)대잭: 
+ -top head 및 shell 상부의 부식 심한 구간에 육성 용접 요함. (er70s/gtaw)
+ -8" inlet nozzle의 외부 nozzle neck 내부부식 관련 전둘레 jacketing 요함.
+      산발적으로 도장 부풀음, pitting 발생              부식 깊이 max. 13.22mm 수준으로 pitting corrosion 심함
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+8/13
+
+                상부 8" inlet nozzle                      외부 nozzle neck 구간에 내부부식 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-18</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-07-18
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -2B2T-A Anion Tower의 Inlet Distributor 취외 후 부식검사.
+ -육안검사 결과, Top Head 및 Shell 상부 1300㎜ 구간에 산발적으로 도장 부풀음, Pitting Corrosion 등의
+  내부부식 발생.
+ -Depth Gauge 측정 결과, Top Head 18t 기준, 부식 깊이 Max. 13.22mm 수준으로 Pitting Corrosion 심함.
+ -8" Inlet Nozzle의 외부 Nozzle Neck 내면에 도장 부풀음 및 내부부식 심함.
+4)원인: 과거 도장보수 작업 관련 Top Head 및 Shell 상부에 전처리 미흡으로 인한 부식 재발생 추정.
+5)대잭: 
+ -Top Head 및 Shell 상부의 부식 심한 구간에 육성 용접 요함. (ER70S/GTAW)
+ -8" Inlet Nozzle의 외부 Nozzle Neck 내부부식 관련 전둘레 Jacketing 요함.
+      산발적으로 도장 부풀음, Pitting 발생              부식 깊이 Max. 13.22mm 수준으로 Pitting Corrosion 심함
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+8/13
+
+                상부 8" Inlet Nozzle                      외부 Nozzle Neck 구간에 내부부식</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p08_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p08_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p08_img03.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="동력 1 u 1- da2302a( 2 b2t) p e nozzle 탈락 및 내부부식 손상 문제점  □ 미조치">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-18</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  동력 1 U 1- DA2302A( 2 B2T) P E Nozzle 탈락 및 내부부식 손상 문제점
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-open">미조치</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>
+                  </div>
+                </div>
+                
+                <div class="ncr-section" style="margin-top:8px; padding:10px; background:#f7f8fa; border-radius:8px;">
+                  <strong>✅ 조치결과</strong>□
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="[ncr조치완료] 동력1 u1-da2302a(2b2t) pe nozzle 탈락 및 내부부식 손상 문제점(220718)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-18</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  [NCR조치완료] 동력1 U1-DA2302A(2B2T) PE Nozzle 탈락 및 내부부식 손상 문제점(220718)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-ncr">NCR</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">보수작업 요청서 [조치완료] 1. P lant /U nit : 동력 팀 / 1 단지 수처리 2. I tem No. : U 1-DA2302A 3. I tem N ame : Anion Tower-A 4. Inspection Date: 20 22.7.18 5. Inspector: 정규철 , 이채경, 유정우 TITLE: 동력 1 U 1- DA2302A( 2 B2T) P E Nozzle 탈락 및 내부부식 손상 문제점 [개요] □ 1단지 2B2T-A A nion Tower 의 Resin 교체 관련 내부 입조검사 결과 Inlet D istrib</div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a resin 교체 관련 개방검사 2022-07-15
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a resin 교체 관련 개방검사
+1)item no.: u1-da2302a(anion tower)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+7/13
+
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -2b2t-a anion tower의 resin 교체 관련 내부 bottom head 구간 검사.
+ -하부 outlet header의 pe nozzle 탈락, 변형, mesh 손상 없이 건전함.
+ -bottom head 및 shell 하단 구간에 도장 손상, 부식 없이 양호.
+ -차주 상부 inlet distributor ass'y 취외 후 top head 내면에 추가 부식검사 실시 예정.
+           bottom head 구간 내부 검사                   pe nozzle 손상 없이 건전함                  내면에 도장손상 및 부식 없음 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-15</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-07-15
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A Resin 교체 관련 개방검사
+1)Item No.: U1-DA2302A(Anion Tower)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+7/13
+
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -2B2T-A Anion Tower의 Resin 교체 관련 내부 Bottom Head 구간 검사.
+ -하부 Outlet Header의 PE Nozzle 탈락, 변형, Mesh 손상 없이 건전함.
+ -Bottom Head 및 Shell 하단 구간에 도장 손상, 부식 없이 양호.
+ -차주 상부 Inlet Distributor Ass'y 취외 후 Top Head 내면에 추가 부식검사 실시 예정.
+           Bottom Head 구간 내부 검사                   PE Nozzle 손상 없이 건전함                  내면에 도장손상 및 부식 없음</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p07_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p07_img03.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]1단지, u1-da2302a 개방검사 2022-07-14
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]1단지, u1-da2302a 개방검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎏/㎠.g, 운전온도 25℃, ss400(14t/18t), demineralized water
+3)검사결과:
+ -2b2t-a anion tower의 resin 교체 관련 개방검사 실시.
+ -상부 inlet distributor의 pe nozzle 1ea 탈락 발생.
+ -top head 내면에 산발적인 부식 발생한 상태이며, top head 280° 방향의 pe nozzle 끝단 위치에서 잔존두께
+  3.8mm 수준으로 내부부식 심함.
+4)원인:
+ -운전 중 내부 유체 및 resin의 유동으로 인하여, pe nozzle에 작용하는 외력이 joint 연결부에 집중되어 손상
+  발생한 것으로 추정
+ -pe nozzle의 끝단부와 top head 내면의 접촉부 마찰로 인한 도장 손상 발생 추정.
+5)대책:
+ -pe nozzle 1ea의 신규 교체 요함.
+ -top head 내면에 부식 발생 관련 용접보수 및 도장보수 요함.
+               상부 inlet distributor                          pe nozzle 1개소 탈락 발생                          탈락된 pe nozzle
+               top head 280° 방향                       잔존두께 3.8mm 수준의 부식 발생         top head 내면에 산발적인 부식 발
+생 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2022-07-14</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]1단지, U1-DA2302A 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2022-07-14
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]1단지, U1-DA2302A 개방검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎏/㎠.g, 운전온도 25℃, SS400(14t/18t), Demineralized Water
+3)검사결과:
+ -2B2T-A Anion Tower의 Resin 교체 관련 개방검사 실시.
+ -상부 Inlet Distributor의 PE Nozzle 1EA 탈락 발생.
+ -Top Head 내면에 산발적인 부식 발생한 상태이며, Top Head 280° 방향의 PE Nozzle 끝단 위치에서 잔존두께
+  3.8mm 수준으로 내부부식 심함.
+4)원인:
+ -운전 중 내부 유체 및 Resin의 유동으로 인하여, PE Nozzle에 작용하는 외력이 Joint 연결부에 집중되어 손상
+  발생한 것으로 추정
+ -PE Nozzle의 끝단부와 Top Head 내면의 접촉부 마찰로 인한 도장 손상 발생 추정.
+5)대책:
+ -PE Nozzle 1EA의 신규 교체 요함.
+ -Top Head 내면에 부식 발생 관련 용접보수 및 도장보수 요함.
+               상부 Inlet Distributor                          PE Nozzle 1개소 탈락 발생                          탈락된 PE Nozzle
+               Top Head 280° 방향                       잔존두께 3.8mm 수준의 부식 발생         Top Head 내면에 산발적인 부식 발
+생</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p07_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="u 1-da2302a 의 water inlet nozzle 부식 발생 문제점 설비포탈 문서번호 : ir2000004856  2021.1.18 □ 8” water inlet nozzle 의 내부부식 발생 관련 교체 보수 완료. - inlet distributor 취외 후 내부 w ater inlet nozzle 교체 완료. - nozzle s pec. * nozzle neck: 8” a106 gr.b , sch40 pipe * flange: 8 ” 150#, a105, slip-on, r f - 교체 후 용접부 3 points 에 대한 비파괴검사( pt) 결과 양호. - 교체 nozzle 의 내,외면에 방식도장 완료. * paint spec.: ppg phenguard 9 30(100 ㎛ ) + ppg phenguard 9 40(100 ㎛ ) □ 명칭 : 8 ” water inlet nozzle □ 내용 : 내부 water inlet nozzle 교체 완료 □ 명칭 : 8 ” water inlet nozzle □ 내용: 용접부 비파괴검사( pt) 완료 □ 명칭 : 8 ” water inlet nozzle  조치완료">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-19</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점 설비포탈 문서번호 : IR2000004856
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-done">조치완료</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>
+                  </div>
+                </div>
+                
+                <div class="ncr-section" style="margin-top:8px; padding:10px; background:#f7f8fa; border-radius:8px;">
+                  <strong>✅ 조치결과</strong>2021.1.18 □ 8” Water Inlet Nozzle 의 내부부식 발생 관련 교체 보수 완료. - Inlet Distributor 취외 후 내부 W ater Inlet Nozzle 교체 완료. - Nozzle S pec. * Nozzle Neck: 8” A106 Gr.B , SCH40 Pipe * Flange: 8 ” 150#, A105, Slip-on, R F - 교체 후 용접부 3 points 에 대한 비파괴검사( PT) 결과 양호. - 교체 Nozzle 의 내,외면에 방식도장 완료. * Paint Spec.: PPG P
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="[ncr조치완료] u1-da2302a의 water inlet nozzle 부식 발생 문제점(210119)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-19</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  [NCR조치완료] U1-DA2302A의 Water Inlet Nozzle 부식 발생 문제점(210119)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-ncr">NCR</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">보수작업 요청서 [조치완료] 1. P lant /U nit : 동력1파트 / 수처리 2. I tem No. : U1- DA2302A 3. I tem N ame : 2B2T-A Anion Tower 4. Inspection Date: 20 21.01.11 5. Inspector: 이채경 , 유정우 TITLE: U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점 [개요] □ 동력1 U1-DA2302A( 2B2T-A A nion Tower) 에서 Resin 유실 발생으로 인한 개방검사. [Design Data] </div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 보수검사 2021-01-14
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 보수검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: ss400(shell/head), 14t/18t(shell/head)
+3)운전조건: 25℃, 5㎏/㎠.g, demineralized water
+4)검사결과:
+ -2b2t-a anion tower의 water inlet nozzle 보수 작업 관련 검사.
+ -내부부식 발생 nozzle 교체 후 내,외부 방식도장 완료.
+ -paint spec.: 하도 ppg phenguard 930 100㎛, 상도 ppg phenguard 940 100㎛, total 200㎛
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+6/13
+
+              water inlet nozzle 교체 구간                    교체 후 방시도장 완료                          교체 후 방시도장 완료 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-14</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2021-01-14
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water
+4)검사결과:
+ -2B2T-A Anion Tower의 Water Inlet Nozzle 보수 작업 관련 검사.
+ -내부부식 발생 Nozzle 교체 후 내,외부 방식도장 완료.
+ -Paint Spec.: 하도 PPG Phenguard 930 100㎛, 상도 PPG Phenguard 940 100㎛, Total 200㎛
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+6/13
+
+              Water Inlet Nozzle 교체 구간                    교체 후 방시도장 완료                          교체 후 방시도장 완료</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 보수검사 2021-01-13
+nde
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 보수검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: ss400(shell/head), 14t/18t(shell/head)
+3)운전조건: 25℃, 5㎏/㎠.g, demineralized water
+4)검사결과:
+ -2b2t-a anion tower의 water inlet nozzle 보수 작업 관련 검사.
+ -내부부식 발생한 8" water inlet nozzle의 내부 nozzle 신규 교체 완료.
+ -nozzle 재질: nozzle neck(8" a106 gr.b, std), flange(8" a105, #150, slip-on, rf)
+ -교체 후 용접부 비파괴검사(pt) 결과 양호.
+         8" water inlet nozzle 내부 구간                내부부식 발생 nozzle 교체 완료              용접부 비파괴검사(pt) 결과 양
+호 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-13</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  NDE · [PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2021-01-13
+NDE
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 보수검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water
+4)검사결과:
+ -2B2T-A Anion Tower의 Water Inlet Nozzle 보수 작업 관련 검사.
+ -내부부식 발생한 8" Water Inlet Nozzle의 내부 Nozzle 신규 교체 완료.
+ -Nozzle 재질: Nozzle Neck(8" A106 Gr.B, STD), Flange(8" A105, #150, Slip-on, RF)
+ -교체 후 용접부 비파괴검사(PT) 결과 양호.
+         8" Water Inlet Nozzle 내부 구간                내부부식 발생 Nozzle 교체 완료              용접부 비파괴검사(PT) 결과 양
+호</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p06_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사 2021-01-11
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: ss400(shell/head), 14t/18t(shell/head)
+3)운전조건: 25℃, 5㎏/㎠.g, demineralized water
+4)검사결과:
+ -2b2t-a anion tower의 resin 유출 관련 내부 검사 실시.
+ -육안검사 결과, 8" water inlet nozzle의 내부 nozzle 용접부 240° ~ 320° 구간에 부식으로 인한 관통 2개소 발생.
+  (각각 길이 70㎜, 10㎜)
+ -관통부 주변 두께측정 결과, 설계두께 8.18t 기준, 측정최소두께 2.32㎜, 두께감소율 72% 수준으로 nozzle 내부부식 심함.
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+5/13
+
+5)원인: resin 재생시 가성소다 service nozzle로 caustic corrosion 손상 추정.
+6)대책: water inlet nozzle의 내부 nozzle 신규교체 및 부식 방지를 위한 내,외부 방식도장 시공 요함.
+               내부 8" water inlet nozzle                   부식으로 관통 발생 상태                         부식으로 관통 발생 상태 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-11</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2021-01-11
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water
+4)검사결과:
+ -2B2T-A Anion Tower의 Resin 유출 관련 내부 검사 실시.
+ -육안검사 결과, 8" Water Inlet Nozzle의 내부 Nozzle 용접부 240° ~ 320° 구간에 부식으로 인한 관통 2개소 발생.
+  (각각 길이 70㎜, 10㎜)
+ -관통부 주변 두께측정 결과, 설계두께 8.18t 기준, 측정최소두께 2.32㎜, 두께감소율 72% 수준으로 Nozzle 내부부식 심함.
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+5/13
+
+5)원인: Resin 재생시 가성소다 Service Nozzle로 Caustic Corrosion 손상 추정.
+6)대책: Water Inlet Nozzle의 내부 Nozzle 신규교체 및 부식 방지를 위한 내,외부 방식도장 시공 요함.
+               내부 8" Water Inlet Nozzle                   부식으로 관통 발생 상태                         부식으로 관통 발생 상태</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p06_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="u 1-da2302a 의 water inlet nozzle 부식 발생 문제점  □ 미조치">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-11</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  U 1-DA2302A 의 Water Inlet Nozzle 부식 발생 문제점
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-open">미조치</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>
+                  </div>
+                </div>
+                
+                <div class="ncr-section" style="margin-top:8px; padding:10px; background:#f7f8fa; border-radius:8px;">
+                  <strong>✅ 조치결과</strong>□
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사 2021-01-06
+육안
+양호
+수처리
+u1-da2302a
+anion tower
+[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: ss400(shell/head), 14t/18t(shell/head)
+3)운전조건: 25℃, 5㎏/㎠.g, demineralized water
+4)검사결과:
+ -2b2t-a anion tower의 resin 유출 관련 보수검사 실시.
+ -파단된 inlet distributor의 pe nozzle 1개소에 대한 신규 교체 완료.
+ -교체 후 육안검사 결과, pe nozzle의 thread 연결부 조립 상태 및 mesh 설치 상태 양호.
+             파단된 pe nozzle의 교체 완료                thread 연결부 조립상태 양호                       mesh 설치 상태 양호 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-06</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2021-01-06
+육안
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water
+4)검사결과:
+ -2B2T-A Anion Tower의 Resin 유출 관련 보수검사 실시.
+ -파단된 Inlet Distributor의 PE Nozzle 1개소에 대한 신규 교체 완료.
+ -교체 후 육안검사 결과, PE Nozzle의 Thread 연결부 조립 상태 및 Mesh 설치 상태 양호.
+             파단된 PE Nozzle의 교체 완료                Thread 연결부 조립상태 양호                       Mesh 설치 상태 양호</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p05_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사 2021-01-05
+육안
+조치필요
+수처리
+u1-da2302a
+anion tower
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+4/13
+
+[pm]동력1파트, 2b2t-a anion tower의 resin 유출 관련 검사
+1)item no.: u1-da2302a(anion tower)
+2)design data: ss400(shell/head), 14t/18t(shell/head)
+3)운전조건: 25℃, 5㎏/㎠.g, demineralized water
+4)검사결과:
+ -2b2t-a anion tower의 resin 유출 관련 내부 검사 실시.
+ -상부 inlet distributor의 남쪽열 9번 pe nozzle 1개소에서 thread 파단으로 resin 유실 발생.
+5)대책: 명일 파단된 pe nozzle 교체 예정.
+          상부 inlet distributor nozzle                        pe nozzle의 thread부 파단                   pe nozzle의 thread부 파
+단 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2021-01-05</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2021-01-05
+육안
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+4/13
+
+[PM]동력1파트, 2B2T-A Anion Tower의 Resin 유출 관련 검사
+1)Item No.: U1-DA2302A(Anion Tower)
+2)Design Data: SS400(Shell/Head), 14t/18t(Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠.g, Demineralized Water
+4)검사결과:
+ -2B2T-A Anion Tower의 Resin 유출 관련 내부 검사 실시.
+ -상부 Inlet Distributor의 남쪽열 9번 PE Nozzle 1개소에서 Thread 파단으로 Resin 유실 발생.
+5)대책: 명일 파단된 PE Nozzle 교체 예정.
+          상부 Inlet Distributor Nozzle                        PE Nozzle의 Thread부 파단                   PE Nozzle의 Thread부 파
+단</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p05_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]fe-ut1-2 고정장치 on-stream inspection 2019-12-04
+육안
+이상
+수처리
+u1-da2302a
+anion tower
+[pm]fe-ut1-2 고정장치 on-stream inspection
+1)item no.: u1-da2302a(anion tower-a)
+2)검사결과:
+ -foundation 2개소의 concrete 박리 및 균열 발생.
+ -platform handrail의 mid-bar에 부분적으로 cutting된 상태.
+ -긴급 보수가 필요한 문제점은 없는 상태.
+3)대책:
+ -손상 발생한 foundation의 concrete 보수 요함.
+ -cutting된 mid-bar의 용접 보수 요함.
+           u1-da2302a(anion tower-a)              foundation에 concrete 균열 발생                 handrail의 mid-bar 상태 이상 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2019-12-04</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]FE-UT1-2 고정장치 On-Stream Inspection
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-warn">이상</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2019-12-04
+육안
+이상
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]FE-UT1-2 고정장치 On-Stream Inspection
+1)Item No.: U1-DA2302A(Anion Tower-A)
+2)검사결과:
+ -Foundation 2개소의 Concrete 박리 및 균열 발생.
+ -Platform Handrail의 Mid-bar에 부분적으로 Cutting된 상태.
+ -긴급 보수가 필요한 문제점은 없는 상태.
+3)대책:
+ -손상 발생한 Foundation의 Concrete 보수 요함.
+ -Cutting된 Mid-bar의 용접 보수 요함.
+           U1-DA2302A(Anion Tower-A)              Foundation에 Concrete 균열 발생                 Handrail의 Mid-bar 상태</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p04_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p04_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                  <img src="static/images/p04_img03.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="[ncr임시조치] 1단지 u1-da2302a water inlet nozzle 부식손상 문제점(2019-08-27)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2019-08-27</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  [NCR임시조치] 1단지 U1-DA2302A Water Inlet Nozzle 부식손상 문제점(2019-08-27)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-ncr">NCR</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">보수작업 요청서 ( 조치완료 ) 1. P LANT/UNIT : 동력팀 / 1 단지 D emineralized Unit 2. ITEM NO. : U1-DA2302A 3 . ITEM NAME : Anion Tower 4 . INSPECTION DATE : 20 1 9 - 08 - 23 5 . I NSPECTOR : 김지회 , 김필수 TITLE : U1-DA230 2 A 내부 8” Water Inlet 노즐 내부부식 손상 문제점 [문제점] ▪ 1단지 수처리장 내 U1-DA2302A(Anion Tower) 운전 중 Resin 유출 문제점관</div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[bm] u1-da2302a 운전 중 resin 유출 문제점 관련 보수검사 2019-08-24
+nde
+양호
+수처리
+u1-da2302a
+anion tower
+[bm] u1-da2302a 운전 중 resin 유출 문제점 관련 보수검사
+1)장치: u1-da2302a (anion tower)
+2)design data: ss400 (shell/head), 14t/18t (shell/head)
+3)운전조건: 25℃, 5㎏/㎠, r/o permeated water
+4)보수조치 및 검사:
+ -water inlet leak 발생 관련 8" nozzle neak + flange 교체 보수 완료.
+ *nozzle neck: 8" pipe x 160㎜ sch40, a106 gr.b, smls
+ *flange: 8" 150#, a105, slip-on, raised face
+ -교체 보수 관련 비파괴검사(pt, mt)결과, 특이 문제점 없음.
+ -교체 보수 후 방식도장 시공 완료.(ppg社 sigmaprime700, 1회 coating)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+3/13
+
+                 u1-da2302a                                                 water inlet distributor
+              8" nozzle neak + flange                               교체 보수 완료                                  방식도장 시공 완료 양호 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2019-08-24</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  NDE · [BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 보수검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-good">양호</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2019-08-24
+NDE
+양호
+수처리
+U1-DA2302A
+ANION TOWER
+[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 보수검사
+1)장치: U1-DA2302A (Anion Tower)
+2)Design Data: SS400 (Shell/Head), 14t/18t (Shell/Head)
+3)운전조건: 25℃, 5㎏/㎠, R/O Permeated Water
+4)보수조치 및 검사:
+ -Water Inlet Leak 발생 관련 8" Nozzle Neak + Flange 교체 보수 완료.
+ *Nozzle Neck: 8" Pipe x 160㎜ SCH40, A106 GR.B, SMLS
+ *Flange: 8" 150#, A105, Slip-on, Raised Face
+ -교체 보수 관련 비파괴검사(PT, MT)결과, 특이 문제점 없음.
+ -교체 보수 후 방식도장 시공 완료.(PPG社 Sigmaprime700, 1회 Coating)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+3/13
+
+                 U1-DA2302A                                                 Water Inlet Distributor
+              8" Nozzle Neak + Flange                               교체 보수 완료                                  방식도장 시공 완료</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p03_img02.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[bm] u1-da2302a 운전 중 resin 유출 문제점 관련 개방검사 2019-08-23
+nde
+조치필요
+수처리
+u1-da2302a
+anion tower
+[bm] u1-da2302a 운전 중 resin 유출 문제점 관련 개방검사
+1)장치: u1-da2302a (anion tower)
+2)design data: ss400 (shell/head), 14t/18t (shell/head)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+2/13
+
+3)운전조건: 25℃, 5㎏/㎠, r/o permeated water
+4)검사결과: 1point leak 발생.
+ -water inlet 8" nozzle neak 9시방향 약 ф14㎜ pinhole성 leak 발생.
+ *nozzle neck: a53gr.a, 8" sch40, erw
+ -leak발생 주변 비파괴 검사(tg) 결과, 설계두께 8.18㎜ 기준 최소두께 2.4㎜ 내부부식 (부식율 71%)
+5)대책:
+ -명일 water inlet 8" nozzle neak 교체 보수예정.
+                u1-da2302a                                                   water inlet distributor
+                      8" nozzle neak                        약 ф14㎜ pinhole성 leak 발생 조치필요 ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2019-08-23</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  NDE · [BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-bad">조치필요</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2019-08-23
+NDE
+조치필요
+수처리
+U1-DA2302A
+ANION TOWER
+[BM] U1-DA2302A 운전 중 Resin 유출 문제점 관련 개방검사
+1)장치: U1-DA2302A (Anion Tower)
+2)Design Data: SS400 (Shell/Head), 14t/18t (Shell/Head)
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+2/13
+
+3)운전조건: 25℃, 5㎏/㎠, R/O Permeated Water
+4)검사결과: 1Point Leak 발생.
+ -Water Inlet 8" Nozzle Neak 9시방향 약 ф14㎜ PinHole성 Leak 발생.
+ *Nozzle Neck: A53Gr.A, 8" SCH40, ERW
+ -Leak발생 주변 비파괴 검사(TG) 결과, 설계두께 8.18㎜ 기준 최소두께 2.4㎜ 내부부식 (부식율 71%)
+5)대책:
+ -명일 Water Inlet 8" Nozzle Neak 교체 보수예정.
+                U1-DA2302A                                                   Water Inlet Distributor
+                      8" Nozzle Neak                        약 ф14㎜ PinHole성 Leak 발생</div>
+                
+                <div class="img-grid">
+                  
+                  <img src="static/images/p03_img01.png" alt="검사사진" onclick="openLightbox(this.src)">
+                  
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="y1-da2302a check sheet(160921)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2016-09-21</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  Y1-DA2302A Check Sheet(160921)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-maps">보고서</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">TOWER OSI CHECK SHEET PLANT : 동력2파트 DATE : 2016-09-21 INSPECTOR : 이채경, 김필선 ITEM NO. (NAME) : Y1-DA2302A(Anion Tower-A) OSI결과 조치구분: 즉시 보수필요 , 차기 가동정지시 보수 (계획보수) , 보수 불필요 (기록유지) 점검부위 점검항목 점검방법 판정기준 점검주기 점검결과 Platform Platform부식 VT 부식이 없을 것 2~4Y 양호 이상 Flange 플랜지 Leak VT Leak현상이 없을 것 2~4Y 양호 이상 Shell 보온</div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a 개방 관련 내부검사 2016-08-26
+육안
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a 개방 관련 내부검사
+[작업 내역]
+[pm]u1-da2302a 개방 관련 내부검사
+1)장치: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 ss400(shell/head), 내용물 water
+3)내용: u1-da2302a의 resin 유실 관련 개방검사.
+4)결과:
+-상부 inlet distributor의 pe nozzle 1ea에서 thread부위 손상으로 인한 resin 유실 발생.
+-손상 발생한 pe nozzle 취외 후 inlet header에 plug 시공 완료.  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2016-08-26</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]U1-DA2302A 개방 관련 내부검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2016-08-26
+육안
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A 개방 관련 내부검사
+[작업 내역]
+[PM]U1-DA2302A 개방 관련 내부검사
+1)장치: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water
+3)내용: U1-DA2302A의 Resin 유실 관련 개방검사.
+4)결과:
+-상부 Inlet Distributor의 PE Nozzle 1EA에서 Thread부위 손상으로 인한 Resin 유실 발생.
+-손상 발생한 PE Nozzle 취외 후 Inlet Header에 Plug 시공 완료.</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a 개방 관련 보수검사 2016-07-15
+육안
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a 개방 관련 보수검사
+[작업 내역]
+[pm]u1-da2302a 개방 관련 보수검사
+1)장치: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 ss400(shell/head), 내용물 water
+3)내용: u1-da2302a의 내부 도장 보수검사.
+4)결과:
+-부식 발생한 top head에 대한 도장보수 검사 결과, 도장 시공 결함 및 누락 구간 없이 양호.
+-paint 품명: kcc社 korepotar eh173(tar-epoxy)  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2016-07-15</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]U1-DA2302A 개방 관련 보수검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2016-07-15
+육안
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A 개방 관련 보수검사
+[작업 내역]
+[PM]U1-DA2302A 개방 관련 보수검사
+1)장치: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water
+3)내용: U1-DA2302A의 내부 도장 보수검사.
+4)결과:
+-부식 발생한 Top Head에 대한 도장보수 검사 결과, 도장 시공 결함 및 누락 구간 없이 양호.
+-Paint 품명: KCC社 KOREPOTAR EH173(Tar-Epoxy)</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a 개방 관련 보수검사 2016-07-13
+육안
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a 개방 관련 보수검사
+[작업 내역]
+[pm]u1-da2302a 개방 관련 보수검사
+1)장치: u1-da2302a(anion tower)
+2)design data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 ss400(shell/head), 내용물 water
+3)내용: u1-da2302a의 내부 도장 보수검사.
+4)결과:
+-shell 상부 부식 발생구간에 대한 도장 검사 결과, 시공 결함 및 누락된 구간 없이 양호.
+-명일 top head의 부식 발생부 도장 보수 예정.  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2016-07-13</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]U1-DA2302A 개방 관련 보수검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2016-07-13
+육안
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A 개방 관련 보수검사
+[작업 내역]
+[PM]U1-DA2302A 개방 관련 보수검사
+1)장치: U1-DA2302A(Anion Tower)
+2)Design Data: 운전압력 5㎞/㎠, 운전온도 25℃, 재질 SS400(Shell/Head), 내용물 Water
+3)내용: U1-DA2302A의 내부 도장 보수검사.
+4)결과:
+-Shell 상부 부식 발생구간에 대한 도장 검사 결과, 시공 결함 및 누락된 구간 없이 양호.
+-명일 Top Head의 부식 발생부 도장 보수 예정.</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="[ncr] u1-da2301a to u1-da2302a행 8” tw line의 leak발생 문제점(15020   미조치">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2015-02-03</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  [NCR] U1-DA2301A to U1-DA2302A행 8” TW Line의 Leak발생 문제점(15020
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-open">미조치</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>
+                  </div>
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a(anion tower) 개방 검사 2014-12-03
+기타검사
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a(anion tower) 개방 검사
+[작업 내역]
+[pm]u1-da2302a(anion tower) 개방 검사
+26. 6. 28. 오후 2:04
+한화토탈에너지스 ecms 일괄보기
+https://ecms.hanwha-total.net/dailyreport/popdetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+1/13
+
+1)design data: 운전압력 7㎏/㎠, 운전온도 40℃, 재질 ss400, 유체 uw
+1)개방목적: u1-da2302a(anion tower) 내부 regin 교체를 위한 개방
+2)내용: 본체 shell 내부 녹발청 손상부위 녹제거 후 도장 보수검사
+3)결과:
+-tower 내부 전처리 구간 도장(코레포탈-eh173) 육안 검사결과 누락된 부분없이 양호함.
+-명일 tower 내부 regin 충진예정.  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2014-12-03</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  기타검사 · [PM]U1-DA2302A(Anion Tower) 개방 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2014-12-03
+기타검사
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A(Anion Tower) 개방 검사
+[작업 내역]
+[PM]U1-DA2302A(Anion Tower) 개방 검사
+26. 6. 28. 오후 2:04
+한화토탈에너지스 eCMS 일괄보기
+https://ecms.hanwha-total.net/DailyReport/PopDetails?ids=611538,610453,482605,482582,390986,390610,390516,389631,388843,387157,386…
+1/13
+
+1)Design Data: 운전압력 7㎏/㎠, 운전온도 40℃, 재질 SS400, 유체 UW
+1)개방목적: U1-DA2302A(Anion Tower) 내부 Regin 교체를 위한 개방
+2)내용: 본체 Shell 내부 녹발청 손상부위 녹제거 후 도장 보수검사
+3)결과:
+-Tower 내부 전처리 구간 도장(코레포탈-EH173) 육안 검사결과 누락된 부분없이 양호함.
+-명일 Tower 내부 Regin 충진예정.</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a(anion tower) 개방 검사 2014-12-02
+기타검사
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a(anion tower) 개방 검사
+[작업 내역]
+[pm]u1-da2302a(anion tower) 개방 검사
+1)design data: 운전압력 7㎏/㎠, 운전온도 40℃ 재질 ss400 유체 uw
+1)개방목적: u1-da2302a(anion tower) 내부 regin 교체를 위한 개방
+2)내용: tank 내부 shell 녹제거 후 육안검사
+3)결과:
+-tank 내부 paint 부식발생 구간 녹제거 완료.
+-금일 tank 내부 paint 보수작업 진행중(코레포탈-eh173)  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2014-12-02</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  기타검사 · [PM]U1-DA2302A(Anion Tower) 개방 검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2014-12-02
+기타검사
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A(Anion Tower) 개방 검사
+[작업 내역]
+[PM]U1-DA2302A(Anion Tower) 개방 검사
+1)Design Data: 운전압력 7㎏/㎠, 운전온도 40℃ 재질 SS400 유체 UW
+1)개방목적: U1-DA2302A(Anion Tower) 내부 Regin 교체를 위한 개방
+2)내용: Tank 내부 Shell 녹제거 후 육안검사
+3)결과:
+-Tank 내부 Paint 부식발생 구간 녹제거 완료.
+-금일 Tank 내부 Paint 보수작업 진행중(코레포탈-EH173)</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a 개방검사 2014-02-20
+육안
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a 개방검사
+[작업 내역]
+[pm]u1-da2302a(anion tower) 개방검사
+1)item no.: u1-da2302a (anion tower) fluid: r/o water, capacity: (id2800xh2500)㎥
+운전압력: 5㎞/㎠, 운전온도: 25℃, 재질ss41(14t)+ r/l(3t)
+2)개방목적: distributor의 branch pipe 파손 관련 보수 위한 개방검사
+3)내용: 내부 distributor의 branch pipe 연결부 파단 2개소 검출
+기존 1개소 동일위치 파단 손상발생
+4)결과: plugging 보수조치 완료  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2014-02-20</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]U1-DA2302A 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2014-02-20
+육안
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A 개방검사
+[작업 내역]
+[PM]U1-DA2302A(Anion Tower) 개방검사
+1)Item No.: U1-DA2302A (Anion Tower) Fluid: R/O Water, Capacity: (ID2800xH2500)㎥
+운전압력: 5㎞/㎠, 운전온도: 25℃, 재질SS41(14t)+ R/L(3t)
+2)개방목적: Distributor의 Branch Pipe 파손 관련 보수 위한 개방검사
+3)내용: 내부 Distributor의 Branch Pipe 연결부 파단 2개소 검출
+기존 1개소 동일위치 파단 손상발생
+4)결과: Plugging 보수조치 완료</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="u1-da2302a check_sheet(130409)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2013-04-09</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  U1-DA2302A Check_Sheet(130409)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-maps">보고서</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">결 재 입 안 심 사 결 정 / / / TOWER OSI CHECK SHEET PLANT : 동력 팀 동력 1 파트 DATE : 2013. 04. 0 9 INSPECTOR : 김지회 , 김종욱 ITEM NO. (NAME ) : U1-DA2302 A (Anion Tower) OSI결과 조치구분: 즉시 보수필요 , 차기 가동정지시 보수 (계획보수) , ■ 보수 불필요 (기록유지) 점검부위 점검항목 점검방법 판정기준 점검주기 점검결과 Platform Platform부식 VT 부식이 없을 것 2~4Y ■ 양호, 이상 Flange 플 랜지 </div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="ECMS"
+             data-text="[pm]u1-da2302a 개방검사 2012-11-05
+육안
+수처리
+u1-da2302a
+anion tower
+[pm]u1-da2302a 개방검사
+[작업 내역]
+[pm]u1-da2302a(anion tower) 개방검사
+- 내용: 내부 resin충진물의 일부 유실문제점 관련 개방검사 실시
+- 결과:
+1)inlet distributor header(pem pipe)의 균열 문제점으로 기존 wrapping보수부위가
+틈새발생되어 resin유출된 것으로 확인됨→header는 new spare part로 교체조치 완료
+2)본체 shell 및 head부식검사결과 기존 보수도장 표면에 녹이 발청된 상태임(전면적 기준 10%이내)
+/부식으로 인한 두께감소는 없는 수준으로 사용 가능함→차기 개방시 보수도장 반영검토
+3)new distributor설치검사: inlet nozzle과 distributor연결 flange체결상태 검사결과 총16개소 중
+8개소 washer 없이 체결된 상태임→washer추가삽입 설치완료  ">
+
+          <!-- 도트 -->
+          <div class="tl-dot ecms"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date">2012-11-05</span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ecms">ECMS</span>
+              
+
+              <span class="title">
+                
+                  육안 · [PM]U1-DA2302A 개방검사
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">2012-11-05
+육안
+수처리
+U1-DA2302A
+ANION TOWER
+[PM]U1-DA2302A 개방검사
+[작업 내역]
+[PM]U1-DA2302A(Anion Tower) 개방검사
+- 내용: 내부 Resin충진물의 일부 유실문제점 관련 개방검사 실시
+- 결과:
+1)Inlet Distributor Header(PEM Pipe)의 균열 문제점으로 기존 Wrapping보수부위가
+틈새발생되어 Resin유출된 것으로 확인됨→Header는 New Spare part로 교체조치 완료
+2)본체 Shell 및 Head부식검사결과 기존 보수도장 표면에 녹이 발청된 상태임(전면적 기준 10%이내)
+/부식으로 인한 두께감소는 없는 수준으로 사용 가능함→차기 개방시 보수도장 반영검토
+3)New Distributor설치검사: Inlet Nozzle과 Distributor연결 Flange체결상태 검사결과 총16개소 중
+8개소 Washer 없이 체결된 상태임→Washer추가삽입 설치완료</div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="NCR"
+             data-text="u1-da230 2 a 내부 8” water inlet 노즐 내부부식 손상 문제점   조치완료">
+
+          <!-- 도트 -->
+          <div class="tl-dot ncr"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date"></span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-ncr">NCR</span>
+              
+
+              <span class="title">
+                
+                  U1-DA230 2 A 내부 8” Water Inlet 노즐 내부부식 손상 문제점
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  
+                    <span class="badge badge-done">조치완료</span>
+                  
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="ncr-status-bar">
+                  <div class="ncr-section" style="flex:2">
+                    <strong>📌 문제점</strong>▪ 1단지 수처리장 내 U1-DA2302A(Anion Tower) 운전 중 Resin 유출 문제점관련 개방검사결과 8” Water Inlet노즐 내부부식 손상관련 보수작업 요청내용임 ▪ U1-DA230 2 A(Anion Tower ) Design Data ▪주요 문제점 - U1-DA2302A 내부 8” Water Inlet노즐 9시방향에서 ф 14㎜ 내부부식 손상 확인됨 *내부부식 손상발생 주변 초음파두께 측정결과 설계두께 8.18mm 기준 최소두께 2.4mm 수준으로 심한 내부부식 손상 확인됨 984885 533400 0 0 ▪명
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔍 원인</strong>
+                  </div>
+                  <div class="ncr-section" style="flex:1">
+                    <strong>🔧 대책</strong>
+                  </div>
+                </div>
+                
+
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ NCR 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="tl-item"
+             data-source="MAPS"
+             data-text="u1-da2302a(2019)   ">
+
+          <!-- 도트 -->
+          <div class="tl-dot maps"></div>
+
+          <div class="tl-card">
+            <!-- 헤더 -->
+            <div class="tl-card-head" onclick="toggleCard(this)">
+              <span class="date"></span>
+
+              <!-- 소스 배지 -->
+              
+                <span class="badge badge-maps">MAPS</span>
+              
+
+              <span class="title">
+                
+                  U1-DA2302A(2019)
+                
+              </span>
+
+              <!-- 결과/상태 배지 -->
+              <span class="result-badge">
+                
+                  <span class="badge badge-maps">보고서</span>
+                
+              </span>
+
+              <span class="chevron">▼</span>
+            </div>
+
+            <!-- 바디 -->
+            <div class="tl-card-body">
+              
+                <div class="tl-content">20 19 년 T/A T ower Inspection Report 1. P LANT/UNIT : 동력 1 파트 2. I TEM NO. : U1- DA 230 2A 3. ITEM NAME : Anion Tower 4. INSPECTION DATE : 2019-04-05 5. INSPECTOR : 이강혁 주요 검사내용 및 결과 개방범위 : ■ 미개방 □ M/H Open □ Internal취외 부품명 /구분 검사결과 및 내용 요약 Shell 부식 경향없이 양호함 BTM &amp; Head 부식 경향없이 양호함 Nozzle Nozzle 연</div>
+              
+            </div>
+
+            <!-- 다운로드 버튼 -->
+            
+            <div class="tl-card-foot">
+              <a href="#" class="btn btn-secondary btn-sm">⬇ 보고서 다운로드</a>
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 라이트박스 -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span class="close">✕</span>
+  <img id="lightboxImg" src="">
+</div>
+
+<!-- PDF 뷰어 모달 -->
+<div id="pdfModal">
+  <div class="pdf-modal-head">
+    <span style="font-size:18px;">📄</span>
+    <span class="pdf-title" id="pdfTitle"></span>
+    <a id="pdfDlLink" href="#" class="pdf-dl">⬇ 다운로드</a>
+    <span class="pdf-close" onclick="closePdf()">✕</span>
+  </div>
+  <iframe id="pdfFrame" src=""></iframe>
+</div>
+
+</div>
+
+<footer class="footer">© 한화토탈에너지스 동력팀 · 고정기계 검사이력 관리시스템</footer>
+
+
+<script>
+// ── 카드 토글 ──────────────────────────────────────────────────────
+function toggleCard(head) {
+  head.classList.toggle('open');
+  head.nextElementSibling.classList.toggle('show');
+}
+
+// ── 탭 전환 ──────────────────────────────────────────────────────
+const timeline      = document.getElementById('timeline');
+const tlSearch      = document.querySelector('.timeline-controls');
+const reportSection = document.getElementById('reportSection');
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    showTimeline();
+  });
+});
+
+const uploadSection = document.getElementById('uploadSection');
+const EQ_ID = "U1-DA2302A";
+
+function toggleSection(type, btn) {
+  const isOpen = btn.classList.contains('active');
+  // 모두 닫기
+  document.getElementById('reportToggleBtn').classList.remove('active');
+  document.getElementById('uploadToggleBtn').classList.remove('active');
+  reportSection.classList.remove('show');
+  uploadSection.classList.remove('show');
+  showTimeline();
+  if (!isOpen) {
+    btn.classList.add('active');
+    timeline.style.display = 'none';
+    tlSearch.style.display = 'none';
+    if (type === 'report') {
+      reportSection.classList.add('show');
+    } else {
+      uploadSection.classList.add('show');
+      loadUploadList();
+    }
+  }
+}
+
+function showTimeline() {
+  timeline.style.display = '';
+  tlSearch.style.display = '';
+  applyFilters();
+}
+
+// ── 업로드 목록 로드 ─────────────────────────────────────────────
+function fileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  return {pdf:'📕', docx:'📘', xlsx:'📗', xls:'📗', png:'🖼️', jpg:'🖼️', jpeg:'🖼️', hwp:'📙'}[ext] || '📄';
+}
+
+function loadUploadList() {
+  fetch('/api/uploads/' + EQ_ID)
+    .then(r => r.json())
+    .then(files => {
+      const el = document.getElementById('uploadList');
+      if (!files.length) {
+        el.innerHTML = '<div class="upload-empty">업로드된 파일이 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = files.map(f => `
+        <div class="upload-item" id="ui-${CSS.escape(f.filename)}">
+          <span class="up-icon">${fileIcon(f.filename)}</span>
+          <div class="up-info">
+            <div class="up-name" title="${f.filename}">${f.filename}</div>
+            <div class="up-meta">${f.size_kb} KB</div>
+          </div>
+          <div class="up-btns">
+            <a href="#" class="btn btn-secondary btn-sm">⬇</a>
+            <button class="btn-del" onclick="deleteUpload('${f.filename.replace(/'/g,"\\'")}')">삭제</button>
+          </div>
+        </div>`).join('');
+    });
+}
+
+function deleteUpload(filename) {
+  if (!confirm(filename + '\n삭제하시겠습니까?')) return;
+  fetch('/delete/upload/' + EQ_ID + '/' + encodeURIComponent(filename), {method:'DELETE'})
+    .then(r => r.json()).then(() => loadUploadList());
+}
+
+// ── 파일 업로드 ──────────────────────────────────────────────────
+function uploadFiles(files) {
+  Array.from(files).forEach(file => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fetch('/upload/' + EQ_ID, {method:'POST', body: fd})
+      .then(r => r.json())
+      .then(d => { if (d.ok) loadUploadList(); else alert(d.error); });
+  });
+}
+
+document.getElementById('fileInput').addEventListener('change', function() {
+  uploadFiles(this.files); this.value = '';
+});
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  uploadFiles(e.dataTransfer.files);
+});
+
+// ── 텍스트 검색 ────────────────────────────────────────────────────
+document.getElementById('tlSearch').addEventListener('input', applyFilters);
+
+function applyFilters() {
+  const src = document.querySelector('.tab-btn.active').dataset.filter;
+  const q   = document.getElementById('tlSearch').value.toLowerCase();
+  document.querySelectorAll('.tl-item').forEach(item => {
+    const srcMatch  = src === 'all' || item.dataset.source === src;
+    const textMatch = !q || item.dataset.text.includes(q);
+    item.style.display = (srcMatch && textMatch) ? '' : 'none';
+  });
+}
+
+// ── 라이트박스 ────────────────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ── PDF 뷰어 ──────────────────────────────────────────────────────
+function openPdf(encodedFilename, displayName) {
+  document.getElementById('pdfTitle').textContent = displayName;
+  document.getElementById('pdfFrame').src = '/view/edison/' + encodedFilename;
+  document.getElementById('pdfDlLink').href = '/download/edison/' + encodedFilename;
+  document.getElementById('pdfModal').classList.add('show');
+}
+function closePdf() {
+  document.getElementById('pdfModal').classList.remove('show');
+  document.getElementById('pdfFrame').src = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLightbox(); closePdf(); }
+});
+</script>
+
+</body>
+</html>
