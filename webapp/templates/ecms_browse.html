@@ -6,6 +6,13 @@
 .hint { background:#eef5ff; border-left:4px solid #1a7abf; padding:10px 14px;
         border-radius:0 8px 8px 0; font-size:12.5px; color:#1d3e5e; line-height:1.7; margin-bottom:14px; }
 .hint b { color:#0d4f85; }
+.hint.dm { background:#fff6ee; border-left-color:#e8521a; color:#5e2e12; }
+.hint.dm b { color:#b3400f; }
+
+.modes { display:flex; gap:0; margin:0 0 14px; border:1.5px solid #dde; border-radius:9px; overflow:hidden; width:max-content; }
+.modes a { padding:8px 18px; font-size:13px; font-weight:600; color:#555; background:#fff; text-decoration:none; }
+.modes a.on { background:#1a7abf; color:#fff; }
+.modes a.on.dm { background:#e8521a; }
 
 .filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 12px; }
 .filters select, .filters input {
@@ -21,7 +28,12 @@
 .tab:hover { border-color:#1a7abf; }
 .tab.on { background:#1a7abf; border-color:#1a7abf; color:#fff; }
 .tab.on .n { color:#dbeaf7; }
-.tab.dim { opacity:.45; }
+.tabs.dm .tab:hover { border-color:#e8521a; }
+.tabs.dm .tab.on { background:#e8521a; border-color:#e8521a; }
+.tabs.dm .tab.on .n { color:#ffe3d3; }
+.tab .c { font-size:10.5px; color:#1e8c3a; font-weight:700; }
+.tab .e { font-size:10.5px; color:#8a6500; }
+.tab.on .c, .tab.on .e { color:#fff; opacity:.85; }
 
 .summary { font-size:12.5px; color:#666; margin:4px 0 10px; display:flex; gap:14px; flex-wrap:wrap; }
 .summary b { color:#222; }
@@ -33,13 +45,13 @@ table.grid th { text-align:left; background:#f4f6f9; color:#4a5566; font-weight:
 table.grid td { padding:8px 10px; border-bottom:1px solid #f0f2f5; vertical-align:top; }
 table.grid tr:hover td { background:#fafcff; }
 td.mach a { font-family:Consolas,monospace; font-weight:600; color:#1a5fbf; }
-td.mach .det { display:block; font-size:11px; color:#999; font-family:inherit; font-weight:400; }
 td.pos { color:#555; max-width:380px; }
 .st { padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
 .st-bad  { background:#fdecea; color:#b3122a; }
-.st-ok   { background:#e9fbe9; color:#1e8c3a; }
 .st-warn { background:#fff8e1; color:#8a6500; }
+.st-ok   { background:#e9fbe9; color:#1e8c3a; }
 .st-etc  { background:#eef1f6; color:#3a4a63; }
+.st-none { background:#f1eef8; color:#5a4a7a; }
 .act { font-size:11.5px; color:#666; white-space:nowrap; }
 .act.doing { color:#c04a10; font-weight:600; }
 .act.done  { color:#1e8c3a; }
@@ -47,12 +59,36 @@ td.pos { color:#555; max-width:380px; }
 .more { text-align:center; padding:12px; font-size:12.5px; color:#888; }
 .empty { padding:40px; text-align:center; color:#999; }
 .wrap { overflow-x:auto; }
+
+/* 손상기구 모드 */
+.src { font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; white-space:nowrap; }
+.src.c { background:#e9fbe9; color:#1e8c3a; }
+.src.e { background:#fff8e1; color:#8a6500; }
+tr.docs td { background:#fbfcfe; padding:6px 10px 10px 34px; font-size:12px; color:#444; }
+tr.docs ul { margin:0; padding:0; list-style:none; }
+tr.docs li { padding:3px 0; border-bottom:1px dashed #eceff3; display:flex; gap:10px; align-items:baseline; }
+tr.docs li:last-child { border-bottom:none; }
+tr.docs .d { color:#888; font-family:Consolas,monospace; font-size:11.5px; white-space:nowrap; }
+tr.docs .u { color:#999; font-size:11px; white-space:nowrap; }
+.toggle { cursor:pointer; color:#1a5fbf; font-size:11.5px; white-space:nowrap; }
+.otherdm { font-size:11px; color:#888; }
+.otherdm span { background:#eef1f6; color:#3a4a63; padding:1px 6px; border-radius:4px; margin-right:3px; }
+.dmhead { display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; margin:4px 0 10px; }
+.dmhead h3 { margin:0; font-size:15px; }
+.dmhead .cat { font-size:12px; color:#888; }
 </style>
 {% endblock %}
 
 {% block content %}
-<h2 style="margin:0 0 10px">eCMS 점검현황 <span style="font-size:13px;color:#888;font-weight:400">— 고정장치검사, 공장 × 설비종류</span></h2>
+<h2 style="margin:0 0 10px">eCMS 점검현황 <span style="font-size:13px;color:#888;font-weight:400" id="subtitle">— 고정장치검사, 공장 × 설비종류</span></h2>
 
+<div class="modes">
+  <a href="#" id="m-type" class="on">설비종류별</a>
+  <a href="#" id="m-dm">손상기구별 (NCR ↔ eCMS)</a>
+</div>
+
+<!-- ───── 설비종류 모드 ───── -->
+<div id="v-type">
 <div class="hint" id="hint">
   로컬 캐시 기준입니다. 판정(양호/조치필요)·조치결과까지 있고, 검사자가 쓴 소견 본문은 성적서 PDF 안에 있어
   📄 표시가 있는 건만 설비 상세에서 볼 수 있습니다. 설비종류는 태그 접두어로 정합니다
@@ -81,49 +117,95 @@ td.pos { color:#555; max-width:380px; }
 </div>
 <div class="more" id="more" hidden></div>
 <div class="empty" id="empty" hidden>조건에 맞는 기록이 없습니다.</div>
+</div>
+
+<!-- ───── 손상기구 모드 ───── -->
+<div id="v-dm" hidden>
+<div class="hint dm">
+  NCR 문서의 <b>손상기구</b>를 설비 태그로 eCMS 점검이력에 붙인 화면입니다.
+  <b>확정</b>은 검사원이 NCR [원인]에 기구 이름을 적은 것, <b>추정</b>은 판정 엔진 1순위가 신뢰도 '보통' 이상인 것 —
+  추정은 참고용이며 확정과 같은 무게로 읽으면 안 됩니다. 상태는 마지막 NCR 이후의 eCMS 기록으로 판정합니다:
+  <span class="st st-bad">조치필요 지속</span> <span class="st st-warn">NCR 이후 미점검</span>
+  <span class="st st-etc">경향관리·주의</span> <span class="st st-ok">양호 확인</span> <span class="st st-none">eCMS 이력 없음</span>
+</div>
+
+<div class="tabs dm" id="dm-tabs"></div>
+
+<div id="dm-body" hidden>
+<div class="dmhead" id="dm-head"></div>
+<div class="filters">
+  <select id="d-plant"><option value="">전체 공장(팀)</option></select>
+  <select id="d-status"><option value="">전체 상태</option></select>
+  <select id="d-source"><option value="all">확정 + 추정</option><option value="confirmed">확정만</option></select>
+  <input id="d-q" placeholder="설비 태그 · NCR 제목 검색" />
+  <span class="clear" id="d-clear">초기화</span>
+</div>
+<div class="summary" id="dm-summary"></div>
+<div class="wrap">
+<table class="grid" id="dm-grid" hidden>
+  <thead><tr>
+    <th>상태</th><th>설비</th><th>공장(팀)</th><th>종류</th><th>NCR (확정/추정)</th><th>NCR 기간</th>
+    <th>eCMS 마지막 점검</th><th>판정 · 조치</th><th>NCR 이후 점검</th><th>다른 기구</th><th></th>
+  </tr></thead>
+  <tbody id="dm-tbody"></tbody>
+</table>
+</div>
+<div class="empty" id="dm-empty" hidden>조건에 맞는 설비가 없습니다.</div>
+</div>
+<div class="empty" id="dm-pick">위에서 손상기구를 고르세요.</div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-const F = { plant:"", type:"", state:"", year:"", q:"" };
 const $ = id => document.getElementById(id);
-
 function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function stClass(s){
   if(/조치필요|이상|불량|NG/i.test(s)) return "st-bad";
-  if(/주의|경향관리/.test(s)) return "st-warn";
+  if(/주의|경향관리|미점검/.test(s)) return "st-warn";
   if(/양호|정상|조치완료|OK/i.test(s)) return "st-ok";
+  if(/없음/.test(s)) return "st-none";
   return "st-etc";
 }
 function actClass(a){ if(/진행|예정|대기/.test(a)) return "act doing"; if(/완료|조치/.test(a)) return "act done"; return "act"; }
-
-function fillSelect(id, items, cur, allLabel){
-  const el = $(id); const keep = cur;
+function fillSelect(id, items, cur, allLabel, valueKey){
+  const el = $(id);
   el.innerHTML = `<option value="">${allLabel}</option>` +
-    items.map(x => `<option value="${esc(x.k)}" ${x.k===keep?"selected":""}>${esc(x.k)} (${x.n.toLocaleString()})</option>`).join("");
-  el.value = keep;
+    items.map(x => `<option value="${esc(x.k)}" ${x.k===cur?"selected":""}>${esc(x.k)} (${x.n.toLocaleString()})</option>`).join("");
+  el.value = cur;
 }
+
+/* ───────────── 모드 전환 ───────────── */
+let MODE = "type";
+function setMode(m, push=true){
+  MODE = m;
+  $("m-type").classList.toggle("on", m==="type");
+  $("m-dm").classList.toggle("on", m==="dm"); $("m-dm").classList.toggle("dm", m==="dm");
+  $("v-type").hidden = m!=="type"; $("v-dm").hidden = m!=="dm";
+  $("subtitle").textContent = m==="type" ? "— 고정장치검사, 공장 × 설비종류" : "— NCR 손상기구 ↔ eCMS 점검이력";
+  if(m==="dm") loadDm(); else load();
+}
+$("m-type").onclick = e => { e.preventDefault(); setMode("type"); };
+$("m-dm").onclick   = e => { e.preventDefault(); setMode("dm"); };
+
+/* ───────────── 설비종류 모드 ───────────── */
+const F = { plant:"", type:"", state:"", year:"", q:"" };
 
 function render(d){
   const fx = d.facets;
   fillSelect("f-plant", fx.plants, F.plant, "전체 공장(팀)");
   fillSelect("f-state", fx.states, F.state, "전체 판정");
   fillSelect("f-year",  fx.years,  F.year,  "전체 연도");
-
   const total = fx.types.reduce((a,x)=>a+x.n,0);
   $("tabs").innerHTML =
     `<div class="tab ${F.type?"":"on"}" data-t="">전체 <span class="n">${total.toLocaleString()}</span></div>` +
     fx.types.map(x => `<div class="tab ${F.type===x.k?"on":""}" data-t="${esc(x.k)}">${esc(x.k)} <span class="n">${x.n.toLocaleString()}</span></div>`).join("");
-  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { F.type = t.dataset.t; load(); });
-
+  document.querySelectorAll("#tabs .tab").forEach(t => t.onclick = () => { F.type = t.dataset.t; load(); });
   $("summary").innerHTML =
     `<span><b>${d.total.toLocaleString()}</b>건</span>` +
-    (F.plant?`<span>공장 <b>${esc(F.plant)}</b></span>`:"") +
-    (F.type?`<span>종류 <b>${esc(F.type)}</b></span>`:"") +
-    (F.state?`<span>판정 <b>${esc(F.state)}</b></span>`:"") +
-    (F.year?`<span>연도 <b>${esc(F.year)}</b></span>`:"") +
+    (F.plant?`<span>공장 <b>${esc(F.plant)}</b></span>`:"") + (F.type?`<span>종류 <b>${esc(F.type)}</b></span>`:"") +
+    (F.state?`<span>판정 <b>${esc(F.state)}</b></span>`:"") + (F.year?`<span>연도 <b>${esc(F.year)}</b></span>`:"") +
     `<span style="margin-left:auto">캐시 ${esc(d.cache.date_min)} ~ <b>${esc(d.cache.date_max)}</b> (추출 ${esc(d.cache.extracted_at)}) · 고정장치검사 ${d.cache.fixed_rows.toLocaleString()}건</span>`;
-
   const tb = $("tbody"); tb.innerHTML = "";
   if(!d.rows.length){ $("grid").hidden = true; $("empty").hidden = false; $("more").hidden = true; return; }
   $("grid").hidden = false; $("empty").hidden = true;
@@ -148,25 +230,94 @@ function render(d){
   $("more").hidden = !d.truncated;
   if(d.truncated) $("more").textContent = `${d.rows.length.toLocaleString()}건만 표시 — 조건을 더 좁혀 주세요 (전체 ${d.total.toLocaleString()}건)`;
 }
-
 async function load(){
   const p = new URLSearchParams(Object.fromEntries(Object.entries(F).filter(([k,v])=>v)));
   history.replaceState(null, "", "/ecms" + (p.toString() ? "?" + p : ""));
-  const r = await fetch("/api/ecms/browse?" + p);
-  const d = await r.json();
+  const d = await (await fetch("/api/ecms/browse?" + p)).json();
   if(!d.available){ $("summary").innerHTML = `<span style="color:#b3122a">${esc(d.error||"eCMS 캐시를 읽을 수 없습니다.")}</span>`; return; }
   render(d);
 }
-
 ["plant","state","year"].forEach(k => $("f-"+k).onchange = e => { F[k] = e.target.value; load(); });
-let t; $("f-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim(); load(); }, 300); };
+let t1; $("f-q").oninput = e => { clearTimeout(t1); t1 = setTimeout(() => { F.q = e.target.value.trim(); load(); }, 300); };
 $("f-clear").onclick = () => { Object.keys(F).forEach(k=>F[k]=""); $("f-q").value=""; load(); };
 
+/* ───────────── 손상기구 모드 ───────────── */
+const D = { dm:"", plant:"", status:"", source:"all", q:"" };
+let DM_LIST = null;
+
+async function loadDm(){
+  if(!DM_LIST){
+    const m = await (await fetch("/api/dm-link")).json();
+    if(!m.available){ $("dm-tabs").innerHTML = `<span style="color:#b3122a">${esc(m.error||"연결 자료가 없습니다.")}</span>`; return; }
+    DM_LIST = m;
+  }
+  const m = DM_LIST;
+  $("dm-tabs").innerHTML = m.mechanisms.map(x =>
+    `<div class="tab ${D.dm===x.id?"on":""}" data-dm="${esc(x.id)}" title="${esc(x.cat)} · 태그 못 붙인 판정단위 ${x.unmatched}">` +
+    `${esc(x.title)} <span class="n">${x.n_equip}</span> <span class="c">확정 ${x.confirmed}</span> <span class="e">추정 ${x.estimated}</span></div>`).join("");
+  document.querySelectorAll("#dm-tabs .tab").forEach(t => t.onclick = () => { D.dm = t.dataset.dm; D.plant=""; D.status=""; loadDm(); });
+  if(!D.dm){ $("dm-body").hidden = true; $("dm-pick").hidden = false;
+    $("dm-pick").innerHTML = `위에서 손상기구를 고르세요. — 색인: 판정단위 ${m.totals.units.toLocaleString()}건, 확정 ${m.totals.confirmed.toLocaleString()} · 추정 ${m.totals.estimated.toLocaleString()} (신뢰도 낮아 뺀 엔진 후보 ${m.totals.low_conf_dropped.toLocaleString()}), 설비 태그 못 붙인 것 ${m.unmatched_total.toLocaleString()}`;
+    return; }
+  $("dm-pick").hidden = true; $("dm-body").hidden = false;
+  const p = new URLSearchParams(Object.fromEntries(Object.entries(D).filter(([k,v])=>v && k!=="dm")));
+  history.replaceState(null, "", `/ecms?mode=dm&dm=${encodeURIComponent(D.dm)}` + (p.toString()?"&"+p:""));
+  const d = await (await fetch(`/api/dm-link/${encodeURIComponent(D.dm)}?` + p)).json();
+  if(!d.available){ $("dm-summary").innerHTML = `<span style="color:#b3122a">${esc(d.error||"오류")}</span>`; return; }
+  renderDm(d);
+}
+
+function renderDm(d){
+  $("dm-head").innerHTML = `<h3>${esc(d.dm.id)} ${esc(d.dm.title)}</h3><span class="cat">${esc(d.dm.en)} · ${esc(d.dm.cat)}</span>`;
+  fillSelect("d-plant", d.facets.plants, D.plant, "전체 공장(팀)");
+  fillSelect("d-status", d.facets.statuses, D.status, "전체 상태");
+  $("d-source").value = D.source;
+  const st = d.facets.statuses.map(x => `<span class="st ${stClass(x.k)}">${esc(x.k)} ${x.n}</span>`).join(" ");
+  $("dm-summary").innerHTML = `<span>설비 <b>${d.total}</b>대</span><span>${st}</span>` +
+    (d.unmatched?`<span style="margin-left:auto;color:#888">설비 태그를 못 붙인 판정단위 ${d.unmatched}건은 여기 없습니다</span>`:"");
+  const tb = $("dm-tbody"); tb.innerHTML = "";
+  if(!d.rows.length){ $("dm-grid").hidden = true; $("dm-empty").hidden = false; return; }
+  $("dm-grid").hidden = false; $("dm-empty").hidden = true;
+  const frag = document.createDocumentFragment();
+  d.rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    const ec = r.ecms;
+    tr.innerHTML =
+      `<td><span class="st ${stClass(r.status)}">${esc(r.status)}</span></td>` +
+      `<td class="mach"><a href="/equipment/${encodeURIComponent(r.machine)}" title="설비 상세">${esc(r.machine)}</a></td>` +
+      `<td style="white-space:nowrap">${esc(r.plant)}</td>` +
+      `<td style="white-space:nowrap">${esc(r.type)}</td>` +
+      `<td style="white-space:nowrap">${r.n_confirmed?`<span class="src c">확정 ${r.n_confirmed}</span>`:""} ${r.n_estimated?`<span class="src e">추정 ${r.n_estimated}</span>`:""}</td>` +
+      `<td style="white-space:nowrap;color:#666">${esc(r.first_ncr.slice(0,7))}${r.first_ncr!==r.last_ncr?` ~ ${esc(r.last_ncr.slice(0,7))}`:""}</td>` +
+      `<td style="white-space:nowrap">${ec.has?esc(ec.last_date):'<span style="color:#aaa">—</span>'}</td>` +
+      `<td style="white-space:nowrap">${ec.has?`<span class="st ${stClass(ec.last_state)}">${esc(ec.last_state)}</span> <span class="${actClass(ec.last_action)}">${esc(ec.last_action||"")}</span>`:""}</td>` +
+      `<td style="text-align:center">${ec.has?`${ec.after_ncr}회 <span class="ico">/ 총 ${ec.n}</span>`:""}</td>` +
+      `<td class="otherdm">${r.other_dms.map(o=>`<span title="${esc(o.id)}">${esc(o.title)} ${o.n}</span>`).join("")}</td>` +
+      `<td><span class="toggle" data-i="${i}">NCR ${r.docs.length}건 ▾</span></td>`;
+    frag.appendChild(tr);
+    const dr = document.createElement("tr"); dr.className = "docs"; dr.hidden = true; dr.id = "docs-"+i;
+    dr.innerHTML = `<td colspan="11"><ul>` + r.docs.map(x =>
+      `<li><span class="d">${esc(x.date)}</span><span class="src ${x.source==="확정"?"c":"e"}">${esc(x.source)}${x.conf?` · ${esc(x.conf)}`:""}</span>` +
+      `<span>${esc(x.title)}</span>${x.unit?`<span class="u">${esc(x.unit)}</span>`:""}</li>`).join("") + `</ul></td>`;
+    frag.appendChild(dr);
+  });
+  tb.appendChild(frag);
+  document.querySelectorAll(".toggle").forEach(t => t.onclick = () => { const el = $("docs-"+t.dataset.i); el.hidden = !el.hidden; });
+}
+["plant","status","source"].forEach(k => $("d-"+k).onchange = e => { D[k] = e.target.value; loadDm(); });
+let t2; $("d-q").oninput = e => { clearTimeout(t2); t2 = setTimeout(() => { D.q = e.target.value.trim(); loadDm(); }, 300); };
+$("d-clear").onclick = () => { D.plant=""; D.status=""; D.source="all"; D.q=""; $("d-q").value=""; loadDm(); };
+
+/* ───────────── 시작 ───────────── */
 (function init(){
   const u = new URLSearchParams(location.search);
-  for(const k of Object.keys(F)) if(u.get(k)) F[k] = u.get(k);
-  $("f-q").value = F.q;
-  load();
+  if(u.get("mode")==="dm"){
+    D.dm = u.get("dm")||""; D.plant = u.get("plant")||""; D.status = u.get("status")||""; D.source = u.get("source")||"all"; D.q = u.get("q")||"";
+    $("d-q").value = D.q; setMode("dm");
+  } else {
+    for(const k of Object.keys(F)) if(u.get(k)) F[k] = u.get(k);
+    $("f-q").value = F.q; setMode("type");
+  }
 })();
 </script>
 {% endblock %}

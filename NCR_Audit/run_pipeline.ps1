@@ -46,6 +46,10 @@ Step 4 "판정 엔진 vs 검사원 판단 대조"
 & $PY -u (Join-Path $ROOT "src\compare_dm.py") $FULL `
       --out (Join-Path $REP "compare_dm.jsonl") --top 3
 
+Step "4b" "손상기구 색인 (전량 — 웹앱 /ecms 손상기구별 화면이 읽는다)"
+& $PY -u (Join-Path $ROOT "src\dm_index.py") $FULL `
+      --out (Join-Path $REP "dm_index.jsonl") --top 3
+
 Step 5 "지적사항 수정안 (코드 근거 포함)"
 & $PY -u (Join-Path $ROOT "src\corrections.py") $AUD `
       --summary $SUM --md (Join-Path $REP "지적사항_수정안.md")

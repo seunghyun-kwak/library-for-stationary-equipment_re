@@ -291,6 +291,17 @@
       </table>
     </div>
 
+    <!-- NCR 손상기구 — dm_link (NCR 판정 색인 ↔ 이 설비). 자료가 없으면 카드가 나타나지 않는다. -->
+    <div class="card" id="dmCard" hidden>
+      <div class="card-title"><span class="icon">🧪</span> NCR 손상기구
+        <a href="/ecms?mode=dm" style="font-size:11.5px;color:#888;font-weight:400;margin-left:6px">기구별 보기 →</a></div>
+      <div id="dmBody" style="font-size:12.5px;line-height:1.6"></div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px">
+        <b style="color:#1e8c3a">확정</b> 검사원이 NCR [원인]에 적은 기구 ·
+        <b style="color:#8a6500">추정</b> 판정 엔진 1순위(신뢰도 보통 이상, 참고용)
+      </div>
+    </div>
+
     <!-- EDISON 도면 목록 -->
     {% if drawings %}
     <div class="card">
@@ -588,6 +599,27 @@
 
 {% block scripts %}
 <script>
+// ── NCR 손상기구 카드 ────────────────────────────────────────────────
+(async function () {
+  try {
+    const r = await fetch('/api/equipment-dm/' + encodeURIComponent({{ eq.id|tojson }}));
+    const d = await r.json();
+    if (!d.available || !d.mechanisms || !d.mechanisms.length) return;
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    document.getElementById('dmBody').innerHTML = d.mechanisms.map(m =>
+      `<div style="padding:5px 0;border-bottom:1px dashed #eef">` +
+      `<a href="/ecms?mode=dm&dm=${encodeURIComponent(m.id)}" style="font-weight:600;color:#1a5fbf">${esc(m.id)} ${esc(m.title)}</a>` +
+      ` <span style="color:#888;font-size:11px">${esc(m.cat)}</span>` +
+      `<div style="font-size:11.5px;margin-top:2px">` +
+        (m.n_confirmed ? `<span style="background:#e9fbe9;color:#1e8c3a;padding:1px 6px;border-radius:4px;font-weight:700">확정 ${m.n_confirmed}</span> ` : '') +
+        (m.n_estimated ? `<span style="background:#fff8e1;color:#8a6500;padding:1px 6px;border-radius:4px;font-weight:700">추정 ${m.n_estimated}</span> ` : '') +
+        `<span style="color:#94a3b8">최근 ${esc(m.last)}</span></div>` +
+      `<div style="font-size:11.5px;color:#666;margin-top:2px">${m.docs.slice(0,3).map(x => esc(x.title)).join('<br>')}` +
+      (m.docs.length > 3 ? `<br><span style="color:#aaa">… 외 ${m.docs.length-3}건</span>` : '') + `</div></div>`).join('');
+    document.getElementById('dmCard').hidden = false;
+  } catch (e) { /* 연결 자료가 없으면 카드를 숨긴 채로 둔다 */ }
+})();
+
 // ── 카드 토글 ──────────────────────────────────────────────────────
 function toggleCard(head) {
   head.classList.toggle('open');

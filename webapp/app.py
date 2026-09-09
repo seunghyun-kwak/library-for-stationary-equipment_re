@@ -31,6 +31,13 @@ try:
 except Exception:
     _BROWSE_OK = False
 
+# NCR 손상기구 ↔ eCMS 점검이력 연결. 색인 파일이 없으면 화면이 안내만 한다.
+try:
+    import dm_link
+    _DMLINK_OK = True
+except Exception:
+    _DMLINK_OK = False
+
 # MAPS·NCR 공유폴더 통합검색. 공유폴더가 안 잡혀도 앱은 그대로 돌아간다.
 try:
     import search_all
@@ -595,6 +602,46 @@ def api_ecms_browse():
             limit=min(int(a.get("limit") or 500), 2000)))
     except Exception as e:
         return jsonify({"available": False, "error": str(e)}), 200
+
+
+@app.route("/api/dm-link")
+def api_dm_link():
+    """손상기구 목록 — NCR 근거 문서 수(검사원 확정/엔진 추정)와 연결된 설비 수."""
+    if not _DMLINK_OK or not dm_link.available():
+        return jsonify({"available": False,
+                        "error": "손상기구 색인(NCR_Audit/report/dm_index.jsonl) 또는 eCMS 캐시가 없습니다."}), 200
+    try:
+        return jsonify(dm_link.mechanisms())
+    except Exception as e:
+        return jsonify({"available": False, "error": str(e)}), 200
+
+
+@app.route("/api/dm-link/<path:dm_id>")
+def api_dm_link_equipment(dm_id):
+    """한 손상기구로 NCR 이 난 설비들과 각 설비의 eCMS 최근 점검·판정·상태."""
+    if not _DMLINK_OK or not dm_link.available():
+        return jsonify({"available": False}), 200
+    a = request.args
+    try:
+        return jsonify(dm_link.equipment_for(
+            dm_id,
+            plant=(a.get("plant") or "").strip() or None,
+            status=(a.get("status") or "").strip() or None,
+            source=(a.get("source") or "all").strip(),
+            q=(a.get("q") or "").strip() or None))
+    except Exception as e:
+        return jsonify({"available": False, "error": str(e)}), 200
+
+
+@app.route("/api/equipment-dm/<path:eq_id>")
+def api_equipment_dm(eq_id):
+    """설비 하나의 NCR 손상기구 이력 (설비 상세 화면용)."""
+    if not _DMLINK_OK or not dm_link.available():
+        return jsonify({"available": False, "mechanisms": []}), 200
+    try:
+        return jsonify(dm_link.for_equipment(eq_id))
+    except Exception as e:
+        return jsonify({"available": False, "mechanisms": [], "error": str(e)}), 200
 
 
 @app.route("/api/ecms/unclassified")
