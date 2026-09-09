@@ -1,10 +1,10 @@
 @echo off
-chcp 65001 > nul
+chcp 949 > nul
 rem Registers a Task Scheduler entry so the inspection-history server
 rem starts automatically on boot. Must be run as Administrator
 rem (right-click -> Run as administrator).
 
-set TASKNAME=ê³ ì •ê¸°ê³„ì´ë ¥ê´€ë¦¬ì„œë²„
+set TASKNAME=°íÁ¤±â°èÀÌ·Â°ü¸®¼­¹ö
 set SCRIPT=D:\Cowork\library_for_stationary_equipment\System\server_autostart.bat
 
 schtasks /query /tn "%TASKNAME%" >nul 2>&1
@@ -22,5 +22,5 @@ if errorlevel 1 (
 
 echo Done. The server will now start automatically on every reboot, even without login.
 echo To test it right now: schtasks /run /tn "%TASKNAME%"
-echo To remove autostart, run System\ìë™ì‹œì‘_í•´ì œ.bat
+echo To remove autostart, run System\ÀÚµ¿½ÃÀÛ_ÇØÁ¦.bat
 pause

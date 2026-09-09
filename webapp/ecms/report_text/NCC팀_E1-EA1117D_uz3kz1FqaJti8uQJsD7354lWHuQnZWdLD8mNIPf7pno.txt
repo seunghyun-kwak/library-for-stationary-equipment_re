@@ -1,0 +1,66 @@
+[SD] NCC
+팀 
+E1-BA117 
+계획정지 개방검사
+: E1-EA1117D TLE 
+개방검사 
+1)Item No.: E1-EA1117D (Transfer Line Exchanger for E1-BA117)
+2)
+운전조건
+:
+ -Inner Tube Side: 865/396℃, 1.08kg/
+㎠
+, Cracked Gas Service
+ -Outer Tube Side: 328℃, 127.8+Liquid Head kg/
+㎠
+, BFW+Steam Service
+3)Inner Tube Data: A209-T1a, OD.70x8.8txL10914, 31
+본
+4)History:
+ -21
+년
+ 03
+월
+: 
+소정수 개방검사
+ -25
+년
+ 08
+월
+: 
+계획 가동정지 개방검사
+5)
+검사결과
+:
+ -E1-EA1117D TLE
+개방관련 육안검사결과
+(Top Side)
+ -Top Oval Header Tubesheet 
+상부에 부분적으로 
+Coke
+조각 퇴적된 상태
+ -Gas Outlet Chamber(Channel) 
+내면 부식경향 없으며
+ 10" Outlet Nozzle 
+내부 이물질 퇴적없이 양호
+6)
+대책 및 후속진행
+:
+ -Tubesheet
+상부에 퇴적된 
+Coke
+조각 
+Cleaning 
+조치필요
+ -Gas Inlet Chamber(BTM Cone) 
+개방 후 추가검사 예정
+   [Top Oval Header Tubesheet 
+상부에 부분적으로 
+Coke
+조각 퇴적된 상태
+]                  [Gas Outlet
+Chamber 
+내면
+(
+양호
+)] 

@@ -97,16 +97,66 @@
   </a>
   {% endfor %}
 </div>
+
+{# equipment.json 에 없지만 eCMS 에 이력이 있는 설비 #}
+<div id="ecmsHits" style="display:none">
+  <div style="display:flex;align-items:center;gap:10px;margin:26px 0 12px">
+    <div style="font-size:14px;font-weight:700;color:#0f766e">eCMS 검사이력에서 찾음</div>
+    <div style="font-size:12px;color:#94a3b8" id="ecmsHitsNote"></div>
+  </div>
+  <div class="eq-grid" id="ecmsGrid"></div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+const grid      = document.getElementById('eqGrid');
+const ecmsBox   = document.getElementById('ecmsHits');
+const ecmsGrid  = document.getElementById('ecmsGrid');
+const ecmsNote  = document.getElementById('ecmsHitsNote');
+let ecmsTimer = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
 document.getElementById('searchInput').addEventListener('input', function() {
-  const q = this.value.toLowerCase();
-  document.querySelectorAll('.eq-card').forEach(card => {
-    const text = card.dataset.search.toLowerCase();
-    card.style.display = text.includes(q) ? '' : 'none';
+  const raw = this.value.trim();
+  const q = raw.toLowerCase();
+
+  // 1) 등록 설비 필터 (기존 동작)
+  document.querySelectorAll('#eqGrid .eq-card').forEach(card => {
+    card.style.display = card.dataset.search.toLowerCase().includes(q) ? '' : 'none';
   });
+
+  // 2) eCMS 설비 검색 — equipment.json 에 없는 설비도 열 수 있게 한다
+  clearTimeout(ecmsTimer);
+  if (raw.length < 2) { ecmsBox.style.display = 'none'; return; }
+  ecmsTimer = setTimeout(() => {
+    fetch('/api/ecms/search?q=' + encodeURIComponent(raw))
+      .then(r => r.ok ? r.json() : [])
+      .then(list => {
+        if (!list.length) { ecmsBox.style.display = 'none'; return; }
+        ecmsNote.textContent =
+          '등록되지 않은 설비 ' + list.length + '건 — 눌러서 이력 확인';
+        ecmsGrid.innerHTML = list.map(e => `
+          <a class="eq-card" href="/equipment/${encodeURIComponent(e.id)}">
+            <div class="eq-id">${esc(e.id)}</div>
+            <div class="eq-name">${e.is_fixed ? '고정장치검사' : '회전기계검사'}</div>
+            <div class="eq-meta">
+              <span>${esc(e.plant)}</span>
+              <span>최근 ${esc(e.last_date)}</span>
+            </div>
+            <div class="eq-counts">
+              <div class="count-pill"><span class="dot dot-ecms"></span>eCMS ${e.n}건</div>
+            </div>
+          </a>`).join('');
+        ecmsBox.style.display = 'block';
+      })
+      .catch(() => { ecmsBox.style.display = 'none'; });
+  }, 220);
 });
 </script>
 {% endblock %}

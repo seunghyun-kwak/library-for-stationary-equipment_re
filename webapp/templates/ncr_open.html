@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}미결 NCR 검출{% endblock %}
+
+{% block extra_head %}
+<style>
+.hint { background:#fff8e1; border-left:4px solid #f0a500; padding:11px 14px;
+        border-radius:0 8px 8px 0; font-size:12.5px; color:#6b4f00; line-height:1.7;
+        margin-bottom:14px; }
+.hint b { color:#8a5a00; }
+
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.tile { background:#fff; border-radius:10px; padding:13px 15px; cursor:pointer;
+        border:2px solid transparent; box-shadow:0 2px 8px rgba(0,0,0,.05);
+        transition:border-color .15s, transform .1s; }
+.tile:hover { transform:translateY(-1px); }
+.tile.on { border-color:#e8521a; }
+.tile .n { font-size:24px; font-weight:800; line-height:1.1; }
+.tile .l { font-size:12px; color:#666; margin-top:3px; font-weight:600; }
+.tile .s { font-size:11px; color:#999; margin-top:2px; }
+.t-repeat .n { color:#b3122a; }
+.t-recur  .n { color:#e8521a; }
+.t-open   .n { color:#1a5fbf; }
+.t-follow .n { color:#7a6a00; }
+.t-paper  .n { color:#1e8c3a; }
+.t-unknown .n { color:#6b5b8a; }
+.row.v-untagged { border-left-color:#6b5b8a; }
+.v-untagged .v, .v.untagged { background:#f1eef8; color:#5a4a7a; }
+
+.filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:14px 0 4px; }
+.filters input, .filters select {
+  padding:7px 11px; border:1.5px solid #dde; border-radius:7px; font-size:13px; outline:none; }
+.filters input:focus, .filters select:focus { border-color:#e8521a; }
+
+.row { background:#fff; border-radius:10px; padding:12px 15px; margin-bottom:8px;
+       box-shadow:0 1px 5px rgba(0,0,0,.05); border-left:4px solid #ccc; }
+.row.v-repeat { border-left-color:#b3122a; }
+.row.v-recur  { border-left-color:#e8521a; }
+.row.v-open   { border-left-color:#1a5fbf; }
+.row.v-followup { border-left-color:#d4b400; }
+.row.v-paper  { border-left-color:#1e8c3a; }
+
+.row h3 { font-size:13.5px; font-weight:600; line-height:1.5; margin:5px 0 6px; }
+.meta { display:flex; gap:9px; flex-wrap:wrap; align-items:center; font-size:11.5px; color:#777; }
+.meta .tag { background:#eef1f6; color:#3a4a63; padding:1.5px 7px; border-radius:5px;
+             font-weight:600; font-family:Consolas,monospace; cursor:pointer; }
+.meta .tag:hover { background:#e8521a; color:#fff; }
+.v { padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; }
+.v-repeat .v, .v.repeat { background:#fdecea; color:#b3122a; }
+.v-recur  .v, .v.recur  { background:#fff1e8; color:#c04a10; }
+.v-open   .v, .v.open   { background:#e8f0fd; color:#1a5fbf; }
+.v-followup .v, .v.followup { background:#fffbe6; color:#8a7500; }
+.v-paper  .v, .v.paper  { background:#e9fbe9; color:#1e8c3a; }
+
+.sec { margin-top:8px; font-size:12.5px; line-height:1.62; color:#3c4450; }
+.sec dl { display:grid; grid-template-columns:66px 1fr; gap:3px 10px; }
+.sec dt { color:#8a5a00; font-weight:700; font-size:11.5px; padding-top:1px; }
+.sec dd { white-space:pre-wrap; }
+.nobody { font-size:11.5px; color:#aaa; margin-top:6px; }
+
+.ev { margin-top:8px; border-top:1px dashed #e5e8ee; padding-top:8px; font-size:12px; }
+.ev div { padding:2.5px 0; color:#555; line-height:1.55; }
+.ev .d { color:#999; font-family:Consolas,monospace; margin-right:7px; }
+.ev .src { display:inline-block; min-width:60px; color:#8a5a00; font-weight:600; }
+.ev .spot { color:#b3122a; font-weight:700; }
+.more { font-size:12px; color:#e8521a; cursor:pointer; font-weight:600; user-select:none; }
+.empty, .loading { text-align:center; padding:40px; color:#999; font-size:13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <div class="card-title"><span class="icon">🚩</span>미결 NCR 자동 검출</div>
+
+  <div class="hint">
+    NCR 아카이브의 상태값은 <b>제목에 <code>[조치완료]</code>가 붙었는지</b>만 보고 매긴 것이다.
+    같은 건이 제기본·완료본으로 두 번 올라오기 때문에 제기본은 영원히 미조치로 남는다.
+    여기서는 <b>제목이 같은 문서를 한 건으로 묶고</b>, 완료본이 있는 건을 걷어낸 뒤,
+    남은 것을 <b>정치기계 검사이력·eCMS·후속 NCR</b> 과 대조해 갈랐다.
+    <span id="prov"></span>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="filters">
+    <input id="q" placeholder="설비번호 · 제목 검색" style="min-width:220px">
+    <select id="year"><option value="">전체 연도</option></select>
+    <select id="owner"><option value="">전체 담당</option></select>
+    <select id="plant"><option value="">전체 공장</option></select>
+    <a id="csv" class="btn btn-secondary btn-sm" href="/ncr-open/export.csv">엑셀 내려받기</a>
+    <span style="margin-left:auto;font-size:12px;color:#888" id="count"></span>
+  </div>
+</div>
+
+<div id="list"><div class="loading">불러오는 중… 첫 조회는 공유폴더를 훑느라 15초쯤 걸립니다.</div></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const VERDICTS = [
+  {k:'repeat',   cls:'t-repeat', l:'동일부위 반복', s:'같은 자리를 또 손댔다'},
+  {k:'recur',    cls:'t-recur',  l:'재발',        s:'같은 설비·같은 손상'},
+  {k:'open',     cls:'t-open',   l:'미결',        s:'조치 흔적 없음'},
+  {k:'followup', cls:'t-follow', l:'후속이상',     s:'손상유형은 다름'},
+  {k:'paper',    cls:'t-paper',  l:'서류미비 의심', s:'실물은 조치완료'},
+  {k:'untagged', cls:'t-unknown',l:'설비 미상',     s:'대조 불가 — 직접 확인'},
+];
+
+let state = {verdict:'repeat', year:'', owner:'', plant:'', q:''};
+let filled = false;
+
+function esc(s){ return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function load(){
+  const p = new URLSearchParams();
+  for (const k of ['verdict','year','owner','plant','q']) if (state[k]) p.set(k, state[k]);
+  p.set('limit', 200);
+  const r = await fetch('/api/ncr-open?' + p).then(r => r.json());
+
+  if (!r.available){
+    document.getElementById('list').innerHTML =
+      '<div class="empty">' + esc(r.error || '조회할 수 없습니다.') + '</div>';
+    return;
+  }
+  render(r.summary, r.rows);
+}
+
+function render(s, rows){
+  document.getElementById('prov').innerHTML =
+    '문서 <b>' + s.documents + '</b>건 → 제목 기준 <b>' + s.cases + '</b>건 → ' +
+    '완료본이 따로 있어 제외 <b>' + (s.closed_elsewhere + s.closed_similar) + '</b>건 → ' +
+    '<b>미결 ' + s.open_cases + '건</b>. 이 중 설비번호를 못 붙인 ' + s.untagged +
+    '건은 교차검증이 안 된 것이라 순위를 낮췄다.';
+
+  document.getElementById('tiles').innerHTML = VERDICTS.map(v =>
+    '<div class="tile ' + v.cls + (state.verdict === v.k ? ' on' : '') + '" data-v="' + v.k + '">' +
+      '<div class="n">' + (s[v.k] || 0) + '</div>' +
+      '<div class="l">' + v.l + '</div><div class="s">' + v.s + '</div></div>').join('');
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+    state.verdict = t.dataset.v; load();
+  });
+
+  if (!filled){
+    filled = true;
+    const y = document.getElementById('year'), o = document.getElementById('owner');
+    for (const k of Object.keys(s.by_year)) y.add(new Option(k + '년 (' + s.by_year[k] + ')', k));
+    for (const k of Object.keys(s.by_owner)) o.add(new Option(k, k));
+    const pl = document.getElementById('plant');
+    for (const k of Object.keys(s.untagged_by_plant)) pl.add(new Option(k, k));
+  }
+  document.getElementById('count').textContent = rows.length + '건 표시' + (rows.length >= 200 ? ' (상위 200)' : '');
+
+  // 내려받기는 화면 필터를 그대로 따라간다 (200건 상한 없이 전량)
+  const dp = new URLSearchParams();
+  for (const k of ['verdict','year','owner','plant','q']) if (state[k]) dp.set(k, state[k]);
+  document.getElementById('csv').href = '/ncr-open/export.csv?' + dp;
+
+  document.getElementById('list').innerHTML = rows.length ? rows.map(card).join('')
+    : '<div class="empty">해당하는 건이 없습니다.</div>';
+  document.querySelectorAll('.more').forEach(m => m.onclick = () => {
+    const b = m.nextElementSibling;
+    b.hidden = !b.hidden;
+    m.textContent = b.hidden ? m.dataset.show : '접기';
+  });
+  document.querySelectorAll('.meta .tag').forEach(t => t.onclick = () =>
+    window.open('/search?q=' + encodeURIComponent(t.textContent), '_blank'));
+}
+
+// NCR 본문(.mht)에서 뽑은 내용. 없는 건은 그 사실을 밝힌다 — 문제가 없다는 뜻이 아니다.
+function sections(r){
+  const items = [['대상', r.item_no], ['문제점', r.issue], ['원인', r.cause], ['대책', r.plan]]
+    .filter(([, v]) => v && v.trim());
+  if (!items.length)
+    return r.has_body ? '' : '<div class="nobody">본문 미추출 — 제목만으로 판정한 건</div>';
+  return '<div class="sec"><dl>' + items.map(([k, v]) =>
+    '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl></div>';
+}
+
+function card(r){
+  const v = VERDICTS.find(x => x.k === r.verdict) || {l: r.verdict_label};
+  const ev = (r.recur || []).map(e =>
+    '<div><span class="d">' + esc(e.date) + '</span>' +
+    '<span class="src">' + esc(e.src) + '</span>' +
+    (e.same_spot ? '<span class="spot">[동일부위] </span>' : '') +
+    esc(e.text) + '</div>').join('');
+  const closed = (r.closed_by || []).map(e =>
+    '<div><span class="d">' + esc(e.action_date || e.date) + '</span>' +
+    '<span class="src">정치기계</span>' + esc(e.action) + '</div>').join('');
+  const body = ev + closed;
+
+  return '<div class="row v-' + r.verdict + '">' +
+    '<div class="meta">' +
+      '<span class="v">' + esc(v.l) + '</span>' +
+      (r.ncr_no ? '<b style="color:#444">' + esc(r.ncr_no) + '</b>' : '') +
+      '<span>최초 ' + esc(r.date) + ' · ' + r.age_years + '년 경과</span>' +
+      '<span>' + esc(r.status) + '</span>' +
+      (r.plant ? '<span>' + esc(r.plant) + '</span>' : '') +
+      (r.damage ? '<span>' + esc(r.damage) + '</span>' : '') +
+      (r.owner ? '<span>' + esc(r.owner) + '</span>' : '') +
+      (r.revisions > 1 ? '<span>판본 ' + r.revisions + '</span>' : '') +
+      (r.tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('') +
+      (r.weak_tags ? '<span title="제목·대상설비란이 아니라 본문 문맥에서 주운 설비다. 인접 설비일 수 있다." style="color:#c07800">설비 추정</span>' : '') +
+    '</div>' +
+    '<h3>' + esc(r.title) + '</h3>' +
+    sections(r) +
+    (body ? '<span class="more" data-show="근거 ' +
+       ((r.recur || []).length + (r.closed_by || []).length) + '건 보기">근거 ' +
+       ((r.recur || []).length + (r.closed_by || []).length) + '건 보기</span>' +
+      '<div class="ev" hidden>' + body + '</div>' : '') +
+  '</div>';
+}
+
+let timer;
+document.getElementById('q').oninput = e => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { state.q = e.target.value.trim(); load(); }, 350);
+};
+document.getElementById('year').onchange  = e => { state.year = e.target.value; load(); };
+document.getElementById('owner').onchange = e => { state.owner = e.target.value; load(); };
+document.getElementById('plant').onchange = e => { state.plant = e.target.value; load(); };
+load();
+</script>
+{% endblock %}

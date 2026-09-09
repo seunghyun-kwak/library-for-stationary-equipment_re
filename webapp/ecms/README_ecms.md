@@ -1,0 +1,155 @@
+# eCMS 검사이력 연동
+
+## 무엇이 붙었나
+
+설비 상세 화면의 **검사이력 타임라인**에 eCMS 이력이 함께 얹힌다.
+별도 구역을 만들지 않고 기존 `ECMS` 배지·판정 배지가 그대로 작동하도록 같은 형식으로 넣었다.
+
+| 데이터 | 건수 | 기간 | 원본 |
+|---|---:|---|---|
+| 일일점검 | 69,482 | 2021-08-01 ~ 2026-08-28 | `maintenance.inspection_report.ecms_daily_report` |
+| ↳ 고정장치검사 | 32,814 | 〃 | 성적서 PDF 파일명 보유 (설비 12,915종) |
+| 정치기계 검사이력 | 2,921 | 2018-01-02 ~ 2025-06-27 | `maintenance.inspection_pm_history.equipment_inspection_stationary_pm` |
+
+### 1) 기존 이력을 덮지 않고 **보강**한다
+
+`equipment.json` 의 정적 ECMS 이력과 (점검일 + 점검항목) 이 겹치면 행을 새로 만들지 않고
+**빈 판정만 캐시 값으로 채운다.** 정적 이력에는 `result` 가 비어 있는 경우가 많은데
+캐시에는 판정(양호/조치필요)·조치결과·검사자·성적서 유무가 있다.
+
+> 예 (U1-DA2302A): 2025-11-18 개방검사가 판정 없음 → **조치필요**,
+> 2025-11-21 Resin 교체가 판정 없음 → **양호** 로 채워졌다.
+
+겹치지 않는 캐시 이력은 새 항목으로 추가된다.
+
+### 2) **정치기계 검사이력**이 새로 들어온다
+
+문제점 · 원인 · 대책 · 조치결과 · NCR번호 · 감육률 · 손상현상코드 · 설비제원이 담긴
+가장 내용이 풍부한 이력이다. 타임라인 항목을 펼치면 전문이 나온다.
+
+### 3) `equipment.json` 에 **없는 설비도 열린다**
+
+캐시에는 설비가 14,984종 있는데 `equipment.json` 은 파일럿 몇 건뿐이다.
+그래서 두 가지를 붙였다.
+
+- **첫 화면 검색** — 2글자 이상 입력하면 등록 설비 필터에 더해 eCMS 설비를 찾아
+  `eCMS 검사이력에서 찾음` 구역에 카드로 보여준다 (`/api/ecms/search`)
+- **상세 화면 폴백** — `equipment.json` 에 없어도 eCMS 이력이 있으면 그 설비로 화면을 연다.
+  설계제원은 정치기계 이력의 재질·유체·운전조건이 있으면 채우고, 없으면 **공란으로 둔다**
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `webapp/data/ecms_daily.sqlite` | 캐시 (생성물, 약 22MB) |
+| `webapp/ecms_cache.py` | 조회 모듈 — app.py 가 쓴다 |
+| `webapp/ecms/build_ecms_cache.py` | 캐시 전체 빌드 |
+| `webapp/ecms/refresh_ecms.py` | 증분 반영 (`since` / `apply`) |
+| `webapp/ecms/from_toolresult.py` | MCP 결과 → JSON 변환 |
+| `webapp/ecms/refresh_prompt.md` | 갱신 지시서 |
+| `webapp/ecms/extract/` | 추출 원본 (daily / stationary / report) |
+| `webapp/ecms/IT_REQUEST_ecms.md` | **IT 요청서 — 무인 자동화용 권한** |
+
+> 캐시 파일이 없어도 앱은 그대로 돌아간다. 타임라인 위에 주황색 안내만 뜬다.
+
+## 왜 캐시인가
+
+원본은 사내 Databricks 다. 이 PC 에는 Databricks 자격증명이 없고
+(`databricks-sql-connector` 미설치, `~/.databrickscfg` 없음), 사내 MCP 게이트웨이는
+**대화형 OAuth** 라 웹앱이 직접 붙을 수 없다.
+
+## 갱신
+
+증분만 받으면 된다. 하루치가 100~160건이라 1분이면 끝난다.
+
+```
+py -3.12 webapp\ecms\refresh_ecms.py since     ← 캐시의 마지막 점검일 확인
+```
+
+그 뒤 Claude Code 에게 `webapp\ecms\refresh_prompt.md` 를 따르라고 하면
+신규분을 받아 반영한다. 같은 날짜를 다시 넣어도 기존 행을 지우고 다시 넣으므로
+**여러 번 돌려도 중복되지 않는다** (실데이터 검증: 69,482 → 69,482).
+
+반영 후 **서버 재시작이 필요하다** — `waitress` 는 자동 리로드가 없다.
+
+> ⚠️ **완전 무인 자동화는 현재 불가능하다.** 대화형 OAuth 때문에 `claude -p` /
+> 작업 스케줄러에서 인증이 안 된다(두 번 시험, 두 번 다 같은 이유로 실패).
+> 개인 OAuth 토큰을 스크립트로 재사용하는 우회는 택하지 않았다 — 토큰 회전 시 깨지고
+> 시스템이 개인 계정에 묶인다. `IT_REQUEST_ecms.md` 를 IT 에 보내면 된다.
+
+## 전체 재구축
+
+```
+py -3.12 webapp\ecms\build_ecms_cache.py webapp\ecms\extract webapp\data\ecms_daily.sqlite
+```
+
+추출본이 `webapp/ecms/extract/` 에 있어야 한다. 새로 뽑으려면 Claude 에게 요청한다
+(MCP 응답이 약 268KB 에서 잘려 행번호 창으로 나눠 받고 누락 구간을 메우는 절차가 필요하다).
+
+## 담기지 않은 것 — 성적서 소견 원문
+
+일일점검 테이블에는 **소견 텍스트 컬럼이 없다.** 판정까지만 있고 "무엇이 어떻게
+잘못됐는가" 는 성적서 PDF 안에만 있다. PDF 를 열면 검사자가 쓴 `검사결과 / 원인 / 대책`
+이 그대로 나온다.
+
+### 성적서 본문은 SQL 한 번으로 읽힌다 (2026-09-06 확인)
+
+별도 볼륨 권한 없이 **MCP `sql` 도구(source=databricks)** 로 PDF 를 읽고 텍스트로 풀 수 있다.
+예전 서술("MCP 로는 불가, 볼륨 읽기 권한 필요")은 이 방법을 몰라서 쓴 것이라 틀렸다.
+
+```sql
+-- 1) 그 날짜 폴더의 성적서 파일 목록 (경로는 ecms_daily_report.volume_path 와 같다)
+SELECT path, length FROM read_files('/Volumes/bronze/ecms/volume/2026-09-02/', format => 'binaryFile')
+WHERE path LIKE '%운영1팀%';
+
+-- 2) 본문 추출 — 문단(text)·표(table, HTML)·사진 설명(figure) 이 JSON 으로 나온다
+SELECT substring(to_json(ai_parse_document(content)), 1, 60000)
+FROM read_files('/Volumes/bronze/ecms/volume/2026-09-02/', format => 'binaryFile')
+WHERE path LIKE '%QF5FAdLlC%';          -- volume_path 끝의 해시로 한 건 지정
+```
+
+`ai_parse_document` 결과의 `document.elements[].content` 를 이어 붙이면 검사자가 쓴
+`검사결과 / 원인 / 대책` 원문이 그대로 나온다. 표는 `<table>` HTML 로, 사진은 `description`
+(영문 요약) 으로 온다 — 사진 자체는 이 경로로 받지 못한다.
+
+**한계**: 한 건에 약 9초, MCP 응답은 약 268KB 에서 잘린다. 32,788건 전량은 80시간 이상이라
+이 경로로는 맞지 않는다 — 전량은 Databricks 쪽에서 배치(노트북/잡)로 돌려 결과 테이블을 만드는
+편이 맞다. **소수 건(설비·날짜 지정)은 이 SQL 로 즉시 뽑는다.** 뽑은 본문은 PDF 파일명(해시)
+그대로 `.txt` 로 `webapp/ecms/report_text/` 에 두고 `import_report_text.py` 로 적재한다.
+
+첨부 사진: `attached_files` 는 **파일명만** 있고 경로 컬럼이 없으며, 실제 사진은
+성적서 PDF 안에 삽입되어 있다 (사진 없는 성적서 10KB 내외 / 있는 성적서 180~610KB).
+
+## 데이터 주의사항
+
+1. **동일 검사가 2행 중복** — 내용 동일, 성적서 PDF 해시만 다름.
+2. **`ncr_check_yn` 이 사실상 무의미** — 전건 `-`, `Y` 가 하나도 없다.
+   성적서 본문에 "NCR 발행" 이 적힌 건도 비어 있다.
+3. **설비명 앞뒤 공백** — `' 3”P92109-AA1 '` 등. `machine_key` 로 정규화해 매칭한다.
+4. **설비 태그 오기재가 position 으로 전파** — 성적서 제목 오기가 그대로 들어온다.
+5. **고정/회전 분류는 성적서 파일명 접두어로 판정한다** (`고정장치검사_` / `회전기계검사_`).
+   점검항목 키워드 추측보다 정확하다. 회전기계 행도 버리지 않고 `is_fixed=0` 으로 남겼다.
+
+## 공장 × 설비종류 훑어보기 — `/ecms` (2026-09-07)
+
+고정장치검사 기록을 **공장(팀) × 설비종류 × 판정 × 연도**로 거르는 화면. API 는 `/api/ecms/browse`,
+분류 안 된 접두어 목록은 `/api/ecms/unclassified`. 코드는 `webapp/ecms_browse.py`.
+
+eCMS 표에는 설비종류 컬럼이 없어 **설비명 접두어로 종류를 정한다.** 그 표가
+`webapp/ecms/equipment_types.py` 하나에 있고, 접두어의 뜻은 2026-09-07 곽승현이 확인했다
+(EA·ED·EE·EH 열교환기, EC 공랭식, EF Cooling Tower, EG Deaerator, DA 탑, DC 반응기, FA 드럼/용기,
+FD·STR 필터/스트레이너, FB·TK 탱크, FE Silo, FF Dryer, FG Silencer, FC Separator, BA 가열로,
+BI·BJ Stack, SBR 배관, SXB Expansion Joint, AF Fender, Y1-HRSG 가열로, H·Z·JJ·PA·JF·HB·ME·CF·GR 기타,
+BF/BH/BB/SC/AD 는 글자 그대로).
+팀 이름도 같은 파일에서 합친다(수처리·발전설비→동력팀, Splitter #1/#2→방향족1/2팀, A1-KERO·HDS→방향족1팀,
+저유과→운영1팀, LLDPE(n-Hexane)→LLDPE생산팀, 촉매 둘→촉매생산팀(ACP), 빈값→미지정).
+
+규칙 몇 가지는 데이터를 보고 정한 것이다:
+- **SAP 설비번호(300053069 같은 순수 숫자) 기록 6천여 건은 '그 설비 주변 배관' 점검**이다 —
+  위치의 'A1-FA161 남쪽' 은 위치일 뿐 검사 대상이 아니다. 배관으로 분류한다(Pipe Rack·Jetty 는 구조물).
+- 회전기기 태그(GA/GB/GC…) 아래 기록은 접미(-EA01 → 열교환기, Line → 배관)로 부속 설비를 찾고,
+  없으면 고정기계 화면에서 뺀다.
+- 모르는 접두어는 숨기지 않고 '미분류' 탭에 접두어와 함께 보인다. 표에 한 줄 추가하고 서버를 재시작하면 옮겨진다.
+
+분류는 DB 컬럼이 아니라 **읽을 때** 한다 — 캐시 빌드·갱신 스크립트는 건드리지 않았고, 표를 고치면
+서버 재시작만으로 반영된다. 3만 행 분류는 0.5초.

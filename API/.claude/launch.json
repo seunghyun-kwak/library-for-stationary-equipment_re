@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "inspection-webapp",
+      "runtimeExecutable": "D:/Cowork/System/Python/python.exe",
+      "runtimeArgs": ["../webapp/app.py", "5051"],
+      "port": 5051
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block title %}NCR 추적 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+  .nb-head { display: flex; align-items: center; gap: 12px; margin-bottom: 13px;
+             flex-wrap: wrap; }
+  .nb-head h2 { margin: 0; font-size: 19px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { background: #fff; border: 1.3px solid #e2ddd9; border-radius: 20px;
+                    padding: 5px 13px; font-size: 12px; cursor: pointer;
+                    font-family: inherit; color: #666; }
+  .filters button.on { background: #e8521a; border-color: #e8521a; color: #fff;
+                       font-weight: 700; }
+
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px;
+          align-items: start; }
+  @media (max-width: 1150px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { .cols { grid-template-columns: 1fr; } }
+
+  .col { background: #f7f5f3; border-radius: 10px; padding: 11px 11px 4px; }
+  .col > h3 { margin: 0 0 10px; font-size: 12.5px; color: #555; display: flex;
+              align-items: center; gap: 6px; }
+  .col > h3 .n { background: #fff; border-radius: 20px; padding: 1px 8px;
+                 font-size: 11px; font-weight: 700; color: #666; }
+
+  .card2 { background: #fff; border: 1px solid #e9e4e0; border-left-width: 4px;
+           border-radius: 8px; padding: 11px 12px; margin-bottom: 9px; cursor: pointer;
+           transition: .12s; }
+  .card2:hover { border-color: #e8521a; box-shadow: 0 2px 7px rgba(0,0,0,.06); }
+  .card2 .eq { font-weight: 800; font-size: 13px; color: #222; }
+  .card2 .no { font-size: 10.5px; color: #aaa; }
+  .card2 .ti { font-size: 11.5px; color: #555; line-height: 1.5; margin: 5px 0 7px;
+               display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+               overflow: hidden; }
+  .card2 .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+                 font-size: 10.5px; color: #999; }
+  .u-긴급 { border-left-color: #c62828 !important; }
+  .u-높음 { border-left-color: #f0913f !important; }
+  .u-보통 { border-left-color: #4b7bec !important; }
+  .u-낮음 { border-left-color: #cfcac6 !important; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px;
+           font-size: 10px; font-weight: 700; }
+  .b-긴급 { background: #c62828; color: #fff; }
+  .b-높음 { background: #fff3e0; color: #b56a00; }
+  .b-보통 { background: #eef2f7; color: #55637a; }
+  .b-낮음 { background: #f2f0ee; color: #888; }
+  .od { color: #c62828; font-weight: 700; }
+
+  .drawer { position: fixed; top: 0; right: 0; width: min(660px, 94vw); height: 100%;
+            background: #fff; box-shadow: -3px 0 22px rgba(0,0,0,.16); z-index: 60;
+            transform: translateX(100%); transition: transform .22s; overflow-y: auto;
+            padding: 22px 26px; }
+  .drawer.open { transform: none; }
+  .drawer h3 { margin: 0 0 4px; font-size: 16px; }
+  .drawer .close { position: absolute; top: 14px; right: 18px; background: none;
+                   border: 0; font-size: 22px; cursor: pointer; color: #aaa; }
+  .sec { margin-top: 16px; }
+  .sec h4 { font-size: 12px; color: #888; margin: 0 0 6px; font-weight: 700; }
+  .sec pre { white-space: pre-wrap; word-break: break-word; margin: 0;
+             font-family: "Malgun Gothic", -apple-system, sans-serif;
+             font-size: 12px; line-height: 1.75; color: #333; background: #fbfaf9;
+             border: 1px solid #eee; border-radius: 7px; padding: 12px 14px; }
+  .row-b { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+  .row-b button { border: 1.3px solid #ddd; background: #fff; border-radius: 6px;
+                  padding: 6px 12px; font-size: 12px; cursor: pointer;
+                  font-family: inherit; color: #555; }
+  .row-b button:hover { border-color: #e8521a; color: #e8521a; }
+  .row-b button.pri { background: #e8521a; border-color: #e8521a; color: #fff;
+                      font-weight: 700; }
+  .wlog { font-size: 11.5px; color: #666; border-left: 2px solid #eee;
+          padding: 4px 0 4px 10px; margin-bottom: 6px; line-height: 1.6; }
+  .fld { width: 100%; padding: 7px 9px; border: 1.3px solid #ddd; border-radius: 6px;
+         font-size: 12px; font-family: inherit; margin-top: 6px; }
+  .pending { background: #fff8f5; border: 1px solid #f3d9cc; border-radius: 9px;
+             padding: 12px 14px; margin-bottom: 14px; }
+  .pending b { color: #c8451a; }
+  .pending table { width: 100%; border-collapse: collapse; font-size: 12px;
+                   margin-top: 8px; }
+  .pending td { padding: 6px 7px; border-bottom: 1px solid #f4e7e0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="nb-head">
+  <h2>NCR 추적</h2>
+  <div class="filters" id="filters">
+    <button class="on" data-f="all">전체</button>
+    <button data-f="open">미조치</button>
+    <button data-f="긴급">긴급</button>
+    <button data-f="overdue">기한경과</button>
+  </div>
+  <span class="muted" id="cnt" style="margin-left:auto;color:#999;font-size:12px"></span>
+</div>
+
+<div id="pending"></div>
+
+<div class="cols" id="cols">
+  {% for s in statuses %}
+  <div class="col"><h3>{{ s }} <span class="n" id="n-{{ loop.index0 }}">0</span></h3>
+    <div id="c-{{ loop.index0 }}"></div></div>
+  {% endfor %}
+</div>
+
+<div class="drawer" id="drawer">
+  <button class="close" id="dclose">&times;</button>
+  <div id="dbody"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const STATUSES = {{ statuses|tojson }};
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const today = new Date().toISOString().slice(0,10);
+let ALL = [], filter = 'all';
+
+async function load() {
+  ALL = await (await fetch('/api/ncrs')).json();
+  render();
+  loadPending();
+}
+
+function pass(n) {
+  if (filter === 'open')     return ['발행','임시조치','부분조치'].includes(n.status);
+  if (filter === '긴급')     return n.urgency === '긴급';
+  if (filter === 'overdue')  return n.due_date && n.due_date < today
+                                    && n.status !== '조치완료';
+  return true;
+}
+
+function render() {
+  const rows = ALL.filter(pass);
+  document.getElementById('cnt').textContent = rows.length + ' / ' + ALL.length + '건';
+  STATUSES.forEach((s, i) => {
+    const list = rows.filter(n => n.status === s);
+    document.getElementById('n-' + i).textContent = list.length;
+    document.getElementById('c-' + i).innerHTML = list.map(card).join('')
+      || '<div style="color:#bbb;font-size:11.5px;padding:6px 2px 12px">없음</div>';
+  });
+  document.querySelectorAll('[data-ncr]').forEach(el =>
+    el.addEventListener('click', () => openNcr(el.dataset.ncr)));
+}
+
+function card(n) {
+  const over = n.due_date && n.due_date < today && n.status !== '조치완료';
+  return `<div class="card2 u-${esc(n.urgency||'낮음')}" data-ncr="${n.id}">
+    <div class="eq">${esc(n.eq_id)}</div>
+    <div class="no">${esc(n.ncr_no||'')} · ${esc(n.issue_date||'')}</div>
+    <div class="ti">${esc(n.title||'')}</div>
+    <div class="meta">
+      ${n.urgency ? `<span class="badge b-${esc(n.urgency)}">${esc(n.urgency)}</span>` : ''}
+      ${n.dm_name ? `<span>${esc(n.dm_name)}</span>` : '<span style="color:#c9a">미판정</span>'}
+      ${n.due_date ? `<span class="${over?'od':''}">기한 ${esc(n.due_date)}</span>` : ''}
+    </div></div>`;
+}
+
+async function loadPending() {
+  const rows = await (await fetch('/api/results/pending')).json();
+  const box = document.getElementById('pending');
+  if (!rows.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="pending">
+    <b>NCR 발행 검토 필요 ${rows.length}건</b>
+    <span style="color:#a97;font-size:11.5px"> — 판정이 '조치필요·경향관리'인데 아직 NCR이 없습니다</span>
+    <table><tbody>${rows.slice(0,8).map(r => `<tr>
+      <td style="width:90px">${esc(r.insp_date)}</td>
+      <td><b>${esc(r.eq_id)}</b> <span style="color:#999">${esc(r.part||'')}</span><br>
+        <span style="color:#777;font-size:11px">${esc((r.finding||'').slice(0,90))}</span></td>
+      <td style="width:70px">${esc(r.judgement)}</td>
+      <td style="width:96px;text-align:right">
+        <button class="btn-issue" data-r="${r.id}"
+          style="background:#e8521a;color:#fff;border:0;border-radius:5px;
+                 padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit">
+          NCR 초안 발행</button></td></tr>`).join('')}</tbody></table>
+    ${rows.length > 8 ? `<div style="color:#a97;font-size:11px;margin-top:6px">외 ${rows.length-8}건</div>` : ''}
+  </div>`;
+  box.querySelectorAll('.btn-issue').forEach(b =>
+    b.addEventListener('click', () => issue(b.dataset.r, b)));
+}
+
+async function issue(rid, btn) {
+  btn.disabled = true; btn.textContent = '작성 중…';
+  const res = await fetch('/api/ncrs/from-result/' + rid, { method: 'POST' });
+  const j = await res.json();
+  if (!res.ok) { alert(j.error || '발행 실패'); btn.disabled = false;
+                 btn.textContent = 'NCR 초안 발행'; return; }
+  await load();
+  openNcr(j.id);
+}
+
+async function openNcr(id) {
+  const n = await (await fetch('/api/ncrs/' + id)).json();
+  const S = n.sections || {};
+  const over = n.due_date && n.due_date < today && n.status !== '조치완료';
+  document.getElementById('dbody').innerHTML = `
+    <h3>${esc(n.eq_id)} <span style="font-size:12px;color:#aaa">${esc(n.ncr_no||'')}</span></h3>
+    <div style="color:#666;font-size:12.5px;line-height:1.6">${esc(n.title||'')}</div>
+    <div class="meta" style="margin-top:8px;display:flex;gap:7px;flex-wrap:wrap;font-size:11.5px;color:#888">
+      ${n.urgency?`<span class="badge b-${esc(n.urgency)}">${esc(n.urgency)}</span>`:''}
+      <span>상태 <b>${esc(n.status)}</b></span>
+      <span>발행 ${esc(n.issue_date||'-')}</span>
+      <span class="${over?'od':''}">기한 ${esc(n.due_date||'-')}</span>
+      ${n.dm_name?`<span>${esc(n.dm_name)} (${esc(n.dm_id||'')})</span>`:''}
+    </div>
+    ${n.codes?`<div style="margin-top:7px;font-size:11px;color:#888">인용 코드 · ${esc(n.codes)}</div>`:''}
+
+    <div class="row-b">
+      ${STATUSES.map(s => `<button class="${s===n.status?'pri':''}" data-st="${s}">${s}</button>`).join('')}
+      <button id="ncopy" style="margin-left:auto">문안 복사</button>
+      <button id="nsave">텍스트 저장</button>
+    </div>
+
+    ${['문제점','원인','대책','조치결과'].filter(k => S[k]).map(k =>
+      `<div class="sec"><h4>[${k}]</h4><pre>${esc(S[k])}</pre></div>`).join('')
+      || '<div class="sec"><h4>문안</h4><pre>초안 문안이 없습니다. 검사결과에서 발행하면 자동 작성됩니다.</pre></div>'}
+
+    <div class="sec"><h4>작업 이력</h4>
+      ${(n.works||[]).map(w => `<div class="wlog"><b>${esc(w.log_date)}</b>
+        · ${esc(w.team||'')} · ${esc(w.progress||'')}
+        ${w.next_date?` · 작업가능 ${esc(w.next_date)}`:''}<br>${esc(w.note||'')}</div>`).join('')
+        || '<div style="color:#bbb;font-size:11.5px">등록된 작업 이력이 없습니다.</div>'}
+      <input class="fld" id="wnote" placeholder="작업 내용 · 진행 상황">
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <select class="fld" id="wteam" style="margin:0"><option>정비</option><option>생산</option>
+          <option>검사</option><option>협력사</option></select>
+        <select class="fld" id="wprog" style="margin:0"><option>진행중</option><option>대기</option>
+          <option>완료</option><option>보류</option></select>
+        <input class="fld" id="wnext" type="date" style="margin:0" title="작업 가능 시기">
+        <button class="pri" id="wadd" style="border:0;background:#e8521a;color:#fff;
+          border-radius:6px;padding:0 14px;font-size:12px;cursor:pointer;font-family:inherit;
+          font-weight:700;white-space:nowrap">등록</button>
+      </div>
+    </div>`;
+
+  document.getElementById('drawer').classList.add('open');
+  document.querySelectorAll('[data-st]').forEach(b =>
+    b.addEventListener('click', async () => {
+      if (b.dataset.st === n.status) return;
+      const note = prompt(`상태를 '${b.dataset.st}'로 변경합니다. 조치 내용을 적어 주세요.`, '');
+      if (note === null) return;
+      await fetch('/api/ncrs/' + id + '/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: b.dataset.st, note, writer: '검사팀' }) });
+      await load(); openNcr(id);
+    }));
+  const fullText = () => [
+    `■ ${n.ncr_no || ''} ${n.title || ''}`,
+    `설비 ${n.eq_id} · 발행 ${n.issue_date || '-'} · 상태 ${n.status}`
+      + (n.urgency ? ` · 시급도 ${n.urgency}` : '')
+      + (n.dm_name ? ` · 손상기구 ${n.dm_name}(${n.dm_id})` : ''),
+    n.codes ? `인용 코드 · ${n.codes}` : '',
+    '', ...['문제점','원인','대책','조치결과'].filter(k => S[k]).map(k => S[k]),
+  ].filter(Boolean).join('\n');
+
+  document.getElementById('ncopy').addEventListener('click', (e) => {
+    navigator.clipboard.writeText(fullText())
+      .then(() => { e.target.textContent = '복사됨';
+                    setTimeout(() => e.target.textContent = '문안 복사', 1500); })
+      .catch(() => alert('복사에 실패했습니다. 문안을 직접 선택해 복사해 주세요.'));
+  });
+  document.getElementById('nsave').addEventListener('click', () => {
+    const blob = new Blob(['﻿' + fullText()], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(n.ncr_no || 'NCR')}_${(n.eq_id || '').replace(/[\\/:*?"<>|]/g,'')}.txt`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('wadd').addEventListener('click', async () => {
+    const note = document.getElementById('wnote').value.trim();
+    if (!note) { alert('작업 내용을 입력하세요.'); return; }
+    await fetch('/api/ncrs/' + id + '/work', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        note, team: document.getElementById('wteam').value,
+        progress: document.getElementById('wprog').value,
+        next_date: document.getElementById('wnext').value || null,
+        writer: '현장' }) });
+    openNcr(id);
+  });
+}
+
+document.getElementById('dclose').addEventListener('click',
+  () => document.getElementById('drawer').classList.remove('open'));
+document.getElementById('filters').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.remove('on'));
+  e.target.classList.add('on'); filter = e.target.dataset.f; render();
+});
+load();
+</script>
+{% endblock %}

@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+{% block title %}손상기구 판정 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+  .dm-grid { display: grid; grid-template-columns: 400px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .dm-grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #555; margin-bottom: 5px; }
+  .field .hint { font-weight: 400; color: #999; font-size: 11px; }
+  .field input[type=text], .field input[type=number], .field textarea, .field select {
+    width: 100%; padding: 8px 10px; border: 1.5px solid #dde; border-radius: 7px;
+    font-size: 13px; font-family: inherit; outline: none; background: #fff; color: #222;
+  }
+  .field textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: #e8521a; }
+  .field select[multiple] { min-height: 118px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip { background: #f0f2f5; color: #555; border-radius: 20px; padding: 2px 9px; font-size: 11px; }
+  .chip.neg { background: #fdecea; color: #c0392b; text-decoration: line-through; }
+
+  .cand { border: 1.5px solid #eceef2; border-radius: 10px; padding: 13px 15px; margin-bottom: 11px; }
+  .cand.top { border-color: #e8521a; background: #fffaf7; }
+  .cand h4 { font-size: 14.5px; color: #222; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cand h4 .num { background: #e8521a; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12px; }
+  .cand .en { font-weight: 400; color: #888; font-size: 12px; }
+  .cand .sum { color: #444; font-size: 12.5px; line-height: 1.6; margin: 8px 0 10px; }
+
+  .bar { height: 7px; background: #eceef2; border-radius: 4px; overflow: hidden; margin: 7px 0 3px; }
+  .bar > i { display: block; height: 100%; background: #e8521a; }
+  .bar-label { font-size: 11.5px; color: #777; display: flex; justify-content: space-between; }
+
+  .sub { margin-top: 9px; }
+  .sub b { font-size: 11.5px; color: #666; display: block; margin-bottom: 4px; }
+  .sub ul { margin: 0; padding-left: 17px; }
+  .sub li { font-size: 12px; color: #444; line-height: 1.65; margin-bottom: 2px; }
+  .sub li code { background: #f4f5f7; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+  details.raw { margin-top: 9px; }
+  details.raw summary { font-size: 11.5px; color: #888; cursor: pointer; }
+  details.raw pre {
+    white-space: pre-wrap; font-size: 11.5px; line-height: 1.6; color: #555;
+    background: #fafbfc; border: 1px solid #eee; border-radius: 7px; padding: 10px; margin-top: 7px;
+  }
+
+  .placeholder { color: #999; font-size: 13px; text-align: center; padding: 50px 20px; line-height: 1.8; }
+  .note-box {
+    background: #fff8e1; border-left: 3px solid #f0ad00; border-radius: 0 7px 7px 0;
+    padding: 10px 13px; font-size: 12px; color: #7a5a00; line-height: 1.65; margin-bottom: 12px;
+  }
+  .diff-box { background: #fdecea; border-left: 3px solid #c0392b; border-radius: 0 7px 7px 0;
+    padding: 10px 13px; font-size: 12px; color: #8e2a1e; line-height: 1.7; margin-bottom: 12px; }
+  .excl { font-size: 11.5px; color: #888; line-height: 1.7; }
+
+  /* 일괄 판정 */
+  .batch { margin-top: 14px; }
+  .drop { border: 2px dashed #dcd6d2; border-radius: 10px; padding: 22px 16px;
+          text-align: center; color: #888; font-size: 13px; background: #fcfbfa;
+          cursor: pointer; transition: .15s; }
+  .drop:hover, .drop.over { border-color: #e8521a; background: #fff6f2; color: #c8451a; }
+  .drop b { color: #444; }
+  .batch-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+               margin-bottom: 12px; font-size: 12px; color: #666; }
+  .maptag { display: inline-block; background: #f1efed; border-radius: 5px;
+            padding: 3px 8px; font-size: 11px; color: #555; margin: 2px 3px 2px 0; }
+  .maptag i { font-style: normal; color: #b0aaa5; }
+  table.bt { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  table.bt th { background: #f6f4f2; text-align: left; padding: 8px 9px;
+                border-bottom: 2px solid #e6e1dd; font-weight: 700; color: #555;
+                white-space: nowrap; }
+  table.bt td { padding: 8px 9px; border-bottom: 1px solid #efebe8; vertical-align: top;
+                line-height: 1.6; }
+  table.bt tr:hover td { background: #fcfbfa; }
+  .vd { font-weight: 700; color: #222; }
+  .vd small { display: block; font-weight: 400; color: #999; font-size: 10.5px; }
+  .sc { font-weight: 700; }
+  .cf { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px;
+        font-weight: 700; }
+  .cf-높음 { background: #e6f4ea; color: #1e7b3c; }
+  .cf-보통 { background: #fff3e0; color: #b56a00; }
+  .cf-낮음, .cf-정보부족 { background: #f3f0ee; color: #888; }
+  .alt { color: #777; font-size: 11px; }
+
+  /* NCR 초안 */
+  .ncr-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+             margin: 14px 0 10px; }
+  .ncr-btn { background: #e8521a; color: #fff; border: 0; border-radius: 7px;
+             padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+             font-family: inherit; }
+  .ncr-btn:hover { background: #c8451a; }
+  .ncr-btn.ghost { background: #fff; color: #e8521a; border: 1.5px solid #e8521a; }
+  .urg { display: inline-block; padding: 3px 10px; border-radius: 5px;
+         font-size: 12px; font-weight: 700; }
+  .urg-긴급 { background: #fdecea; color: #c62828; }
+  .urg-높음 { background: #fff3e0; color: #b56a00; }
+  .urg-보통 { background: #e8f0fe; color: #1a56b8; }
+  .urg-낮음 { background: #eef2f0; color: #667; }
+  .ncr-doc { background: #fcfbfa; border: 1px solid #e6e1dd; border-radius: 8px;
+             padding: 16px 18px; margin-top: 10px; }
+  .ncr-doc pre { white-space: pre-wrap; word-break: break-word; margin: 0;
+                 font-family: "Malgun Gothic", -apple-system, sans-serif;
+                 font-size: 12.5px; line-height: 1.75; color: #333; }
+  .codechip { display: inline-block; background: #f1efed; border-radius: 5px;
+              padding: 3px 9px; font-size: 11px; color: #555; margin: 2px 4px 2px 0; }
+  .codechip b { color: #333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dm-grid">
+
+  <!-- ────────── 입력 ────────── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔎</span> 검사결과 입력</div>
+
+    <div class="field">
+      <label>설비 태그</label>
+      <input type="text" id="tag" placeholder="예: U1-DA2302A">
+    </div>
+
+    <div class="field">
+      <label>검사 소견 <span class="hint">— 관찰한 사실을 그대로 서술하세요</span></label>
+      <textarea id="text" placeholder="예) 튜브 외면 전반에 균일한 두께 감소가 확인됨. 표면은 회흑색의 밀착된 스케일로 덮여 있음. 벌징이나 균열은 관찰되지 않음."></textarea>
+    </div>
+
+    <div class="field">
+      <label>설비 종류 <span class="hint">(Ctrl+클릭 복수 선택)</span></label>
+      <select id="equipment" multiple>
+        {% for code, label in equipment.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label>재질 <span class="hint">(자재사양서 / PMI 결과)</span></label>
+      <select id="materials" multiple>
+        {% for code, label in materials.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label>취급 유체 · 환경</label>
+      <select id="fluids" multiple>
+        {% for code, label in fluids.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>운전온도 (℃)</label>
+        <input type="number" id="temp" step="1" placeholder="예: 320">
+      </div>
+      <div class="field">
+        <label>운전압력</label>
+        <input type="text" id="pressure" placeholder="예: 10 barg">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>설치년도</label>
+      <input type="number" id="year" placeholder="예: 1998">
+    </div>
+
+    <div class="field">
+      <label>검사 사진 <span class="hint">— 파일명만 기록됩니다 (판독은 육안 대조)</span></label>
+      <input type="file" id="photos" multiple accept="image/*" style="font-size:12px">
+    </div>
+
+    <div class="field">
+      <label>두께 측정값 <span class="hint">— NCR 초안의 부식률 · 잔여수명 계산에 쓰입니다 (선택)</span></label>
+      <div class="row2">
+        <input type="number" step="0.1" id="t_now" placeholder="현재두께 mm">
+        <input type="number" step="0.1" id="t_min" placeholder="최소요구두께 mm">
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <input type="number" step="0.1" id="t_nom" placeholder="공칭두께 mm">
+        <input type="number" id="age" placeholder="사용년수 (년)">
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <input type="number" step="0.1" id="t_prev" placeholder="전회두께 mm">
+        <input type="number" id="years" placeholder="전회 이후 경과 (년)">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="run" style="width:100%; justify-content:center">
+      손상기구 판정
+    </button>
+    <button class="ncr-btn" id="ncrbtn" style="width:100%; margin-top:8px">
+      NCR 초안 작성
+    </button>
+    <div style="font-size:11px;color:#999;margin-top:9px;line-height:1.6">
+      API RP 571 (2011) 손상기구 {{ kb_count }}종 대조.
+      재질 · 온도가 맞지 않는 기구는 자동 제외되고 제외 사유가 함께 표시됩니다.
+    </div>
+  </div>
+
+  <!-- ────────── 결과 ────────── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span> 판정 결과</div>
+    <div id="out">
+      <div class="placeholder">
+        왼쪽에 검사 소견과 설비 기본정보를 입력한 뒤<br>
+        <b>손상기구 판정</b>을 누르세요.<br><br>
+        소견은 문장으로 자유롭게 쓰면 됩니다.<br>
+        "…는 관찰되지 않음" 같은 부정 서술도 반영됩니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 검사결과 파일 일괄 판정 ────────── -->
+<div class="card batch">
+  <div class="card-title"><span class="icon">📑</span> 검사보고서 파일 판정</div>
+  <div class="batch-bar">
+    <span><b>검사보고서(.docx · .pdf)</b> 를 올리면 본문에서 소견을 읽어 손상기구를 판정합니다.
+      설비 태그가 여러 개면 설비별로 나누어 판정합니다.</span>
+    <a href="/download/damage-template.csv" style="color:#e8521a;font-weight:700;">표 양식(.csv) 내려받기</a>
+  </div>
+  <div class="drop" id="drop">
+    <b>보고서 파일을 여기로 끌어다 놓거나 클릭</b><br>
+    <span style="font-size:11.5px">
+      .docx · .pdf — 보고서 본문에서 <b>[문제점] · [검사결과]</b> 구획과 설비 태그를 인식<br>
+      .xlsx · .csv — 표 형식 검사결과도 그대로 올릴 수 있습니다
+    </span>
+    <input type="file" id="bfile" accept=".docx,.docm,.pdf,.xlsx,.xlsm,.csv" style="display:none">
+  </div>
+  <div class="note-box" style="margin-top:10px;font-size:11.5px">
+    사내 문서는 대부분 DRM 보호라 그대로는 열리지 않습니다.
+    <b>보안 해제본을 만든 뒤</b> 그 파일을 올려 주세요.
+    스캔 이미지만 있는 PDF도 글자를 읽을 수 없어 판정이 되지 않습니다.
+  </div>
+  <div id="bout"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const $ = id => document.getElementById(id);
+const picked = sel => Array.from(sel.selectedOptions).map(o => o.value);
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('run').addEventListener('click', async () => {
+  const payload = {
+    tag: $('tag').value.trim(),
+    text: $('text').value.trim(),
+    equipment: picked($('equipment')),
+    materials: picked($('materials')),
+    fluids: picked($('fluids')),
+    temp_c: $('temp').value,
+    pressure: $('pressure').value.trim(),
+    year: $('year').value ? Number($('year').value) : null,
+    photos: Array.from($('photos').files).map(f => f.name),
+  };
+  if (!payload.text) { alert('검사 소견을 입력하세요.'); return; }
+
+  $('out').innerHTML = '<div class="placeholder">판정 중…</div>';
+  const res = await fetch('/api/damage/screen', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) { $('out').innerHTML = '<div class="placeholder">판정 실패</div>'; return; }
+  render(await res.json());
+});
+
+function render(r) {
+  const P = [];
+
+  // 소견 해석 결과
+  const morph = r.parsed.morphology || [];
+  const absent = r.parsed.morphology_absent || [];
+  P.push('<div class="sub"><b>소견에서 인식한 손상 형상</b><div class="chips">');
+  P.push(morph.length
+    ? morph.map(m => `<span class="chip" title="매칭 표현: ${esc(m.matched.join(', '))}">${esc(m.label)}</span>`).join('')
+    : '<span class="chip">인식된 형상 없음 — 소견을 더 구체적으로 써 주세요</span>');
+  P.push(absent.map(m => `<span class="chip neg">${esc(m.label)}</span>`).join(''));
+  P.push('</div></div>');
+
+  if (!r.candidates.length) {
+    P.push('<div class="note-box">조건에 부합하는 후보가 없습니다. 재질 · 온도 · 유체 입력을 확인하세요.</div>');
+  }
+
+  // 후보
+  r.candidates.forEach((c, i) => {
+    P.push(`<div class="cand ${i === 0 ? 'top' : ''}">`);
+    P.push(`<h4><span class="num">${i + 1}</span> ${esc(c.title_ko)}
+            <span class="en">${esc(c.id)} · ${esc(c.title_en)}</span></h4>`);
+    P.push(`<div class="bar"><i style="width:${c.score}%"></i></div>
+            <div class="bar-label"><span>${esc(c.category_ko)}</span>
+            <span><b>${c.score}</b>/100 · 신뢰도 ${esc(c.confidence)}</span></div>`);
+    P.push(`<div class="sum">${esc(c.summary_ko)}</div>`);
+
+    P.push('<div class="sub"><b>판정 근거</b><ul>');
+    c.evidence.forEach(e => P.push(`<li>${esc(e)}</li>`));
+    P.push('</ul></div>');
+
+    P.push('<div class="sub"><b>확인 포인트</b><ul>');
+    c.key_points.forEach(k => P.push(`<li>${esc(k)}</li>`));
+    P.push('</ul></div>');
+
+    P.push(`<div class="sub"><b>권장 검사</b><div class="chips">
+            ${c.nde.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></div>`);
+
+    if (c.temp_note) P.push(`<div class="sub"><b>온도 조건</b>
+            <span style="font-size:12px;color:#555">${esc(c.temp_note)}</span></div>`);
+
+    if (c.prevention_en) {
+      P.push(`<details class="raw"><summary>API 571 원문 — 예방/완화 · 검사/모니터링</summary>
+              <pre>${esc(c.prevention_en)}\n\n${esc(c.inspection_en)}</pre></details>`);
+    }
+    P.push('</div>');
+  });
+
+  // 감별
+  if (r.differentials.length) {
+    P.push('<div class="diff-box"><b>반드시 감별해야 할 조합</b><br>');
+    P.push(r.differentials.map(d => `· ${esc(d.label)} (${esc(d.a)} vs ${esc(d.b)})`).join('<br>'));
+    P.push('</div>');
+  }
+
+  // 추가 확인
+  const nc = r.next_checks;
+  if ((nc.nde && nc.nde.length) || (nc.data && nc.data.length)) {
+    P.push('<div class="note-box"><b>추가 확인 항목</b><br>');
+    if (nc.nde.length) P.push(`· <b>검사</b>: ${nc.nde.map(esc).join(', ')}<br>`);
+    nc.data.forEach(d => P.push(`· <b>정보</b>: ${esc(d)}<br>`));
+    P.push('</div>');
+  }
+
+  // 제외
+  if (r.excluded.length) {
+    P.push(`<details class="raw"><summary>물리적 조건으로 제외된 손상기구 ${r.excluded.length}건 보기</summary>
+            <div class="excl" style="margin-top:8px">`);
+    P.push(r.excluded.map(e => `· <b>${esc(e.id)}</b> ${esc(e.title_ko)} — ${esc(e.reason)}`).join('<br>'));
+    P.push('</div></details>');
+  }
+
+  if (r.case.photos && r.case.photos.length) {
+    P.push(`<div class="note-box">첨부 사진 ${r.case.photos.length}장: ${r.case.photos.map(esc).join(', ')}<br>
+            사진 판독은 자동화되지 않습니다. 위 후보의 <b>확인 포인트</b>를 기준으로
+            균열 형태 · 스케일 유무 · 표면 질감을 직접 대조하세요.</div>`);
+  }
+
+  P.push(`<details class="raw"><summary>텍스트 리포트 (복사용)</summary>
+          <pre>${esc(r.report_text)}</pre></details>`);
+
+  P.push(`<div style="font-size:11px;color:#999;margin-top:14px;line-height:1.7">
+          ※ 본 결과는 후보를 좁히기 위한 스크리닝입니다.
+          최종 판정은 검사원 · 재료기술자가 조직검사 · 공정데이터와 함께 확정하십시오.</div>`);
+
+  $('out').innerHTML = P.join('');
+}
+
+/* ── NCR 초안 작성 ───────────────────────────────────────────────── */
+$('ncrbtn').addEventListener('click', async () => {
+  const finding = $('text').value.trim();
+  if (!finding) { alert('검사 소견을 입력하세요.'); return; }
+  const num = id => $(id).value === '' ? '' : Number($(id).value);
+  const payload = {
+    tag: $('tag').value.trim(),
+    equipment: picked($('equipment')).join(', '),
+    material: picked($('materials')).join(', '),
+    service: picked($('fluids')).join(', '),
+    temperature: $('temp').value,
+    pressure: $('pressure').value.trim(),
+    finding: finding,
+    t_now: num('t_now'), t_min: num('t_min'), t_nom: num('t_nom'),
+    t_prev: num('t_prev'), years: num('years'), age: num('age'),
+  };
+  $('out').innerHTML = '<div class="placeholder">NCR 초안 작성 중…</div>';
+  let d;
+  try {
+    const res = await fetch('/api/ncr/draft', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    d = await res.json();
+    if (!res.ok) throw new Error(d.error || '초안 생성 실패');
+  } catch (err) {
+    $('out').innerHTML = `<div class="note-box">${esc(err.message)}</div>`;
+    return;
+  }
+  renderNcr(d);
+});
+
+function renderNcr(d) {
+  const P = [];
+  P.push(`<div class="ncr-bar">
+    <span class="urg urg-${esc(d.urgency)}">시급도 ${esc(d.urgency)}</span>
+    <b>${esc(d.title)}</b>
+    ${d.dm ? `<span class="alt">${esc(d.dm.title_ko)} (${esc(d.dm.id)}) · ${d.dm.score}점 · 신뢰도 ${esc(d.dm.confidence)}</span>` : '<span class="alt">손상기구 판정 불가</span>'}
+  </div>`);
+
+  const t = d.thickness || {};
+  if (t.cr != null || t.rl != null) {
+    P.push('<div class="batch-bar">');
+    if (t.cr != null) P.push(`<span>부식률 <b>${t.cr.toFixed(3)} mm/y</b></span>`);
+    if (t.rl != null) P.push(`<span>잔여수명 <b>${t.rl.toFixed(1)} 년</b></span>`);
+    if (t.next_interval != null) P.push(`<span>차기 검사 <b>${t.next_interval.toFixed(1)} 년 이내</b></span>`);
+    P.push('</div>');
+  }
+
+  if (d.codes && d.codes.length) {
+    P.push('<div style="margin-bottom:8px">인용 코드 → ');
+    P.push(d.codes.map(c => `<span class="codechip"><b>${esc(c.id)}</b> ${esc(c.name_ko)}</span>`).join(''));
+    P.push('</div>');
+  }
+
+  P.push(`<div class="ncr-bar">
+    <button type="button" class="ncr-btn ghost" id="ncrcopy">문안 복사</button>
+    <button type="button" class="ncr-btn ghost" id="ncrsave">텍스트 저장</button>
+  </div>`);
+  P.push(`<div class="ncr-doc"><pre>${esc(d.text)}</pre></div>`);
+  P.push(`<div style="font-size:11px;color:#999;margin-top:12px;line-height:1.7">
+    ※ 본 문안은 <b>초안</b>입니다. 사실관계와 조항 번호(사내 보유 판 기준)를 검사원이 확인한 뒤 확정하십시오.
+    괄호 <b>( )</b> 로 남은 항목은 작성자가 채워야 합니다.</div>`);
+
+  $('out').innerHTML = P.join('');
+  $('ncrcopy').addEventListener('click', () => {
+    navigator.clipboard.writeText(d.text)
+      .then(() => { $('ncrcopy').textContent = '복사됨';
+                    setTimeout(() => $('ncrcopy').textContent = '문안 복사', 1500); })
+      .catch(() => alert('복사에 실패했습니다. 문안을 직접 선택해 복사해 주세요.'));
+  });
+  $('ncrsave').addEventListener('click', () => {
+    const blob = new Blob(['﻿' + d.text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `NCR초안_${(d.tag || '설비').replace(/[\\/:*?"<>|]/g, '')}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+}
+
+/* ── 검사결과 파일 일괄 판정 ─────────────────────────────────────── */
+const drop = $('drop'), bfile = $('bfile'), bout = $('bout');
+
+drop.addEventListener('click', () => bfile.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files.length) sendBatch(e.dataTransfer.files[0]);
+});
+bfile.addEventListener('change', () => { if (bfile.files.length) sendBatch(bfile.files[0]); });
+
+async function sendBatch(file) {
+  bout.innerHTML = `<div class="placeholder">${esc(file.name)} 판정 중…</div>`;
+  const fd = new FormData();
+  fd.append('file', file);
+  let r;
+  try {
+    const res = await fetch('/api/damage/batch', { method: 'POST', body: fd });
+    r = await res.json();
+    if (!res.ok) throw new Error(r.error || '판정 실패');
+  } catch (err) {
+    bout.innerHTML = `<div class="note-box">${esc(err.message)}</div>`;
+    return;
+  }
+  renderBatch(r);
+}
+
+function renderBatch(r) {
+  const P = [];
+  const isDoc = r.kind === 'document';
+  P.push(`<div class="batch-bar" style="margin-top:12px">
+          <b>${esc(r.filename)}</b> · ${r.count}건 판정 완료
+          ${isDoc ? `<span class="alt">본문 ${r.chars.toLocaleString()}자 · 분할 방식: ${esc(r.segment_mode)}</span>` : ''}
+          <button type="button" id="bcsv" class="btn-login" style="padding:4px 10px;font-size:11.5px">
+          결과 CSV 저장</button></div>`);
+
+  if (!isDoc && r.mapping && Object.keys(r.mapping).length) {
+    P.push('<div style="font-size:11.5px;color:#777">인식한 열 → ');
+    P.push(Object.entries(r.mapping).map(([k, v]) =>
+      `<span class="maptag">${esc(v)} <i>→ ${esc(k)}</i></span>`).join(''));
+    P.push('</div>');
+  }
+
+  P.push(`<table class="bt"><thead><tr>
+          <th>#</th><th>설비</th><th>${isDoc ? '인식한 소견' : '설비'}</th>
+          <th>판정 손상기구</th><th>점수</th><th>신뢰도</th>
+          <th>차순위 후보</th><th>추가 확인</th></tr></thead><tbody>`);
+  r.results.forEach(x => {
+    const alt = x.top.slice(1, 3).map(t =>
+      `${esc(t.title_ko)} <span class="alt">(${t.score})</span>`).join('<br>') || '—';
+    const chk = [].concat(x.differentials || [], (x.next_nde || []).slice(0, 2));
+    const mid = isDoc
+      ? `<span class="alt">${esc(x.excerpt || '')}${(x.excerpt || '').length >= 180 ? '…' : ''}</span>`
+      : esc(x.input.equipment || '—');
+    P.push(`<tr>
+      <td>${x.row}</td>
+      <td>${esc(x.tag || '—')}${x.temp_c != null ? `<small style="color:#aaa">${Math.round(x.temp_c)}℃</small>` : ''}</td>
+      <td style="max-width:320px">${mid}</td>
+      <td class="vd">${esc(x.verdict)}<small>${esc(x.verdict_id)}</small></td>
+      <td class="sc">${x.score}</td>
+      <td><span class="cf cf-${esc(x.confidence || '정보부족')}">${esc(x.confidence || '정보부족')}</span></td>
+      <td>${alt}</td>
+      <td class="alt">${esc(chk.slice(0, 3).join(' / ')) || '—'}</td>
+    </tr>`);
+  });
+  P.push('</tbody></table>');
+  P.push(`<div style="font-size:11px;color:#999;margin-top:12px;line-height:1.7">
+          ※ 일괄 판정은 후보를 좁히기 위한 1차 스크리닝입니다.
+          점수가 낮거나 신뢰도가 '보통' 이하인 행은 개별 판정으로 재확인하십시오.</div>`);
+
+  bout.innerHTML = P.join('');
+  $('bcsv').addEventListener('click', () => saveBatchCsv(r));
+}
+
+function saveBatchCsv(r) {
+  const rows = [['행', '설비', '판정 손상기구', 'API571', '점수', '신뢰도',
+                 '차순위1', '차순위2', '감별 필요', '권장 검사']];
+  r.results.forEach(x => rows.push([
+    x.row, x.tag, x.verdict, x.verdict_id, x.score, x.confidence,
+    (x.top[1] || {}).title_ko || '', (x.top[2] || {}).title_ko || '',
+    (x.differentials || []).join(' / '), (x.next_nde || []).join(' / '),
+  ]));
+  const csv = rows.map(r2 => r2.map(c => {
+    const s = String(c == null ? '' : c);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '손상기구_판정결과.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+{% endblock %}

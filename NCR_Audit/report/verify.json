@@ -1,0 +1,39 @@
+{
+ "n_target": 9121,
+ "n_ok": 9116,
+ "n_err": 5,
+ "n_transient": 0,
+ "n_persistent": 5,
+ "n_missing": 0,
+ "n_skipped": 0,
+ "n_paragraphs": 636286,
+ "n_tables": 30000,
+ "n_shapes": 93067,
+ "persistent": [
+  {
+   "name": "02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "rel": "2023\\0560_6cc3b60f\\02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "error": "com_error: (-2147352567, '예외가 발생했습니다.', (0, 'Microsoft Word', '파일을 열 때 Word에 오류가 발생했습니다.\\n다음과 같이 실행해 보세요.\\n* 문서나 드라이브의 파일 사용 권한을 확인하세요.\\n* 사용 가능한 메모리와 디스크 공간이 충분한지 확인하세요.\\n* 텍스트 복구 변환기를 이용하여 파일을 여세요.\\r (D:\\\\...\\\\000000_02_[NCR-G1-17] EOEG G1-...)', '"
+  },
+  {
+   "name": "02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "rel": "2023\\0561_6cc3b60f\\02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "error": "com_error: (-2147352567, '예외가 발생했습니다.', (0, 'Microsoft Word', '파일을 열 때 Word에 오류가 발생했습니다.\\n다음과 같이 실행해 보세요.\\n* 문서나 드라이브의 파일 사용 권한을 확인하세요.\\n* 사용 가능한 메모리와 디스크 공간이 충분한지 확인하세요.\\n* 텍스트 복구 변환기를 이용하여 파일을 여세요.\\r (D:\\\\...\\\\000000_02_[NCR-G1-17] EOEG G1-...)', '"
+  },
+  {
+   "name": "02_[NCR조치완료]PP3 GB960B주변 Piperack Sleeper구간 UW Line Leak 문제점.docx",
+   "rel": "2019\\0214_18ecc5fb\\02_[NCR조치완료]PP3 GB960B주변 Piperack Sleeper구간 UW Line Leak 문제점.docx",
+   "error": "com_error: (-2147352567, '예외가 발생했습니다.', (0, 'Microsoft Word', '파일을 열 때 Word에 오류가 발생했습니다.\\n다음과 같이 실행해 보세요.\\n* 문서나 드라이브의 파일 사용 권한을 확인하세요.\\n* 사용 가능한 메모리와 디스크 공간이 충분한지 확인하세요.\\n* 텍스트 복구 변환기를 이용하여 파일을 여세요.\\r (D:\\\\...\\\\000000_02_[NCR조치완료]PP3 GB960B주...)', '"
+  },
+  {
+   "name": "04_[NCR임시조치]NCC공장 E1-EG701 주변 MC, HC Line Leak 관련 손상 문제점(140512).docx",
+   "rel": "2015\\0340_9d3884dc\\04_[NCR임시조치]NCC공장 E1-EG701 주변 MC, HC Line Leak 관련 손상 문제점(140512).docx",
+   "error": "com_error: (-2147352567, '예외가 발생했습니다.', (0, 'Microsoft Word', '파일을 열 때 Word에 오류가 발생했습니다.\\n다음과 같이 실행해 보세요.\\n* 문서나 드라이브의 파일 사용 권한을 확인하세요.\\n* 사용 가능한 메모리와 디스크 공간이 충분한지 확인하세요.\\n* 텍스트 복구 변환기를 이용하여 파일을 여세요.\\r (D:\\\\...\\\\000000_04_[NCR임시조치]NCC공장 E1-EG...)', '"
+  },
+  {
+   "name": "02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "rel": "2023\\0559_6cc3b60f\\02_[NCR-G1-17] EOEG G1-H117R Double Pocket Vane Plate 손상 문제점(230518).docx",
+   "error": "com_error: (-2147352567, '예외가 발생했습니다.', (0, 'Microsoft Word', '파일을 열 때 Word에 오류가 발생했습니다.\\n다음과 같이 실행해 보세요.\\n* 문서나 드라이브의 파일 사용 권한을 확인하세요.\\n* 사용 가능한 메모리와 디스크 공간이 충분한지 확인하세요.\\n* 텍스트 복구 변환기를 이용하여 파일을 여세요.\\r (D:\\\\...\\\\000001_02_[NCR-G1-17] EOEG G1-...)', '"
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}검사계획 · 결과입력 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+  .pl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 13px;
+             flex-wrap: wrap; }
+  .pl-head h2 { margin: 0; font-size: 19px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { background: #fff; border: 1.3px solid #e2ddd9; border-radius: 20px;
+                    padding: 5px 13px; font-size: 12px; cursor: pointer;
+                    font-family: inherit; color: #666; }
+  .filters button.on { background: #e8521a; border-color: #e8521a; color: #fff;
+                       font-weight: 700; }
+  .btn-go { background: #e8521a; color: #fff; border: 0; border-radius: 6px;
+            padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            font-family: inherit; }
+  .btn-s { background: #fff; border: 1.3px solid #ddd; border-radius: 5px;
+           padding: 4px 11px; font-size: 11.5px; cursor: pointer; font-family: inherit;
+           color: #555; }
+  .btn-s:hover { border-color: #e8521a; color: #e8521a; }
+
+  table.pt { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff;
+             border: 1px solid #e9e4e0; border-radius: 10px; overflow: hidden; }
+  table.pt th { background: #faf8f7; text-align: left; padding: 9px 10px;
+                border-bottom: 1.5px solid #eee; font-size: 11px; color: #777;
+                font-weight: 700; white-space: nowrap; }
+  table.pt td { padding: 9px 10px; border-bottom: 1px solid #f4f1ef; line-height: 1.55;
+                vertical-align: top; }
+  table.pt tr:last-child td { border-bottom: 0; }
+  table.pt tr:hover td { background: #fdfcfb; }
+  .eqid { font-weight: 700; color: #333; }
+  .muted { color: #999; font-size: 11px; }
+  .od { color: #c62828; font-weight: 700; }
+  .soon { color: #b56a00; font-weight: 700; }
+  .st { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10.5px;
+        font-weight: 700; }
+  .st-계획 { background: #eef2f7; color: #55637a; }
+  .st-실시 { background: #e6f4ea; color: #1e7b3c; }
+  .st-취소 { background: #f2f0ee; color: #999; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 70;
+           display: none; align-items: flex-start; justify-content: center;
+           padding: 40px 16px; overflow-y: auto; }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; border-radius: 12px; width: min(700px, 100%);
+                padding: 22px 26px; }
+  .modal h3 { margin: 0 0 4px; font-size: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .f label { display: block; font-size: 11.5px; font-weight: 700; color: #666;
+             margin: 10px 0 4px; }
+  .f input, .f select, .f textarea { width: 100%; padding: 8px 10px;
+             border: 1.3px solid #ddd; border-radius: 6px; font-size: 12.5px;
+             font-family: inherit; }
+  .f textarea { min-height: 92px; resize: vertical; line-height: 1.6; }
+  .hint { font-size: 11px; color: #999; margin-top: 5px; line-height: 1.6; }
+  .info-box { background: #fff8f5; border: 1px solid #f3d9cc; border-radius: 8px;
+              padding: 10px 12px; font-size: 11.5px; color: #a05; margin-top: 12px;
+              line-height: 1.65; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pl-head">
+  <h2>검사계획 · 결과입력</h2>
+  <div class="filters" id="filters">
+    <button class="on" data-f="계획">계획</button>
+    <button data-f="due">도래 · 경과</button>
+    <button data-f="실시">실시완료</button>
+    <button data-f="all">전체</button>
+  </div>
+  <span class="muted" id="cnt" style="margin-left:auto"></span>
+  <button class="btn-go" id="addplan">계획 추가</button>
+</div>
+
+<table class="pt">
+  <thead><tr>
+    <th style="width:96px">계획일</th><th>설비</th><th>부위 · 방법</th>
+    <th style="width:78px">주기</th><th style="width:64px">담당</th>
+    <th style="width:66px">상태</th><th style="width:96px"></th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<!-- 검사결과 등록 -->
+<div class="modal" id="mres"><div class="box f">
+  <h3>검사결과 등록</h3>
+  <div class="hint" id="res-eq"></div>
+  <div class="grid3">
+    <div><label>검사일</label><input type="date" id="r_date" value="{{ today }}"></div>
+    <div><label>검사방법</label><input id="r_method" placeholder="육안, UT 두께측정"></div>
+    <div><label>판정</label><select id="r_judge">
+      <option>양호</option><option>경향관리</option><option>조치필요</option></select></div>
+  </div>
+  <label>검사 소견 <span style="font-weight:400;color:#999">— 관찰한 사실을 그대로</span></label>
+  <textarea id="r_finding" placeholder="예) 8인치 Water Inlet 노즐 9시 방향에서 내부부식에 의한 관통손상 확인. 주변 두께 최소 2.4mm."></textarea>
+  <div class="grid3">
+    <div><label>재질</label><input id="r_mat"></div>
+    <div><label>운전온도</label><input id="r_temp"></div>
+    <div><label>유체 · 환경</label><input id="r_svc"></div>
+  </div>
+  <div class="grid3">
+    <div><label>현재두께 mm</label><input type="number" step="0.1" id="r_tnow"></div>
+    <div><label>최소요구두께 mm</label><input type="number" step="0.1" id="r_tmin"></div>
+    <div><label>공칭두께 mm</label><input type="number" step="0.1" id="r_tnom"></div>
+  </div>
+  <div class="grid2">
+    <div><label>사용년수</label><input type="number" id="r_age"></div>
+    <div><label>검사자</label><input id="r_insp" value="곽승현"></div>
+  </div>
+  <div class="info-box">
+    판정을 <b>조치필요 · 경향관리</b>로 등록하면 검사계획에 실시여부가 자동 반영되고,
+    <b>NCR 발행 알람</b>이 자동 생성됩니다. 주기가 등록된 계획은 다음 회차 계획이 자동으로 만들어집니다.
+  </div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+    <button class="btn-s" id="res-cancel">취소</button>
+    <button class="btn-go" id="res-save">등록</button>
+  </div>
+</div></div>
+
+<!-- 계획 추가 -->
+<div class="modal" id="mplan"><div class="box f">
+  <h3>검사계획 추가</h3>
+  <div class="grid2">
+    <div><label>설비번호</label><input id="p_eq" placeholder="U1-DA2302A"></div>
+    <div><label>설비명</label><input id="p_name"></div>
+  </div>
+  <div class="grid2">
+    <div><label>공장</label><input id="p_plant" value="동력팀"></div>
+    <div><label>계통 · Unit</label><input id="p_unit"></div>
+  </div>
+  <div class="grid2">
+    <div><label>검사 부위</label><input id="p_part" placeholder="동체 · 노즐"></div>
+    <div><label>검사 방법</label><input id="p_method" placeholder="육안, UT 두께측정"></div>
+  </div>
+  <div class="grid3">
+    <div><label>계획일</label><input type="date" id="p_date" value="{{ today }}"></div>
+    <div><label>주기(개월)</label><input type="number" id="p_cycle" value="60"></div>
+    <div><label>담당자</label><input id="p_owner" value="곽승현"></div>
+  </div>
+  <div><label>주기 근거</label><input id="p_basis" value="API 510 §6 — 잔여수명 1/2 또는 10년 중 짧은 쪽"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+    <button class="btn-s" id="plan-cancel">취소</button>
+    <button class="btn-go" id="plan-save">추가</button>
+  </div>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const today = '{{ today }}';
+const soonLimit = new Date(Date.now() + 14*864e5).toISOString().slice(0,10);
+let ALL = [], filter = '계획', curPlan = null;
+
+async function load() {
+  ALL = await (await fetch('/api/plans')).json();
+  render();
+}
+
+function pass(p) {
+  if (filter === 'all') return true;
+  if (filter === 'due') return p.status === '계획' && p.plan_date <= soonLimit;
+  return p.status === filter;
+}
+
+function render() {
+  const rows = ALL.filter(pass);
+  document.getElementById('cnt').textContent = rows.length + ' / ' + ALL.length + '건';
+  document.getElementById('rows').innerHTML = rows.map(p => {
+    const over = p.status === '계획' && p.plan_date < today;
+    const soon = p.status === '계획' && !over && p.plan_date <= soonLimit;
+    return `<tr>
+      <td class="${over?'od':(soon?'soon':'')}">${esc(p.plan_date)}
+        ${over?'<div class="muted od">경과</div>':(soon?'<div class="muted soon">도래</div>':'')}</td>
+      <td><span class="eqid">${esc(p.eq_id)}</span>
+        <div class="muted">${esc(p.eq_name||'')} ${esc(p.plant||'')}</div></td>
+      <td>${esc(p.part||'-')}<div class="muted">${esc(p.method||'')}</div></td>
+      <td>${p.cycle_months?esc(p.cycle_months)+'개월':'-'}
+        ${p.basis?`<div class="muted" title="${esc(p.basis)}">${esc(p.basis.slice(0,16))}…</div>`:''}</td>
+      <td>${esc(p.owner||'-')}</td>
+      <td><span class="st st-${esc(p.status)}">${esc(p.status)}</span>
+        ${p.done_date?`<div class="muted">${esc(p.done_date)}</div>`:''}</td>
+      <td style="text-align:right">${p.status==='계획'
+        ? `<button class="btn-s doit" data-p="${p.id}">결과 등록</button>` : ''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:#bbb;padding:22px;text-align:center">해당하는 계획이 없습니다.</td></tr>';
+
+  document.querySelectorAll('.doit').forEach(b =>
+    b.addEventListener('click', () => openRes(b.dataset.p)));
+}
+
+function openRes(pid) {
+  curPlan = ALL.find(x => String(x.id) === String(pid));
+  document.getElementById('res-eq').innerHTML =
+    `<b>${esc(curPlan.eq_id)}</b> ${esc(curPlan.eq_name||'')} · 계획일 ${esc(curPlan.plan_date)}
+     · ${esc(curPlan.part||'')} ${esc(curPlan.method||'')}`;
+  document.getElementById('r_method').value = curPlan.method || '';
+  document.getElementById('mres').classList.add('open');
+}
+
+document.getElementById('res-cancel').addEventListener('click',
+  () => document.getElementById('mres').classList.remove('open'));
+document.getElementById('plan-cancel').addEventListener('click',
+  () => document.getElementById('mplan').classList.remove('open'));
+document.getElementById('addplan').addEventListener('click',
+  () => document.getElementById('mplan').classList.add('open'));
+
+document.getElementById('res-save').addEventListener('click', async (e) => {
+  const v = id => document.getElementById(id).value;
+  if (!v('r_finding').trim()) { alert('검사 소견을 입력하세요.'); return; }
+  e.target.disabled = true;
+  const res = await fetch('/api/results', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      plan_id: curPlan.id, eq_id: curPlan.eq_id, eq_name: curPlan.eq_name,
+      plant: curPlan.plant, unit: curPlan.unit, part: curPlan.part,
+      insp_date: v('r_date'), method: v('r_method'), judgement: v('r_judge'),
+      finding: v('r_finding'), material: v('r_mat'), temperature: v('r_temp'),
+      service: v('r_svc'), t_now: v('r_tnow'), t_min: v('r_tmin'),
+      t_nom: v('r_tnom'), age: v('r_age'), inspector: v('r_insp'),
+    }) });
+  const j = await res.json();
+  e.target.disabled = false;
+  if (!res.ok) { alert(j.error || '등록 실패'); return; }
+  let msg = '검사결과가 등록되었습니다.';
+  if (j.plan_updated) msg += '\n· 검사계획에 실시완료가 반영되었습니다.';
+  if (j.next_plan)   msg += '\n· 다음 회차 계획(' + j.next_plan + ')이 생성되었습니다.';
+  if (j.alarm)       msg += '\n· NCR 발행 알람이 생성되었습니다. (NCR 추적 화면에서 초안 발행)';
+  alert(msg);
+  document.getElementById('mres').classList.remove('open');
+  document.getElementById('r_finding').value = '';
+  load();
+});
+
+document.getElementById('plan-save').addEventListener('click', async (e) => {
+  const v = id => document.getElementById(id).value;
+  if (!v('p_eq').trim()) { alert('설비번호를 입력하세요.'); return; }
+  e.target.disabled = true;
+  const res = await fetch('/api/plans', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      eq_id: v('p_eq'), eq_name: v('p_name'), plant: v('p_plant'), unit: v('p_unit'),
+      part: v('p_part'), method: v('p_method'), plan_date: v('p_date'),
+      cycle_months: v('p_cycle'), owner: v('p_owner'), basis: v('p_basis') }) });
+  e.target.disabled = false;
+  if (!res.ok) { alert((await res.json()).error || '추가 실패'); return; }
+  document.getElementById('mplan').classList.remove('open');
+  load();
+});
+
+document.getElementById('filters').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.remove('on'));
+  e.target.classList.add('on'); filter = e.target.dataset.f; render();
+});
+load();
+</script>
+{% endblock %}

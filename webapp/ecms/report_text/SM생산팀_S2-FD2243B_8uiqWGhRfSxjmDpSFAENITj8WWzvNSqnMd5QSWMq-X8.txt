@@ -1,0 +1,39 @@
+[PM] SM#2 FE-S2-22-4 
+고정장치 
+On-Stream Inspection
+1)Item No.: S2-FD2243B (Recycle Column Reflux Strainer)
+2)
+검사결과
+:
+ -
+전반적으로 본체 압력 
+Part
+의 부식 및 손상 없이 건전한 상태
+ -Shell 280° 
+북동쪽 방향 
+Paint 
+발청에 의한 표면부식 수준으로 
+CUP 
+발생 상태
+ -
+긴급 보수가 필요한 문제점은 없는 상태
+3.
+원인
+: Paint 
+발청에 의한 
+CUP(Corrosion Under Paint)
+발생
+4.
+대책
+: 
+본체 
+Shell 280° 
+북동쪽 방향 에 대하여 전처리 
+Paint 
+보수 요함
+    Shell 280° 
+북동쪽 방향 
+Paint 
+발청에 의한 
+CUP 
+발생 상태 

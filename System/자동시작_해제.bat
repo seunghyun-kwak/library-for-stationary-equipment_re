@@ -1,8 +1,8 @@
 @echo off
-chcp 65001 > nul
+chcp 949 > nul
 rem Removes the boot-autostart task. Must be run as Administrator.
 
-schtasks /delete /tn "ê³ ì •ê¸°ê³„ì´ë ¥ê´€ë¦¬ì„œë²„" /f
+schtasks /delete /tn "°íÁ¤±â°èÀÌ·Â°ü¸®¼­¹ö" /f
 if errorlevel 1 (
     echo No autostart task found, or removal failed.
 ) else (

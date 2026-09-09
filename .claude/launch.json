@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "inspection-webapp",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["webapp/app.py", "5050"],
+      "port": 5050
+    }
+  ]
+}

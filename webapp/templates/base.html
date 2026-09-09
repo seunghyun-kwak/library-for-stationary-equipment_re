@@ -14,33 +14,33 @@ a { text-decoration: none; color: inherit; }
 .header {
   background: #fff;
   border-bottom: 3px solid #e8521a;
-  padding: 0 32px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  height: 60px;
+  gap: 14px;
+  height: 46px;
   position: sticky; top: 0; z-index: 100;
   box-shadow: 0 2px 8px rgba(0,0,0,.08);
 }
-.header .logo { height: 36px; }
-.header .site-title { font-size: 16px; font-weight: 700; color: #333; }
+.header .logo { height: 22px; }
+.header .site-title { font-size: 14px; font-weight: 700; color: #333; }
 .header .site-title span { color: #e8521a; }
-.header nav { margin-left: auto; display: flex; gap: 8px; }
+.header nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .header nav a {
-  padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
   color: #555; transition: background .15s;
 }
 .header nav a:hover, .header nav a.active { background: #fff3ee; color: #e8521a; }
 
 /* ── 컨테이너 ── */
-.container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 18px 20px; }
 
 /* ── 카드 ── */
 .card {
   background: #fff; border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0,0,0,.06);
-  padding: 24px;
-  margin-bottom: 20px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
 }
 .card-title {
   font-size: 15px; font-weight: 700; color: #333;
@@ -91,10 +91,19 @@ a { text-decoration: none; color: inherit; }
   color: #aaa; font-size: 16px;
 }
 
+/* ── 헤더 우측 ── */
+.btn-login {
+  padding: 5px 14px; border-radius: 6px;
+  font-size: 12.5px; font-weight: 600;
+  background: #e8521a; color: #fff;
+  border: none; cursor: pointer; transition: background .15s;
+}
+.btn-login:hover { background: #c94210; }
+
 /* ── 푸터 ── */
 .footer {
-  text-align: center; padding: 20px; color: #aaa; font-size: 12px;
-  margin-top: 40px;
+  text-align: center; padding: 14px; color: #aaa; font-size: 12px;
+  margin-top: 24px;
 }
 </style>
 {% block extra_head %}{% endblock %}
@@ -105,7 +114,17 @@ a { text-decoration: none; color: inherit; }
   <img src="/static/images/logo_candidate4.png" class="logo" alt="한화토탈에너지스">
   <span class="site-title">고정기계 <span>검사이력</span> 관리시스템</span>
   <nav>
+    <a href="/search" {% if request.endpoint=='search_page' %}class="active"{% endif %}>🔍 통합검색</a>
+    <a href="/workboard" {% if request.endpoint=='workflow.workboard' %}class="active"{% endif %}>업무 현황판</a>
+    <a href="/plans" {% if request.endpoint=='workflow.plans_page' %}class="active"{% endif %}>검사계획</a>
+    <a href="/ncrboard" {% if request.endpoint=='workflow.ncrboard' %}class="active"{% endif %}>NCR 추적</a>
+    <a href="/ncr-open" {% if request.endpoint=='ncr_open_page' %}class="active"{% endif %}>🚩 미결 NCR</a>
+    <a href="/analysis" {% if request.endpoint=='workflow.analysis_page' %}class="active"{% endif %}>NCR 분석</a>
+    <a href="/damage" {% if request.endpoint=='damage_page' %}class="active"{% endif %}>손상기구 판정</a>
+    <a href="/ecms" {% if request.endpoint=='ecms_browse_page' %}class="active"{% endif %}>eCMS 점검현황</a>
     <a href="/" {% if request.endpoint=='index' %}class="active"{% endif %}>설비 목록</a>
+    <a href="/dashboard" {% if request.endpoint=='dashboard' %}class="active"{% endif %}>대시보드</a>
+    <button type="button" class="btn-login">로그인</button>
   </nav>
 </header>
 

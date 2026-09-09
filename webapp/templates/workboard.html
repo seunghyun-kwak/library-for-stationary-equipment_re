@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}업무 현황판 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+  .wb-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #fff; border: 1px solid #e9e4e0; border-radius: 10px;
+         padding: 14px 16px; }
+  .kpi .lab { font-size: 11.5px; color: #888; margin-bottom: 6px; }
+  .kpi .val { font-size: 26px; font-weight: 800; color: #222; line-height: 1.1; }
+  .kpi .val small { font-size: 12px; font-weight: 600; color: #999; margin-left: 3px; }
+  .kpi.warn .val { color: #c62828; }
+  .kpi.due  .val { color: #b56a00; }
+  .kpi.ok   .val { color: #1e7b3c; }
+
+  .wb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .wb-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border: 1px solid #e9e4e0; border-radius: 10px;
+           padding: 15px 17px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 11px; font-size: 14px; color: #333; display: flex;
+              align-items: center; gap: 7px; }
+  .panel h3 .n { background: #f1efed; color: #666; border-radius: 20px;
+                 padding: 1px 9px; font-size: 11px; font-weight: 700; }
+  .panel h3 a { margin-left: auto; font-size: 11.5px; color: #e8521a;
+                text-decoration: none; font-weight: 700; }
+
+  table.wt { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.wt th { text-align: left; color: #888; font-weight: 700; font-size: 11px;
+                padding: 5px 7px; border-bottom: 1.5px solid #eee; white-space: nowrap; }
+  table.wt td { padding: 7px; border-bottom: 1px solid #f4f1ef; vertical-align: top;
+                line-height: 1.55; }
+  table.wt tr:last-child td { border-bottom: 0; }
+  .eqid { font-weight: 700; color: #333; }
+  .muted { color: #999; font-size: 11px; }
+  .empty { color: #aaa; font-size: 12px; padding: 14px 2px; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px;
+           font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .b-발행 { background: #fdecea; color: #c62828; }
+  .b-임시조치 { background: #fff3e0; color: #b56a00; }
+  .b-부분조치 { background: #e8f0fe; color: #1a56b8; }
+  .b-조치완료 { background: #e6f4ea; color: #1e7b3c; }
+  .b-긴급 { background: #c62828; color: #fff; }
+  .b-높음 { background: #fff3e0; color: #b56a00; }
+  .b-보통 { background: #eef2f7; color: #55637a; }
+  .b-낮음 { background: #f2f0ee; color: #888; }
+  .b-검사도래 { background: #e8f0fe; color: #1a56b8; }
+  .b-NCR발행필요 { background: #fdecea; color: #c62828; }
+  .b-미조치리마인드 { background: #fff3e0; color: #b56a00; }
+  .b-작업가능 { background: #e6f4ea; color: #1e7b3c; }
+  .overdue { color: #c62828; font-weight: 700; }
+
+  .bar { display: flex; height: 9px; border-radius: 5px; overflow: hidden;
+         background: #f1efed; margin: 8px 0 4px; }
+  .bar i { display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #666; }
+  .legend b { color: #333; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+         margin-right: 4px; vertical-align: -1px; }
+  .btn-s { background: #fff; border: 1.3px solid #ddd; border-radius: 5px;
+           padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit;
+           color: #555; }
+  .btn-s:hover { border-color: #e8521a; color: #e8521a; }
+  .btn-go { background: #e8521a; color: #fff; border: 0; border-radius: 6px;
+            padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            font-family: inherit; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+  <h2 style="margin:0;font-size:19px">업무 현황판</h2>
+  <span class="muted">{{ d.today }} 기준</span>
+  <button class="btn-go" id="scan" style="margin-left:auto">검사시기 · 미조치 재점검</button>
+</div>
+
+<div class="wb-kpi">
+  <div class="kpi due"><div class="lab">금주 검사계획</div>
+    <div class="val">{{ d.plan_week|length }}<small>건</small></div></div>
+  <div class="kpi"><div class="lab">금월 검사계획</div>
+    <div class="val">{{ d.plan_month_count }}<small>건</small></div></div>
+  <div class="kpi warn"><div class="lab">계획일 경과</div>
+    <div class="val">{{ d.plan_overdue|length }}<small>건</small></div></div>
+  <div class="kpi warn"><div class="lab">미조치 NCR</div>
+    <div class="val">{{ d.ncr_open }}<small>건</small></div></div>
+  <div class="kpi warn"><div class="lab">조치기한 경과</div>
+    <div class="val">{{ d.ncr_overdue }}<small>건</small></div></div>
+  <div class="kpi ok"><div class="lab">조치완료</div>
+    <div class="val">{{ d.ncr_closed }}<small>/ {{ d.ncr_total }}</small></div></div>
+</div>
+
+<div class="wb-grid">
+  <div>
+    <!-- 알람 -->
+    <div class="panel">
+      <h3>자동 알람 <span class="n">{{ d.alarms|length }}</span>
+        <a href="#" id="alarm-all">모두 확인</a></h3>
+      {% if d.alarms %}
+      <table class="wt"><tbody>
+        {% for a in d.alarms[:12] %}
+        <tr data-alarm="{{ a.id }}">
+          <td style="width:90px"><span class="badge b-{{ a.kind }}">{{ a.kind }}</span></td>
+          <td>{{ a.message }}
+            {% if a.due_date %}<div class="muted">기한 {{ a.due_date }}</div>{% endif %}</td>
+          <td style="width:56px;text-align:right">
+            <button class="btn-s ack">확인</button></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% if d.alarms|length > 12 %}
+      <div class="muted" style="margin-top:8px">외 {{ d.alarms|length - 12 }}건</div>{% endif %}
+      {% else %}<div class="empty">대기 중인 알람이 없습니다.</div>{% endif %}
+    </div>
+
+    <!-- 금주 검사계획 -->
+    <div class="panel">
+      <h3>금주 검사계획 <span class="n">{{ d.plan_week|length }}</span>
+        <a href="/plans">계획 전체</a></h3>
+      {% if d.plan_week %}
+      <table class="wt">
+        <thead><tr><th>계획일</th><th>설비</th><th>부위 · 방법</th><th>담당</th></tr></thead>
+        <tbody>
+        {% for p in d.plan_week[:10] %}
+        <tr><td>{{ p.plan_date }}</td>
+            <td><span class="eqid">{{ p.eq_id }}</span>
+                <div class="muted">{{ p.eq_name }}</div></td>
+            <td>{{ p.part or '-' }}<div class="muted">{{ p.method or '' }}</div></td>
+            <td>{{ p.owner or '-' }}</td></tr>
+        {% endfor %}
+        </tbody></table>
+      {% else %}<div class="empty">금주 예정된 검사계획이 없습니다.</div>{% endif %}
+    </div>
+
+    <!-- 계획일 경과 -->
+    <div class="panel">
+      <h3>계획일 경과 <span class="n">{{ d.plan_overdue|length }}</span></h3>
+      {% if d.plan_overdue %}
+      <table class="wt">
+        <thead><tr><th>계획일</th><th>설비</th><th>방법</th></tr></thead>
+        <tbody>
+        {% for p in d.plan_overdue[:10] %}
+        <tr><td class="overdue">{{ p.plan_date }}</td>
+            <td><span class="eqid">{{ p.eq_id }}</span>
+                <div class="muted">{{ p.eq_name }}</div></td>
+            <td>{{ p.method or '-' }}</td></tr>
+        {% endfor %}
+        </tbody></table>
+      {% else %}<div class="empty">경과된 계획이 없습니다.</div>{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <!-- 작업 진행현황 -->
+    <div class="panel">
+      <h3>작업 진행현황 <span class="n">{{ d.recent_work|length }}</span>
+        <a href="/ncrboard">NCR 추적</a></h3>
+      {% if d.recent_work %}
+      <table class="wt">
+        <thead><tr><th>일자</th><th>설비 · NCR</th><th>팀</th><th>진행</th></tr></thead>
+        <tbody>
+        {% for w in d.recent_work[:10] %}
+        <tr><td>{{ w.log_date }}</td>
+            <td><span class="eqid">{{ w.eq_id }}</span>
+                <div class="muted">{{ w.ncr_no or '' }} {{ (w.note or '')[:40] }}</div></td>
+            <td>{{ w.team or '-' }}</td>
+            <td>{{ w.progress or '-' }}
+              {% if w.next_date %}<div class="muted">가능 {{ w.next_date }}</div>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody></table>
+      {% else %}<div class="empty">등록된 작업 이력이 없습니다.</div>{% endif %}
+    </div>
+
+    <!-- Trouble 유형 -->
+    <div class="panel">
+      <h3>Trouble 유형 분포 <a href="/analysis">분석 전체</a></h3>
+      {% if d.by_category %}
+        {% set colors = ['#e8521a','#f0913f','#4b7bec','#26a65b','#8e7cc3','#999'] %}
+        {% set tot = d.by_category | sum(attribute='count') %}
+        <div class="bar">
+          {% for c in d.by_category %}
+          <i style="width:{{ (c.count / tot * 100)|round(1) }}%;
+                    background:{{ colors[loop.index0 % 6] }}"></i>
+          {% endfor %}
+        </div>
+        <div class="legend">
+          {% for c in d.by_category %}
+          <span><i class="dot" style="background:{{ colors[loop.index0 % 6] }}"></i>
+            <b>{{ c.name }}</b> {{ c.count }}건</span>
+          {% endfor %}
+        </div>
+        {% if d.by_mechanism %}
+        <table class="wt" style="margin-top:12px">
+          <thead><tr><th>손상기구</th><th style="width:52px;text-align:right">건수</th></tr></thead>
+          <tbody>
+          {% for m in d.by_mechanism %}
+          <tr><td>{{ m.name }} <span class="muted">{{ m.id }}</span></td>
+              <td style="text-align:right">{{ m.count }}</td></tr>
+          {% endfor %}
+          </tbody></table>
+        {% endif %}
+      {% else %}<div class="empty">분석할 NCR 이 없습니다.</div>{% endif %}
+    </div>
+
+    <!-- 취약 설비 -->
+    <div class="panel">
+      <h3>취약 설비 <span class="n">{{ d.weak|length }}</span>
+        <a href="/analysis">검사주기 의견</a></h3>
+      {% if d.weak %}
+      <table class="wt">
+        <thead><tr><th>설비</th><th>NCR</th><th>구분</th></tr></thead>
+        <tbody>
+        {% for w in d.weak %}
+        <tr><td><span class="eqid">{{ w.eq_id }}</span>
+                <div class="muted">{{ w.eq_name }}</div></td>
+            <td>{{ w.ncr_count }}건<div class="muted">미조치 {{ w.open_count }}</div></td>
+            <td>{% for f in w.flags %}<span class="badge b-높음"
+                  style="margin-right:3px">{{ f }}</span>{% endfor %}
+              {% if w.opinion.suggest_months %}
+              <div class="muted">{{ w.opinion.current_months }}→{{ w.opinion.suggest_months }}개월</div>
+              {% endif %}</td></tr>
+        {% endfor %}
+        </tbody></table>
+      {% else %}<div class="empty">반복 손상 설비가 없습니다.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('scan').addEventListener('click', async (e) => {
+  e.target.disabled = true; e.target.textContent = '점검 중…';
+  const r = await fetch('/api/scan', { method: 'POST' });
+  const j = await r.json();
+  alert('검사시기 도래 ' + j['검사도래'].alarms + '건, 미조치 리마인드 '
+        + j['미조치'].alarms + '건의 알람이 생성되었습니다.');
+  location.reload();
+});
+
+document.querySelectorAll('.ack').forEach(b => {
+  b.addEventListener('click', async () => {
+    const tr = b.closest('tr');
+    await fetch('/api/alarms/' + tr.dataset.alarm, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state: '확인' }) });
+    tr.style.opacity = .35; b.disabled = true; b.textContent = '확인됨';
+  });
+});
+
+document.getElementById('alarm-all').addEventListener('click', async (e) => {
+  e.preventDefault();
+  if (!confirm('대기 중인 알람을 모두 확인 처리할까요?')) return;
+  for (const tr of document.querySelectorAll('[data-alarm]')) {
+    await fetch('/api/alarms/' + tr.dataset.alarm, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state: '확인' }) });
+  }
+  location.reload();
+});
+</script>
+{% endblock %}

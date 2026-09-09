@@ -17,6 +17,34 @@ ALLOWED_EXT = {".docx", ".pdf", ".xlsx", ".xls", ".png", ".jpg", ".jpeg", ".hwp"
 
 app = Flask(__name__)
 
+# eCMS 로컬 캐시. 캐시 파일이 없거나 모듈이 빠져도 앱은 그대로 돌아간다.
+try:
+    import ecms_cache
+    _ECMS_OK = True
+except Exception:
+    _ECMS_OK = False
+
+# eCMS 고정장치검사 — 공장(팀) × 설비종류 훑어보기. 캐시가 없으면 화면이 안내만 한다.
+try:
+    import ecms_browse
+    _BROWSE_OK = True
+except Exception:
+    _BROWSE_OK = False
+
+# MAPS·NCR 공유폴더 통합검색. 공유폴더가 안 잡혀도 앱은 그대로 돌아간다.
+try:
+    import search_all
+    _SEARCH_OK = True
+except Exception:
+    _SEARCH_OK = False
+
+# 미결 NCR 자동 검출. NCR 아카이브 + eCMS 캐시를 교차검증한다.
+try:
+    import ncr_open
+    _OPEN_OK = True
+except Exception:
+    _OPEN_OK = False
+
 # ── 보고서 자동완성 헬퍼 ────────────────────────────────────────────────
 
 _NOTABLE_PAT = re.compile(
@@ -285,10 +313,72 @@ def index():
     equipments = data["equipments"]
     return render_template("index.html", equipments=equipments)
 
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+def _workflow_timeline(eq_id):
+    """업무 흐름 DB의 이력을 설비 타임라인 항목으로 변환한다."""
+    if not _WF_OK:
+        return []
+    from workflow import db as _wdb
+    out = []
+    try:
+        for p in _wdb.query(
+                "SELECT * FROM plan WHERE eq_id=? AND status='실시'", (eq_id,)):
+            out.append({
+                "date": p.get("done_date") or p.get("plan_date"),
+                "source_type": "검사계획", "source": "검사계획",
+                "type": p.get("method") or "",
+                "result": "실시완료",
+                "title": "검사 실시 — %s %s" % (p.get("part") or "", p.get("method") or ""),
+                "content": "계획일 %s · 주기 %s개월 · 담당 %s" % (
+                    p.get("plan_date"), p.get("cycle_months") or "-", p.get("owner") or "-"),
+            })
+        for r in _wdb.query("SELECT * FROM result WHERE eq_id=?", (eq_id,)):
+            out.append({
+                "date": r.get("insp_date"), "source_type": "검사결과",
+                "source": r.get("source") or "검사결과", "type": r.get("method") or "",
+                "result": r.get("judgement") or "",
+                "title": "검사결과 [%s] %s" % (r.get("judgement") or "", r.get("part") or ""),
+                "content": r.get("finding") or "",
+            })
+        for n in _wdb.query("SELECT * FROM ncr WHERE eq_id=?", (eq_id,)):
+            out.append({
+                "date": n.get("issue_date"), "source_type": "NCR추적",
+                "source": "NCR", "type": n.get("urgency") or "",
+                "result": n.get("status") or "",
+                "title": "%s %s" % (n.get("ncr_no") or "NCR", n.get("title") or ""),
+                "content": "상태 %s · 기한 %s%s" % (
+                    n.get("status"), n.get("due_date") or "-",
+                    (" · 손상기구 %s(%s)" % (n.get("dm_name"), n.get("dm_id")))
+                    if n.get("dm_name") else ""),
+            })
+        for w in _wdb.query(
+                "SELECT w.*, n.ncr_no FROM work w JOIN ncr n ON n.id=w.ncr_id "
+                "WHERE n.eq_id=?", (eq_id,)):
+            out.append({
+                "date": w.get("log_date"), "source_type": "보수작업",
+                "source": w.get("team") or "작업", "type": w.get("team") or "",
+                "result": w.get("progress") or "",
+                "title": "보수작업 — %s %s" % (w.get("team") or "", w.get("progress") or ""),
+                "content": (w.get("note") or "") + (
+                    " · 작업가능 %s" % w["next_date"] if w.get("next_date") else ""),
+            })
+    except Exception:
+        return []
+    return [o for o in out if o.get("date")]
+
+
 @app.route("/equipment/<eq_id>")
 def equipment_detail(eq_id):
     data = load_data()
     eq = next((e for e in data["equipments"] if e["id"] == eq_id), None)
+    if not eq and _ECMS_OK:
+        # equipment.json 에 없어도 eCMS 에 이력이 있으면 그 설비로 화면을 연다.
+        # 캐시에는 설비가 14,984종 있는데 equipment.json 은 파일럿뿐이라,
+        # 이 폴백이 없으면 대부분의 설비를 열 수 없다.
+        eq = ecms_cache.equipment_stub(eq_id)
     if not eq:
         abort(404)
     # 전체 이력 통합 정렬
@@ -299,6 +389,18 @@ def equipment_detail(eq_id):
         timeline.append({**n, "source_type": "NCR"})
     for r in eq.get("reports", []):
         timeline.append({**r, "source_type": "MAPS"})
+    # eCMS 로컬 캐시(일일점검 + 정치기계 검사이력). equipment.json 의 정적 이력과
+    # 겹치는 건은 새로 만들지 않고 빈 판정·조치결과만 채운다. ecms_cache 참고.
+    ecms_summary = {"available": False}
+    if _ECMS_OK:
+        try:
+            timeline += ecms_cache.timeline_items(eq_id, timeline)
+            ecms_summary = ecms_cache.summary(eq_id)
+        except Exception:
+            ecms_summary = {"available": False}
+    # 새 시스템에서 관리하는 업무 흐름(검사계획·결과·NCR·보수작업)도 같은 축에 얹는다.
+    # 설비번호 하나로 5개 시스템 이력을 한 화면에서 보게 하는 것이 목적이다.
+    timeline += _workflow_timeline(eq_id)
     timeline.sort(key=lambda x: x.get("date",""), reverse=True)
     # EDISON 도면 목록
     drawings = []
@@ -308,12 +410,212 @@ def equipment_detail(eq_id):
     # 보고서 양식
     sheet_forms, ncr_forms, etc_forms = _list_forms()
     return render_template("detail.html", eq=eq, timeline=timeline, drawings=drawings,
-                           sheet_forms=sheet_forms, ncr_forms=ncr_forms, etc_forms=etc_forms)
+                           sheet_forms=sheet_forms, ncr_forms=ncr_forms, etc_forms=etc_forms,
+                           ecms=ecms_summary)
 
 @app.route("/api/equipment")
 def api_equipment():
     data = load_data()
     return jsonify(data["equipments"])
+
+@app.route("/search")
+def search_page():
+    """설비번호 통합검색 — eCMS · MAPS · NCR 을 한 화면에서 본다."""
+    return render_template("search.html", q=(request.args.get("q") or "").strip())
+
+
+@app.route("/api/search")
+def api_search():
+    """세 저장소를 한 번에 조회한다. 한 곳이 실패해도 나머지는 돌려준다."""
+    q = (request.args.get("q") or "").strip()
+    if len(q) < 2:
+        return jsonify({"query": q, "error": "설비번호를 2글자 이상 입력하세요."}), 200
+
+    ecms = {"available": False, "total": 0, "rows": [], "stationary_rows": []}
+    if _ECMS_OK:
+        try:
+            rows = ecms_cache.daily_rows(q)
+            st = ecms_cache.stationary_rows(q)
+            ecms = {"available": ecms_cache.available(), "total": len(rows),
+                    "rows": rows, "stationary_rows": st}
+        except Exception:
+            pass
+
+    maps_ = {"available": False, "total": 0, "rows": []}
+    ncr_ = {"available": False, "total": 0, "rows": []}
+    if _SEARCH_OK:
+        try:
+            maps_ = search_all.search_maps(q)
+        except Exception:
+            pass
+        try:
+            ncr_ = search_all.search_ncr(q)
+        except Exception:
+            pass
+
+    # equipment.json 에 등록된 설비면 상세 페이지로 갈 수 있게 알려준다
+    known = [e["id"] for e in load_data()["equipments"]
+             if q.upper() in e["id"].upper()]
+    ecms_eq = ecms_cache.find_equipment(q) if _ECMS_OK else []
+
+    return jsonify({"query": q, "ecms": ecms, "maps": maps_, "ncr": ncr_,
+                    "known_equipment": known, "ecms_equipment": ecms_eq})
+
+
+@app.route("/ncr-open")
+def ncr_open_page():
+    """미결 NCR 자동 검출 — 아카이브 status 를 교차검증해 진짜 미결만 남긴다."""
+    return render_template("ncr_open.html")
+
+
+@app.route("/api/ncr-open")
+def api_ncr_open():
+    """요약 + 목록. 첫 호출은 NCR 공유폴더를 훑느라 15초쯤 걸리고 이후는 캐시다."""
+    if not _OPEN_OK or not ncr_open.available():
+        return jsonify({"available": False,
+                        "error": "NCR 아카이브 또는 eCMS 캐시에 접근할 수 없습니다."}), 200
+    try:
+        return jsonify({
+            "available": True,
+            "summary": ncr_open.summary(),
+            "rows": ncr_open.filtered(
+                verdict=(request.args.get("verdict") or "").strip() or None,
+                year=(request.args.get("year") or "").strip() or None,
+                owner=(request.args.get("owner") or "").strip() or None,
+                plant=(request.args.get("plant") or "").strip() or None,
+                q=(request.args.get("q") or "").strip() or None,
+                limit=int(request.args.get("limit") or 200)),
+        })
+    except Exception as e:
+        return jsonify({"available": False, "error": str(e)}), 200
+
+
+@app.route("/ncr-open/export.csv")
+def ncr_open_export():
+    """검출 결과를 엑셀로 뽑는다. 근거는 한 칸에 줄바꿈으로 넣는다."""
+    if not _OPEN_OK or not ncr_open.available():
+        abort(503)
+    rows = ncr_open.filtered(
+        verdict=(request.args.get("verdict") or "").strip() or None,
+        year=(request.args.get("year") or "").strip() or None,
+        owner=(request.args.get("owner") or "").strip() or None,
+        plant=(request.args.get("plant") or "").strip() or None,
+        q=(request.args.get("q") or "").strip() or None,
+        limit=100000)
+    import csv
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["판정", "NCR번호", "최초제기일", "경과년", "상태", "공장", "손상유형",
+                "담당", "설비", "제목", "대상설비(본문)", "문제점", "원인", "대책",
+                "재발근거수", "동일부위", "근거", "원본폴더"])
+    for r in rows:
+        ev = [f"{e['date']} {e['src']} {e['text']}" for e in r["recur"]] + \
+             [f"{e['action_date'] or e['date']} 정치기계 조치완료 {e['action']}" for e in r["closed_by"]]
+        w.writerow([r["verdict_label"], r["ncr_no"], r["date"], r["age_years"],
+                    r["status"], r["plant"], r["damage"], r["owner"], " ".join(r["tags"]),
+                    r["title"], r["item_no"], r["issue"], r["cause"], r["plan"],
+                    r["recur_n"], r["same_spot_n"], "\n".join(ev),
+                    # 원본을 직접 열어볼 수 있게 첨부 폴더 전체 경로를 준다
+                    os.path.join(ncr_open.BASE, "mydrive_NCR", r["source_path"])
+                    if r["source_path"] else ""])
+    # 엑셀이 UTF-8 을 알아보게 BOM 을 붙인다
+    data = io.BytesIO(("﻿" + buf.getvalue()).encode("utf-8"))
+    return send_file(data, mimetype="text/csv", as_attachment=True,
+                     download_name="미결NCR_검출.csv")
+
+
+@app.route("/api/ncr-open/<eq_id>")
+def api_ncr_open_equipment(eq_id):
+    """설비 하나에 걸린 미결 NCR."""
+    if not _OPEN_OK:
+        return jsonify([])
+    try:
+        return jsonify(ncr_open.for_equipment(eq_id))
+    except Exception:
+        return jsonify([])
+
+
+@app.route("/api/search/suggest")
+def api_search_suggest():
+    q = (request.args.get("q") or "").strip()
+    if len(q) < 2:
+        return jsonify([])
+    out = set(search_all.suggest(q) if _SEARCH_OK else [])
+    if _ECMS_OK:
+        out.update(r["id"] for r in ecms_cache.find_equipment(q, limit=20))
+    return jsonify(sorted(out)[:25])
+
+
+@app.route("/open-file")
+def open_file():
+    """MAPS·NCR 첨부를 Windows 에서 연다. 서버가 이 PC 에서 도는 전제다."""
+    if not _SEARCH_OK:
+        return jsonify({"error": "통합검색 모듈이 없습니다"}), 400
+    full = search_all.open_path(request.args.get("source", ""),
+                               request.args.get("path", ""))
+    if not full:
+        return jsonify({"error": "파일을 찾을 수 없습니다"}), 404
+    subprocess.Popen(["explorer", full])
+    return jsonify({"ok": True})
+
+
+@app.route("/api/ecms/search")
+def api_ecms_search():
+    """설비번호 부분일치 검색 — 첫 화면 검색창이 쓴다.
+
+    equipment.json 에 없는 설비도 eCMS 에 이력이 있으면 찾아준다."""
+    q = (request.args.get("q") or "").strip()
+    if not _ECMS_OK or len(q) < 2:
+        return jsonify([])
+    known = {e["id"] for e in load_data()["equipments"]}
+    out = [r for r in ecms_cache.find_equipment(q) if r["id"] not in known]
+    return jsonify(out)
+
+
+@app.route("/ecms")
+def ecms_browse_page():
+    """eCMS 고정장치검사 기록을 공장(팀) × 설비종류 × 판정 × 연도로 훑어본다."""
+    return render_template("ecms_browse.html")
+
+
+@app.route("/api/ecms/browse")
+def api_ecms_browse():
+    """필터 결과 + 각 축의 분포(facet). 분류 표는 ecms/equipment_types.py."""
+    if not _BROWSE_OK or not ecms_browse.available():
+        return jsonify({"available": False,
+                        "error": "eCMS 캐시(webapp/data/ecms_daily.sqlite)가 없습니다."}), 200
+    try:
+        a = request.args
+        return jsonify(ecms_browse.browse(
+            plant=(a.get("plant") or "").strip() or None,
+            eq_type=(a.get("type") or "").strip() or None,
+            state=(a.get("state") or "").strip() or None,
+            year=(a.get("year") or "").strip() or None,
+            q=(a.get("q") or "").strip() or None,
+            limit=min(int(a.get("limit") or 500), 2000)))
+    except Exception as e:
+        return jsonify({"available": False, "error": str(e)}), 200
+
+
+@app.route("/api/ecms/unclassified")
+def api_ecms_unclassified():
+    """'미분류(접두어)' 로 남은 것 — equipment_types.py 를 보강할 때 본다."""
+    if not _BROWSE_OK or not ecms_browse.available():
+        return jsonify([])
+    return jsonify(ecms_browse.unclassified_summary())
+
+
+@app.route("/api/ecms/<eq_id>")
+def api_ecms(eq_id):
+    """설비별 eCMS 캐시 조회 — 화면 확인·디버깅용."""
+    if not _ECMS_OK:
+        return jsonify({"available": False, "reason": "ecms_cache 모듈 없음"}), 200
+    return jsonify({
+        **ecms_cache.summary(eq_id),
+        "rows": ecms_cache.daily_rows(eq_id),
+        "stationary_rows": ecms_cache.stationary_rows(eq_id),
+    })
+
 
 @app.route("/api/equipment/<eq_id>")
 def api_equipment_detail(eq_id):
@@ -455,5 +757,195 @@ def download_edison(filename):
         return send_file(str(path), as_attachment=True)
     abort(404)
 
+# ── API 571 손상기구 판정 ──────────────────────────────────────────────
+# 지식베이스와 판정 엔진은 API571_KB 패키지에 있다 (원문 추출 + 한글 판별계층).
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "API571_KB" / "src"))
+
+try:
+    import dm_screener as _dm
+    from taxonomy import EQUIPMENT as _EQ, FLUID as _FL, MATERIAL as _MAT
+    _DM_KB = _dm.load_kb()
+except Exception as _e:          # 지식베이스 미빌드 시에도 나머지 기능은 살아 있어야 한다
+    _dm, _DM_KB = None, []
+    _EQ = _FL = _MAT = {}
+    _DM_ERR = str(_e)
+
+
+@app.route("/damage")
+def damage_page():
+    """검사결과 → 손상기구 판정 화면"""
+    if _dm is None:
+        return (f"<h3>손상기구 지식베이스를 불러오지 못했습니다: {_DM_ERR}</h3>"
+                "<p><code>python API571_KB/src/build_kb.py</code> 를 먼저 실행하세요.</p>"), 500
+    return render_template("damage.html",
+                           equipment=_EQ, materials=_MAT, fluids=_FL,
+                           kb_count=len(_DM_KB))
+
+
+@app.route("/api/damage/screen", methods=["POST"])
+def api_damage_screen():
+    """검사결과 판정 API. 입력 JSON = {text, equipment[], materials[], fluids[],
+    temp_c, pressure, year, tag, photos[]}"""
+    if _dm is None:
+        return jsonify({"error": "knowledge base not loaded"}), 500
+    payload = request.get_json(silent=True) or {}
+    temp = payload.get("temp_c")
+    try:
+        temp = float(temp) if temp not in (None, "") else None
+    except (TypeError, ValueError):
+        temp = None
+    case = {
+        "tag": payload.get("tag", ""),
+        "text": payload.get("text", ""),
+        "equipment": payload.get("equipment") or [],
+        "materials": payload.get("materials") or [],
+        "fluids": payload.get("fluids") or [],
+        "temp_c": temp,
+        "pressure": payload.get("pressure") or None,
+        "year": payload.get("year") or None,
+        "photos": payload.get("photos") or [],
+    }
+    result = _dm.screen(case, kb=_DM_KB, top=int(payload.get("top", 8)))
+    result["report_text"] = _dm.render_text(result)
+    return jsonify(result)
+
+
+@app.route("/api/damage/catalog")
+def api_damage_catalog():
+    """66개 손상기구 카탈로그 (검색/조회용)"""
+    return jsonify([{
+        "id": e["id"], "title_ko": e["title_ko"], "title_en": e["title_en"],
+        "abbr": e["abbr"], "category_ko": e["category_ko"],
+        "summary_ko": e["summary_ko"], "materials": e["materials"],
+        "equipment": e["equipment"], "fluids": e["fluids"],
+        "temp_c": e["temp_c"], "temp_note": e["temp_note"],
+        "key_points": e["key_points"], "nde": e["nde"],
+        "confuse_with": e["confuse_with"],
+    } for e in _DM_KB])
+
+
+@app.route("/api/damage/<path:dm_id>")
+def api_damage_detail(dm_id):
+    """손상기구 1건 상세 (API 571 영문 원문 포함)"""
+    for e in _DM_KB:
+        if e["id"] == dm_id:
+            return jsonify(e)
+    abort(404)
+
+
+# ── 검사결과 파일 일괄 판정 ────────────────────────────────────────────
+try:
+    import batch_input as _dmb
+except Exception:
+    _dmb = None
+try:
+    import doc_input as _dmd
+except Exception:
+    _dmd = None
+
+DOC_EXT   = (".docx", ".docm", ".pdf")
+TABLE_EXT = (".xlsx", ".xlsm", ".csv")
+
+
+@app.route("/api/damage/batch", methods=["POST"])
+def api_damage_batch():
+    """검사보고서(.docx/.pdf) 또는 검사결과 표(.xlsx/.csv)를 올리면 손상기구를 판정한다."""
+    if _dm is None:
+        return jsonify({"error": "지식베이스를 불러오지 못했습니다."}), 500
+    f = request.files.get("file")
+    if f is None or not f.filename:
+        return jsonify({"error": "파일이 없습니다."}), 400
+
+    name = f.filename.lower()
+    try:
+        data = f.read()
+        if len(data) > 25 * 1024 * 1024:
+            return jsonify({"error": "파일이 너무 큽니다 (25MB 이하)."}), 400
+
+        if name.endswith(DOC_EXT) or name.endswith((".doc", ".hwp")):
+            if _dmd is None:
+                return jsonify({"error": "문서 판정 모듈을 불러오지 못했습니다."}), 500
+            result = _dmd.judge_document(f.filename, data, kb=_DM_KB, top=3)
+        elif name.endswith(TABLE_EXT) or name.endswith(".xls"):
+            if _dmb is None:
+                return jsonify({"error": "표 판정 모듈을 불러오지 못했습니다."}), 500
+            result = _dmb.judge_file(f.filename, data, kb=_DM_KB, top=3)
+            result["kind"] = "table"
+        else:
+            return jsonify({"error": "지원하지 않는 형식입니다 "
+                                     "(.docx / .pdf / .xlsx / .csv)."}), 400
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": "파일을 처리하지 못했습니다: %s" % e}), 400
+    result["filename"] = f.filename
+    return jsonify(result)
+
+
+# ── 검사 업무 흐름 (검사계획 → 결과 → NCR 추적 → 보수 → 분석) ─────────
+try:
+    from workflow import routes as _wf_routes
+    _wf_routes.register(app)
+    _WF_OK = True
+except Exception as _e:
+    _WF_OK = False
+    _WF_ERR = str(_e)
+
+
+# ── NCR 초안 생성 ──────────────────────────────────────────────────────
+try:
+    import ncr_draft as _ncr
+    import codes as _codes
+except Exception:
+    _ncr = _codes = None
+
+
+@app.route("/api/ncr/draft", methods=["POST"])
+def api_ncr_draft():
+    """검사결과 → NCR 초안 문안 ([문제점]/[원인]/[대책]/[조치결과])"""
+    if _ncr is None:
+        return jsonify({"error": "NCR 초안 모듈을 불러오지 못했습니다."}), 500
+    p = request.get_json(silent=True) or {}
+    inp = {k: p.get(k, "") for k in
+           ("tag", "equipment", "material", "temperature", "pressure", "service",
+            "finding", "location", "nde", "date", "remark",
+            "t_now", "t_min", "t_prev", "t_nom", "years", "age")}
+    if not str(inp.get("finding") or "").strip():
+        return jsonify({"error": "검사 소견을 입력하세요."}), 400
+    try:
+        draft = _ncr.build(inp, kb=_DM_KB)
+    except Exception as e:
+        return jsonify({"error": "초안 생성에 실패했습니다: %s" % e}), 500
+    return jsonify(draft)
+
+
+@app.route("/api/codes")
+def api_codes():
+    """참조 코드 카탈로그"""
+    if _codes is None:
+        return jsonify({"error": "코드 KB 를 불러오지 못했습니다."}), 500
+    return jsonify([{
+        "id": c["id"], "name_ko": c["name_ko"], "name_en": c["name_en"],
+        "issuer": c["issuer"], "edition": c["edition"], "kind": c["kind"],
+        "kind_ko": _codes.KIND_KO[c["kind"]], "scope": c["scope"],
+        "applies_to": c["applies_to"], "clauses": c["clauses"],
+        "ncr_use": c["ncr_use"], "related_dm": c["related_dm"], "url": c.get("url", ""),
+    } for c in _codes.all_codes()])
+
+
+@app.route("/download/damage-template.csv")
+def download_damage_template():
+    """일괄 판정용 입력 양식 (CSV)"""
+    if _dmb is None:
+        abort(404)
+    return send_file(io.BytesIO(_dmb.template_csv_bytes()),
+                     mimetype="text/csv; charset=utf-8",
+                     as_attachment=True,
+                     download_name="검사결과_판정양식.csv")
+
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    import os, sys
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)

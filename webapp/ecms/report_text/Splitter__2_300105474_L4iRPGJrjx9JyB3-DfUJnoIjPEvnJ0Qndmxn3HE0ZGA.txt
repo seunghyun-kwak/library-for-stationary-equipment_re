@@ -1,0 +1,87 @@
+[PM] PLAT2
+과 
+A2-EA108 Tube Side→EC703
+연결
+ 14" 
+공정배관 
+Support
+점검
+1)Line. No: 14-P-011901-B2A1(H), (A2-EA108 Tube Side→EC703
+연결배관
+)
+2)
+운전조건
+: 168.9℃, 24.05
+㎏
+/
+㎠
+, Desorbent Service
+3)
+재질 및 사양
+: A106-B, SMLS, 14" SCH40(11.13t)
+4)
+검사결과
+:
+ -A2-EA108 Tube Side→EC703
+연결
+ 14" 
+공정배관 
+Support
+점검결과  
+  .Spring Hanger
+의 
+Locking Bolt/Nut
+가 해제되지 않은 상태로 확인됨
+  .Locking Bolt
+가 휜 상태로 
+Variable Spring Hanger
+고정 
+Bolt
+와 접촉
+(
+구속
+)
+된 상태로 확인됨
+5)
+원인
+:
+ -Locking Bolt/Nut
+가 해제되지 않아 움직임 구속 가능성
+ -Locking Bolt
+가 휜 상태로 
+Variable Spring Hanger
+고정 
+Bolt
+와 접촉
+(
+구속
+)
+되어 구속 가능성
+6)
+대책
+:
+ -
+비계 설치 후 해당 
+Spring Support 
+정밀 점검 필요
+(Locking nut 
+해제 및 정상 범위 유지 확인 필요
+)
+ -
+정상화
+, 
+불가능 시 신품 설치 검토
+    A2-EA108→EC703
+연결
+ 14" 
+공정배관          
+Locking Bolt
+가 휜 상태로 
+Variable Spring Hanger
+고정
+Bolt
+와 접촉
+(
+구속
+)
+된 상태임 

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고정기계 검사이력 관리시스템</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', sans-serif; background: #f0f2f5; color: #1a1a2e; }
+
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  header .subtitle { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+
+  #stats-bar {
+    background: #16213e;
+    color: #a0aec0;
+    padding: 8px 32px;
+    font-size: 12px;
+    display: flex;
+    gap: 24px;
+  }
+  #stats-bar span { color: #63b3ed; font-weight: 600; }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  .error-box {
+    display: none;
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #9b2c2c;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  .error-box code {
+    background: #fed7d7;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+
+  .search-box {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+  .search-box h2 { font-size: 14px; color: #718096; margin-bottom: 12px; font-weight: 500; }
+  .search-row { display: flex; gap: 10px; }
+  .input-wrap { flex: 1; position: relative; }
+  #searchInput {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #searchInput:focus { border-color: #4299e1; }
+  #searchBtn {
+    padding: 12px 28px;
+    background: #2b6cb0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  #searchBtn:hover { background: #2c5282; }
+  #searchBtn:disabled { background: #a0aec0; cursor: default; }
+
+  #autocomplete {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    z-index: 100;
+    margin-top: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+    display: none;
+  }
+  .ac-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    border-bottom: 1px solid #f7fafc;
+  }
+  .ac-item:hover { background: #ebf8ff; }
+  .ac-item:last-child { border-bottom: none; }
+
+  .result-summary {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .badge-blue { background: #ebf8ff; color: #2b6cb0; }
+  .badge-orange { background: #fff7ed; color: #c05621; }
+  .badge-query { background: #f0fff4; color: #276749; }
+
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .icon { font-size: 18px; }
+
+  /* 검사이력 카드 */
+  .insp-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #4299e1;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .insp-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .insp-card.expanded { border-left-color: #2b6cb0; }
+
+  .insp-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .insp-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-type { background: #e9d8fd; color: #553c9a; }
+  .tag-insp { background: #bee3f8; color: #2c5282; }
+  .tag-done { background: #c6f6d5; color: #276749; }
+  .tag-pending { background: #fed7d7; color: #9b2c2c; }
+
+  .insp-equip { font-size: 16px; font-weight: 700; color: #2d3748; }
+  .insp-date { font-size: 13px; color: #718096; }
+
+  .files-list {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #2b6cb0;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .file-item:hover { background: #ebf8ff; }
+  .file-icon { font-size: 16px; }
+  .no-file { color: #a0aec0; font-size: 12px; padding: 6px; }
+
+  /* NCR 카드 */
+  .ncr-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #ed8936;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .ncr-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .ncr-card.expanded { border-left-color: #c05621; }
+  .ncr-title { font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 6px; }
+  .ncr-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ncr-date { font-size: 12px; color: #718096; }
+
+  .tag-ncr-done { background: #c6f6d5; color: #276749; }
+  .tag-ncr-pending { background: #fed7d7; color: #9b2c2c; }
+  .tag-ncr-etc { background: #e2e8f0; color: #4a5568; }
+
+  /* eCMS 일일점검 — 건수가 많아 카드가 아니라 표로 싣는다 */
+  .badge-teal { background: #e6fffa; color: #285e61; }
+
+  .ecms-note {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 10px;
+  }
+  .ecms-wrap {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #38b2ac;
+    overflow-x: auto;
+  }
+  table.ecms { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 12.5px; }
+  table.ecms th, table.ecms td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: top;
+  }
+  table.ecms thead th {
+    background: #f7fafc;
+    color: #718096;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  table.ecms tbody tr:last-child td { border-bottom: none; }
+  table.ecms tbody tr:hover { background: #f7fdfc; }
+  td.ec-date { white-space: nowrap; color: #4a5568; font-family: Consolas, monospace; }
+  td.ec-eq   { white-space: nowrap; font-weight: 600; color: #2d3748; }
+  td.ec-sub  { color: #718096; }
+  tr.ec-rot td.ec-eq::after {
+    content: "회전";
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #975a16;
+    background: #fefcbf;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .st { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .st-ok      { background: #c6f6d5; color: #276749; }
+  .st-action  { background: #fed7d7; color: #9b2c2c; }
+  .st-trend   { background: #bee3f8; color: #2c5282; }
+  .st-caution { background: #feebc8; color: #975a16; }
+  .st-abnormal{ background: #fbb6ce; color: #97266d; }
+  .st-etc     { background: #e2e8f0; color: #4a5568; }
+
+  .ecms-more {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #718096;
+    background: #f7fafc;
+    border-top: 1px solid #e2e8f0;
+  }
+  .ecms-off {
+    background: #fffaf0;
+    border: 1px solid #fbd38d;
+    color: #7b341e;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .ecms-off code {
+    background: #feebc8; padding: 1px 6px; border-radius: 4px;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+  .attach-mark { color: #2b6cb0; font-size: 11px; }
+  .rpt-mark { color: #805ad5; font-size: 11px; }
+
+  /* 정치기계 검사이력 — 문제점/원인/대책이 길어 카드로 싣는다 */
+  .badge-purple { background: #faf5ff; color: #553c9a; }
+  .st-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #805ad5;
+    cursor: pointer;
+  }
+  .st-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .st-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .st-eq { font-size: 16px; font-weight: 700; color: #2d3748; }
+  .st-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .tag-ph  { background: #e9d8fd; color: #553c9a; }
+  .tag-ncr { background: #fefcbf; color: #975a16; }
+  .tag-grade { background: #e2e8f0; color: #4a5568; }
+  .st-spec { font-size: 12px; color: #718096; margin-top: 8px; line-height: 1.7; }
+  .st-body { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; }
+  .st-sec { margin-bottom: 12px; }
+  .st-sec:last-child { margin-bottom: 0; }
+  .st-sec h4 {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    color: #805ad5; margin-bottom: 4px;
+  }
+  .st-sec pre {
+    margin: 0; font-family: inherit; font-size: 13px; line-height: 1.75;
+    color: #2d3748; white-space: pre-wrap; word-break: break-word;
+  }
+  .st-loss { color: #9b2c2c; font-weight: 700; }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: #718096;
+    font-size: 14px;
+  }
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: #a0aec0;
+    font-size: 14px;
+  }
+
+  #results { display: none; }
+  #welcome { text-align: center; padding: 60px 20px; color: #a0aec0; }
+  #welcome .big { font-size: 48px; margin-bottom: 16px; }
+  #welcome p { font-size: 14px; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>고정기계 검사이력 관리시스템</h1>
+    <div class="subtitle">MAPS 검사이력 · NCR 통합 조회</div>
+  </div>
+</header>
+<div id="stats-bar">로딩 중...</div>
+
+<div class="main">
+  <div id="errorBox" class="error-box"></div>
+
+  <div class="search-box">
+    <h2>설비번호 또는 설비명으로 검색</h2>
+    <div class="search-row">
+      <div class="input-wrap">
+        <input id="searchInput" type="text" placeholder="예: G1-DA610, E1-EA112R, EO/EG과 ..." autocomplete="off">
+        <div id="autocomplete"></div>
+      </div>
+      <button id="searchBtn" type="button">검색</button>
+    </div>
+  </div>
+
+  <div id="welcome">
+    <div class="big">🔍</div>
+    <p>설비번호를 입력하면<br>검사이력과 NCR 현황을 한눈에 확인할 수 있습니다.</p>
+  </div>
+
+  <div id="loading" class="loading" style="display:none">검색 중...</div>
+
+  <div id="results">
+    <div class="result-summary" id="resultSummary"></div>
+    <div class="section" id="inspSection">
+      <div class="section-title"><span class="icon">📋</span> 검사이력 (MAPS)</div>
+      <div id="inspList"></div>
+    </div>
+    <div class="section" id="ncrSection">
+      <div class="section-title"><span class="icon">⚠️</span> NCR 이력</div>
+      <div id="ncrList"></div>
+    </div>
+    <div class="section" id="statSection">
+      <div class="section-title"><span class="icon">🔧</span> 정치기계 검사이력 (문제점 · 원인 · 대책)</div>
+      <div id="statList"></div>
+    </div>
+    <div class="section" id="ecmsSection">
+      <div class="section-title"><span class="icon">🛠️</span> 설비 상태감시 일일점검 (eCMS)</div>
+      <div id="ecmsBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const input     = document.getElementById('searchInput');
+const btn       = document.getElementById('searchBtn');
+const ac        = document.getElementById('autocomplete');
+const statsBar  = document.getElementById('stats-bar');
+const errorBox  = document.getElementById('errorBox');
+const inspList  = document.getElementById('inspList');
+const ncrList   = document.getElementById('ncrList');
+const ecmsBody  = document.getElementById('ecmsBody');
+const statList  = document.getElementById('statList');
+const elLoading = document.getElementById('loading');
+const elResults = document.getElementById('results');
+const elWelcome = document.getElementById('welcome');
+
+let acTimer = null;
+let searching = false;
+
+// file:// 로 직접 열면 /api/* 호출이 전부 실패한다.
+const IS_FILE = location.protocol === 'file:';
+
+const SERVER_HINT =
+  '<b>서버에 연결할 수 없습니다.</b><br>' +
+  '터미널에서 <code>cd D:\\Cowork\\inspection_system</code> 실행 후 ' +
+  '<code>uvicorn main:app</code> 를 띄우고 ' +
+  '<code>http://localhost:8000</code> 으로 접속하세요. ' +
+  '(<code>run.bat</code> 더블클릭해도 됩니다)';
+
+/* HTML 로 조립하므로 값은 반드시 이스케이프한다.
+   보고서 파일명·NCR 제목에는 인치 표기(2'' PW Line)와 & 가 흔해서
+   이스케이프하지 않으면 마크업이 깨진다. */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function showError(html) {
+  errorBox.innerHTML = html;
+  errorBox.style.display = 'block';
+}
+function clearError() {
+  errorBox.style.display = 'none';
+}
+
+// ---------------------------------------------------------------- 통계 로드
+function loadStats() {
+  if (IS_FILE) {
+    statsBar.textContent = '서버 미연결';
+    return;
+  }
+  fetch('/api/stats')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      let html =
+        `검사이력 <span>${d.maps_total.toLocaleString()}건</span> &nbsp;|&nbsp; ` +
+        `보고서 파일 <span>${d.maps_files.toLocaleString()}개</span> &nbsp;|&nbsp; ` +
+        `NCR 문서 <span>${d.ncr_total.toLocaleString()}건</span>`;
+      if (d.ecms_available) {
+        html += ` &nbsp;|&nbsp; eCMS 일일점검 <span>${d.ecms_total.toLocaleString()}건</span>` +
+                ` <span style="color:#718096;font-weight:400">(고정장치 ${(d.ecms_fixed||0).toLocaleString()} · ${esc(d.ecms_date_max)}까지)</span>`;
+        if (d.ecms_stationary) {
+          html += ` &nbsp;|&nbsp; 정치기계 이력 <span>${d.ecms_stationary.toLocaleString()}건</span>`;
+        }
+      } else {
+        html += ` &nbsp;|&nbsp; <span style="color:#f6ad55">eCMS 캐시 없음</span>`;
+      }
+      statsBar.innerHTML = html;
+      // 화면이 최신인지 한눈에 보이게 빌드시각을 붙인다 (캐시된 옛 페이지 구분용)
+      fetch('/api/version')
+        .then(r => r.ok ? r.json() : null)
+        .then(v => {
+          if (!v) return;
+          statsBar.innerHTML += ` &nbsp;|&nbsp; <span style="color:#718096;font-weight:400">화면 ${esc(v.ui_built)}</span>`;
+        })
+        .catch(() => {});
+    })
+    .catch(() => {
+      statsBar.textContent = '통계를 불러오지 못했습니다';
+      showError(SERVER_HINT);
+    });
+}
+
+if (IS_FILE) {
+  showError(
+    'HTML 파일을 직접 열면 동작하지 않습니다 (<code>file://</code>).<br>' + SERVER_HINT
+  );
+}
+loadStats();
+
+// ------------------------------------------------------------- 자동완성
+input.addEventListener('input', () => {
+  clearTimeout(acTimer);
+  const q = input.value.trim();
+  if (q.length < 2) { ac.style.display = 'none'; return; }
+  acTimer = setTimeout(() => {
+    fetch(`/api/autocomplete?q=${encodeURIComponent(q)}`)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(items => {
+        if (!items.length) { ac.style.display = 'none'; return; }
+        ac.innerHTML = items
+          .map(i => `<div class="ac-item" data-val="${esc(i)}">${esc(i)}</div>`)
+          .join('');
+        ac.style.display = 'block';
+      })
+      .catch(() => { ac.style.display = 'none'; });
+  }, 200);
+});
+
+ac.addEventListener('click', e => {
+  const item = e.target.closest('.ac-item');
+  if (!item) return;
+  input.value = item.dataset.val;   // dataset 은 디코드된 원본 문자열
+  ac.style.display = 'none';
+  doSearch();
+});
+
+document.addEventListener('click', e => {
+  if (!ac.contains(e.target) && e.target !== input) ac.style.display = 'none';
+});
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { ac.style.display = 'none'; doSearch(); }
+  if (e.key === 'Escape') ac.style.display = 'none';
+});
+btn.addEventListener('click', doSearch);
+
+// ---------------------------------------------------------------- 검색
+function doSearch() {
+  const q = input.value.trim();
+  if (!q || searching) return;
+
+  searching = true;
+  btn.disabled = true;
+  clearError();
+  ac.style.display = 'none';
+  elWelcome.style.display = 'none';
+  elResults.style.display = 'none';
+  elLoading.style.display = 'block';
+
+  fetch(`/api/search?q=${encodeURIComponent(q)}`)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(renderResults)
+    .catch(err => {
+      elLoading.style.display = 'none';
+      elWelcome.style.display = 'block';
+      showError(
+        IS_FILE ? SERVER_HINT
+                : `검색 중 오류가 발생했습니다. (${esc(err.message)})<br>` + SERVER_HINT
+      );
+    })
+    .finally(() => { searching = false; btn.disabled = false; });
+}
+
+function fmtDate(d) {
+  if (!d) return '-';
+  if (d.length === 8) return `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`;
+  return d.slice(0, 10);
+}
+
+function fileIcon(name) {
+  if (!name) return '📄';
+  const ext = name.split('.').pop().toLowerCase();
+  if (ext === 'docx' || ext === 'doc') return '📝';
+  if (ext === 'pdf') return '📕';
+  if (ext === 'xlsx' || ext === 'xls') return '📊';
+  return '📄';
+}
+
+function ncrTagClass(status) {
+  if (!status) return 'tag-ncr-etc';
+  if (status.includes('완료')) return 'tag-ncr-done';
+  if (status === '미조치') return 'tag-ncr-pending';
+  return 'tag-ncr-etc';
+}
+
+/* eCMS 검사결과는 6개 값이다: 양호 / 조치필요 / 경향관리 / 주의 / 이상 / 조치완료 */
+const EC_STATE_CLASS = {
+  '양호':     'st-ok',
+  '조치완료': 'st-ok',
+  '조치필요': 'st-action',
+  '경향관리': 'st-trend',
+  '주의':     'st-caution',
+  '이상':     'st-abnormal'
+};
+function ecStateClass(s) { return EC_STATE_CLASS[s] || 'st-etc'; }
+
+/* '-' 와 공란은 화면에서 같은 뜻이라 한 가지로 보여준다 */
+function dash(v) {
+  const s = String(v == null ? '' : v).trim();
+  return (s === '' || s === '-') ? '' : s;
+}
+
+function renderEcms(ecms, query) {
+  /* 응답에 ecms 키 자체가 없다 = 서버가 옛 main.py 로 돌고 있다.
+     조용히 비워두면 "eCMS 가 안 붙었다" 로 오해하게 되므로 이유를 밝힌다. */
+  if (!ecms) {
+    ecmsBody.innerHTML =
+      '<div class="ecms-off"><b>서버가 eCMS 결과를 보내지 않았습니다.</b><br>' +
+      '실행 중인 서버가 옛 버전입니다. 검은 창에서 <code>Ctrl+C</code> 로 끄고 ' +
+      '<code>run.bat</code> 을 다시 실행하세요.</div>';
+    return;
+  }
+
+  if (!ecms.available) {
+    ecmsBody.innerHTML =
+      '<div class="ecms-off"><b>eCMS 캐시가 없습니다.</b><br>' +
+      '<code>data\\ecms_daily.sqlite</code> 를 만들어야 이 구역이 채워집니다. ' +
+      '만드는 방법은 <code>tools\\README_ecms.md</code> 참고. ' +
+      'MAPS·NCR 조회는 그대로 동작합니다.</div>';
+    return;
+  }
+
+  const rows = ecms.rows || [];
+  if (!rows.length) {
+    ecmsBody.innerHTML = '<div class="empty">eCMS 점검이력이 없습니다.</div>';
+    return;
+  }
+
+  const summary = (ecms.summary || [])
+    .map(s => `<span class="st ${ecStateClass(s.check_state)}">${esc(s.check_state) || '(공란)'} ${s.cnt.toLocaleString()}</span>`)
+    .join(' ');
+
+  const body = rows.map(r => {
+    const attach = dash(r.attached_files);
+    const n = attach ? attach.split(',').filter(x => x.trim()).length : 0;
+    const rpt = dash(r.report_file);
+    return `<tr class="${r.is_fixed ? '' : 'ec-rot'}">
+      <td class="ec-date">${esc(r.check_date)}</td>
+      <td class="ec-eq">${esc(r.machine_nm)}</td>
+      <td class="ec-sub">${esc(r.plant_nm)}</td>
+      <td>${esc(r.pm_check_type)}${dash(r.check_type) ? ` <span class="ec-sub">/ ${esc(r.check_type)}</span>` : ''}</td>
+      <td><span class="st ${ecStateClass(r.check_state)}">${esc(r.check_state)}</span></td>
+      <td class="ec-sub">${esc(dash(r.action_result))}</td>
+      <td class="ec-sub">${esc(dash(r.position))}</td>
+      <td class="ec-sub">${esc(dash(r.checker_name))}</td>
+      <td class="attach-mark" title="${esc(attach)}">${n ? `📎 ${n}` : ''}</td>
+      <td class="rpt-mark" title="${esc(rpt)}">${rpt ? '📄' : ''}</td>
+    </tr>`;
+  }).join('');
+
+  const more = ecms.total > ecms.shown
+    ? `<div class="ecms-more">전체 ${ecms.total.toLocaleString()}건 중 최근 ${ecms.shown.toLocaleString()}건만 표시했습니다. 설비번호를 더 구체적으로 입력하면 좁혀집니다.</div>`
+    : '';
+
+  ecmsBody.innerHTML =
+    `<div class="ecms-note">검사결과 분포 &nbsp; ${summary}</div>` +
+    `<div class="ecms-wrap"><table class="ecms">
+      <thead><tr>
+        <th>점검일</th><th>설비</th><th>공장</th><th>점검항목 / 유형</th>
+        <th>검사결과</th><th>조치결과</th><th>위치</th><th>검사자</th><th>첨부</th><th>성적서</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>${more}</div>`;
+}
+
+/* 정치기계 검사이력 — 문제점/원인/대책이 길어 접어서 싣는다 */
+function renderStationary(st) {
+  if (!st || !st.available) { statList.innerHTML = ''; return; }
+  const rows = st.rows || [];
+  if (!rows.length) {
+    statList.innerHTML = '<div class="empty">정치기계 검사이력이 없습니다.</div>';
+    return;
+  }
+
+  statList.innerHTML = rows.map(r => {
+    const spec = [
+      dash(r.equipment_type),
+      dash(r.material) && `재질 ${dash(r.material)}`,
+      dash(r.fluid) && `유체 ${dash(r.fluid)}`,
+      dash(r.operating_temp_c) && `${dash(r.operating_temp_c)}℃`,
+      dash(r.operating_pressure) && `${dash(r.operating_pressure)} ㎏/㎠`
+    ].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+    const loss = dash(r.thickness_loss_percent);
+    const sec = (label, v) => dash(v)
+      ? `<div class="st-sec"><h4>${label}</h4><pre>${esc(dash(v))}</pre></div>` : '';
+
+    return `<div class="st-card">
+      <div class="st-head">
+        <div>
+          <div class="st-eq">${esc(r.equipment_id) || '-'}</div>
+          <div class="st-meta">
+            <span class="insp-date">검사일: ${esc(fmtDate(r.inspection_date))}</span>
+            ${dash(r.factory) ? `<span class="tag tag-type">${esc(r.factory)}</span>` : ''}
+            ${dash(r.inspection_item) ? `<span class="tag tag-insp">${esc(r.inspection_item)}</span>` : ''}
+            ${dash(r.phenomenon_code) ? `<span class="tag tag-ph">${esc(r.phenomenon_code)}</span>` : ''}
+            ${dash(r.ncr_no) ? `<span class="tag tag-ncr">${esc(r.ncr_no)}</span>` : ''}
+            ${dash(r.completion_status) ? `<span class="tag ${r.completion_status.includes('완료') ? 'tag-done' : 'tag-pending'}">${esc(r.completion_status)}</span>` : ''}
+            ${dash(r.equipment_grade) ? `<span class="tag tag-grade">등급 ${esc(r.equipment_grade)}</span>` : ''}
+            ${loss ? `<span class="st-loss">감육 ${esc(loss)}%</span>` : ''}
+          </div>
+        </div>
+        <div style="font-size:12px;color:#a0aec0;white-space:nowrap">상세 ▼</div>
+      </div>
+      ${spec ? `<div class="st-spec">${spec}</div>` : ''}
+      <div class="st-body">
+        ${sec('문제점', r.issue)}
+        ${sec('원인', r.cause)}
+        ${sec('대책', r.countermeasure)}
+        ${sec('조치결과', r.action_taken)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFiles(files, source) {
+  if (!files || !files.length) return '<div class="no-file">첨부파일 없음</div>';
+  return files.map(f => {
+    const path = String(f.relative_path || '').replace(/\\/g, '/');
+    return `<div class="file-item" data-source="${source}" data-path="${esc(path)}">
+      <span class="file-icon">${fileIcon(f.original_name)}</span>${esc(f.original_name)}
+    </div>`;
+  }).join('');
+}
+
+function renderResults(data) {
+  elLoading.style.display = 'none';
+  elResults.style.display = 'block';
+
+  const ecmsBadge = (data.ecms && data.ecms.available)
+    ? `<span class="badge badge-teal">eCMS 점검 ${(data.ecms_count || 0).toLocaleString()}건</span>`
+    : '';
+  const statBadge = (data.stationary && data.stationary.available && data.stationary_count)
+    ? `<span class="badge badge-purple">정치기계 이력 ${data.stationary_count}건</span>`
+    : '';
+  document.getElementById('resultSummary').innerHTML =
+    `<span class="badge badge-query">검색어: ${esc(data.query)}</span>` +
+    `<span class="badge badge-blue">검사이력 ${data.inspection_count}건</span>` +
+    `<span class="badge badge-orange">NCR ${data.ncr_count}건</span>` +
+    statBadge + ecmsBadge;
+
+  // 검사이력
+  const inspections = data.inspections || [];
+  if (!inspections.length) {
+    inspList.innerHTML = '<div class="empty">검사이력이 없습니다.</div>';
+  } else {
+    inspList.innerHTML = inspections.map(ins => {
+      const files = ins.files || [];
+      const statusTag = ins.actsttx
+        ? `<span class="tag tag-done">${esc(ins.actsttx)}</span>`
+        : `<span class="tag tag-pending">진행중</span>`;
+
+      return `<div class="insp-card">
+        <div class="insp-header">
+          <div>
+            <div class="insp-equip">${esc(ins.equnr) || '-'}</div>
+            <div class="insp-meta">
+              <span class="insp-date">검사일: ${esc(fmtDate(ins.insdt))}</span>
+              ${ins.eartx ? `<span class="tag tag-type">${esc(ins.eartx)}</span>` : ''}
+              ${ins.insgbtx ? `<span class="tag tag-insp">${esc(ins.insgbtx)}</span>` : ''}
+              ${statusTag}
+            </div>
+          </div>
+          <div style="font-size:12px;color:#a0aec0">${files.length}개 파일 ▼</div>
+        </div>
+        ${ins.ktext ? `<div style="font-size:12px;color:#718096;margin-top:6px">${esc(ins.ktext)}</div>` : ''}
+        ${ins.pmitmtx ? `<div style="font-size:12px;color:#4a5568;margin-top:4px">검사항목: ${esc(ins.pmitmtx)}</div>` : ''}
+        <div class="files-list">${renderFiles(files, 'maps')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // NCR
+  const ncrs = data.ncrs || [];
+  if (!ncrs.length) {
+    ncrList.innerHTML = '<div class="empty">NCR 이력이 없습니다.</div>';
+  } else {
+    ncrList.innerHTML = ncrs.map(ncr => {
+      const files = ncr.files || [];
+      return `<div class="ncr-card">
+        <div class="ncr-title">${esc(ncr.title) || '-'}</div>
+        <div class="ncr-meta">
+          <span class="ncr-date">${esc(fmtDate(ncr.document_date))}</span>
+          ${ncr.equipment_tag ? `<span class="tag tag-insp">${esc(ncr.equipment_tag)}</span>` : ''}
+          ${ncr.status ? `<span class="tag ${ncrTagClass(ncr.status)}">${esc(ncr.status)}</span>` : ''}
+        </div>
+        <div class="files-list">${renderFiles(files, 'ncr')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // 정치기계 검사이력 + eCMS 일일점검
+  renderStationary(data.stationary);
+  renderEcms(data.ecms, data.query);
+}
+
+// -------------------------------------------- 카드 펼치기 / 파일 열기 (이벤트 위임)
+function wireList(container, cardSelector) {
+  container.addEventListener('click', e => {
+    const fileEl = e.target.closest('.file-item');
+    if (fileEl && container.contains(fileEl)) {
+      e.stopPropagation();               // 파일 클릭이 카드를 닫지 않도록
+      openFile(fileEl.dataset.source, fileEl.dataset.path);
+      return;
+    }
+    const card = e.target.closest(cardSelector);
+    if (!card) return;
+    const files = card.querySelector('.files-list');
+    if (!files) return;
+    const isOpen = files.style.display === 'block';
+    files.style.display = isOpen ? 'none' : 'block';
+    card.classList.toggle('expanded', !isOpen);
+  });
+}
+wireList(inspList, '.insp-card');
+wireList(ncrList, '.ncr-card');
+
+// 정치기계 카드는 첨부가 없고 본문만 접었다 편다
+statList.addEventListener('click', e => {
+  const card = e.target.closest('.st-card');
+  if (!card) return;
+  const b = card.querySelector('.st-body');
+  if (!b) return;
+  b.style.display = b.style.display === 'block' ? 'none' : 'block';
+});
+
+function openFile(source, path) {
+  clearError();
+  fetch(`/api/open-file?source=${encodeURIComponent(source)}&path=${encodeURIComponent(path)}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d && d.error) {
+        showError(esc(d.error) + (d.path ? `<br><code>${esc(d.path)}</code>` : ''));
+      }
+    })
+    .catch(() => showError('파일을 여는 중 오류가 발생했습니다.<br>' + SERVER_HINT));
+}
+</script>
+</body>
+</html>

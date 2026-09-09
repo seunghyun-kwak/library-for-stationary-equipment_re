@@ -1,0 +1,679 @@
+{
+ "n_docs": 9129,
+ "n_clean": 792,
+ "n_high": 1066,
+ "families": {
+  "B 다건형": 570,
+  "A 단일형": 8551,
+  "?": 5,
+  "C PM보고서": 3
+ },
+ "severity_counts": {
+  "MED": 17300,
+  "HIGH": 1682,
+  "LOW": 1613,
+  "INFO": 2
+ },
+ "code_counts": [
+  [
+   "FFS_BASIS_MISSING",
+   4912
+  ],
+  [
+   "DD_ITEM_MISSING",
+   3754
+  ],
+  [
+   "ISOLATION_MISSING",
+   2814
+  ],
+  [
+   "SECTION_MISSING",
+   1662
+  ],
+  [
+   "OPCOND_INCOMPLETE",
+   1328
+  ],
+  [
+   "CAPTION_MISSING",
+   1039
+  ],
+  [
+   "CAUSE_INLINE_ONLY",
+   704
+  ],
+  [
+   "DD_EMPTY",
+   641
+  ],
+  [
+   "DD_ITEM_EMPTY",
+   544
+  ],
+  [
+   "RESULT_ON_ISSUE",
+   463
+  ],
+  [
+   "CAPTION_STYLE_DIFFERENT",
+   408
+  ],
+  [
+   "CAUSE_MISSING",
+   350
+  ],
+  [
+   "ITEM_CAUSE_MISSING",
+   309
+  ],
+  [
+   "ITEM_ACTION_MISSING",
+   267
+  ],
+  [
+   "CAPTION_INCOMPLETE",
+   236
+  ],
+  [
+   "CUI_CAUSE_INCOMPLETE",
+   189
+  ],
+  [
+   "DATE_MISMATCH",
+   188
+  ],
+  [
+   "HEADER_LABEL_TYPO",
+   156
+  ],
+  [
+   "HEADER_MISSING",
+   145
+  ],
+  [
+   "RESULT_SECTION_MISSING",
+   125
+  ],
+  [
+   "ITEM_CAUSE_MISPLACED",
+   98
+  ],
+  [
+   "CAUSE_RESTATES_PROBLEM",
+   63
+  ],
+  [
+   "TAG_MISMATCH",
+   54
+  ],
+  [
+   "CAUSE_TOO_SHORT",
+   50
+  ],
+  [
+   "RESULT_EMPTY",
+   19
+  ],
+  [
+   "CAUSE_DUPLICATES_PROBLEM",
+   17
+  ],
+  [
+   "ACTION_VAGUE",
+   16
+  ],
+  [
+   "HEADER_EMPTY",
+   14
+  ],
+  [
+   "NO_PHOTO",
+   9
+  ],
+  [
+   "ITEM_TITLE_TYPO",
+   7
+  ],
+  [
+   "READ_FAIL",
+   5
+  ],
+  [
+   "SECTION_EMPTY",
+   4
+  ],
+  [
+   "OTHER_FORM",
+   3
+  ],
+  [
+   "ITEM_ACTION_VAGUE",
+   2
+  ],
+  [
+   "ITEM_ACTION_IN_TABLE",
+   2
+  ]
+ ],
+ "collection_issues": [
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "",
+   "message": "폴더 ''에 공통 설비가 없는 문서 3건이 함께 있습니다",
+   "detail": "E1-BA105 / E1-BA111 / E1-BA108",
+   "files": [
+    "[NCR부분조치] NCC팀 E1-BA105 노내 점검 문제점 13건(240627).docx",
+    "[NCR부분조치] NCC팀 E1-BA108 내화물 손상 발생 문제점 외 3건(240109).docx",
+    "[NCR조치완료] E1-BA111 내화물 손상 발생 문제점 외 10건(220919) rev.2.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0014_2529fc01",
+   "message": "폴더 '0014_2529fc01'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S1-FA410 / S1-FA2410",
+   "files": [
+    "02_[NCR] SM과 S1-FA410 외부부식 발생 문제점(231219).docx",
+    "03_[NCR] SM과 S1-FA2410AB 외부부식 발생 문제점(231219).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0026_f4cbad01",
+   "message": "폴더 '0026_f4cbad01'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-BA101 / E1-BA104",
+   "files": [
+    "02_[NCR] E1-BA101~BA111 2”Naphtha Feed Line 보온재 손상 문제점 rev.1(220908).docx",
+    "04_[NCR] E1-BA104 P.F 7층 수평구간 Naphtha Feed Line Leak 발생 문제점 rev.1(221212).docx",
+    "06_[NCR] PIPING PM PC-E1-NAPHTHA FEED(BA-104)-03-3 보수작업 요청서 (201130).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0030_a4994687",
+   "message": "폴더 '0030_a4994687'에 공통 설비가 없는 문서 5건이 함께 있습니다",
+   "detail": "A1-BA102 / A1-BA103 / A1-BA131 / A1-BA181 / A1-BA101",
+   "files": [
+    "02_[NCR] A1-BA101 본체부착 소구경 노즐 피로균열 문제점(2018-12-04).docx",
+    "03_[NCR] A1-BA102 본체부착 소구경 노즐 피로균열 문제점(2018-12-04).docx",
+    "04_[NCR] A1-BA103 소구경 노즐 피로균열 및 본체 외부부식 문제점(2018-12-04).docx",
+    "05_[NCR] A1-BA131 본체부착 소구경 노즐 피로균열 문제점(2018-12-04).docx",
+    "06_[NCR] A1-BA181 본체부착 소구경 노즐 피로균열 문제점(2018-12-04).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0035_9e32198b",
+   "message": "폴더 '0035_9e32198b'에 공통 설비가 없는 문서 6건이 함께 있습니다",
+   "detail": "A1-BA601 / A1-BA103 / A1-BA802 / A1-BA205 / A1-BA501 / A1-BA502",
+   "files": [
+    "02_[NCR임시조치] A1-BA103 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "03_[NCR임시조치] A1-BA205 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "04_[NCR임시조치] A1-BA501 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "05_[NCR임시조치] A1-BA502 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "06_[NCR임시조치] A1-BA601 Draft Gauge Nozzle 피로균열 문제점(2016-07-07).docx",
+    "07_[NCR임시조치] A1-BA802 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0046_9076fec0",
+   "message": "폴더 '0046_9076fec0'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-BA101 / E1-BA104",
+   "files": [
+    "02_[NCR] E1-BA104 PF 7층 수평구간 Naphtha Feed Line Leak 발생 문제점(221212).docx",
+    "03_[NCR] E1-BA101~BA111 2”Naphtha Feed Line 보온재 손상 문제점 rev.1(220908).docx",
+    "04_[NCR] PIPING PM PC-E1-NAPHTHA FEED(BA-104)-03-3 보수작업 요청서 (201130).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0053_05e28c7a",
+   "message": "폴더 '0053_05e28c7a'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-EA464 / E1-EA413",
+   "files": [
+    "02_[NCR]NCC E1-EA464BN Tube 보수요청서(120924).docx",
+    "03_[NCR]NCC E1-EA413B Tube 보수요청서(120924).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0071_2b9ab102",
+   "message": "폴더 '0071_2b9ab102'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S1-FB326,S1-GA307 / S1-FB308,S1-GA2307",
+   "files": [
+    "02_[NCR]S1-GA307AB to S1-FB326 행 3” Residue Line의 막힘 장해 발생 문제점(201120).docx",
+    "03_[NCR]S1-GA2307AB to S1-FB308 행 2” Residue Line의 막힘 장해 발생 문제점(201120).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0086_50f20ba2",
+   "message": "폴더 '0086_50f20ba2'에 공통 설비가 없는 문서 6건이 함께 있습니다",
+   "detail": "A1-BA501 / A1-BA502 / A1-BA601 / A1-BA103 / A1-BA802 / A1-BA205",
+   "files": [
+    "02_[NCR] A1-BA103 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "03_[NCR] A1-BA205 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "04_[NCR] A1-BA501 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "05_[NCR] A1-BA502 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx",
+    "06_[NCR] A1-BA601 Draft Gauge Nozzle 피로균열 문제점(2016-07-07).docx",
+    "07_[NCR] A1-BA802 Draft Gauge Nozzle 피로균열 문제점(2016-07-11).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0104_cdaf53c5",
+   "message": "폴더 '0104_cdaf53c5'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "G1-FA533 / G1-FA535 / G1-FA536 / G1-EH530",
+   "files": [
+    "02_[NCR-G1-008] G1-EH530 Man Hole neck 용접부 균열 보수건.docx",
+    "03_[NCR-G1-009] G1-FA533 Shell 상부 Nozzle 용접부 균열 보수건.docx",
+    "04_[NCR-G1-010] G1-FA535 Shell Head 용접부 균열 보수건.docx",
+    "05_[NCR-G1-011] G1-FA536 Shell Head 용접부 균열 보수건.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0108_0d7f6306",
+   "message": "폴더 '0108_0d7f6306'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "G1-EA531 / G1-EA532 / G1-EA534 / G1-EA530",
+   "files": [
+    "02_[NCR-G1-001] G1-EA530 BTM Channel 용접부 균열 보수건.docx",
+    "03_[NCR-G1-002] G1-EA531 Top. BTM Channel 용접부 균열 보수건.docx",
+    "04_[NCR-G1-003] G1-EA532 Top Channel 용접부 균열 보수건.docx",
+    "05_[NCR-G1-004] G1-EA534 Shell 및 Channel 용접부 균열 보수건.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0108_75bb410a",
+   "message": "폴더 '0108_75bb410a'에 공통 설비가 없는 문서 3건이 함께 있습니다",
+   "detail": "A2-EC203 / A2-EC204 / A2-EC205",
+   "files": [
+    "02_[NCR조치완료] A2-EC203 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx",
+    "03_[NCR조치완료] A2-EC204 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx",
+    "04_[NCR조치완료] A2-EC205 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0123_dfeea94e",
+   "message": "폴더 '0123_dfeea94e'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S1-BA201 / S1-BA219",
+   "files": [
+    "02_[NCR임시조치] S1-BA201 Burner＃1_18 행 3_4” FG, 2” MFG Line의 CUI 발생 문제점(201101).docx",
+    "03_[NCR임시조치] S1-BA219 Burner＃1_18 행 3_4” FG, 2” MFG Line의 CUI 발생 문제점(201101).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0127_9fd4600b",
+   "message": "폴더 '0127_9fd4600b'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-DA101 / E1-FA201",
+   "files": [
+    "02_[NCR조치완료]E1-DA101M Fireproofing 균열발생 및 들뜸 문제점(200423).docx",
+    "03_[NCR] E1-FA201M Fireproofing 손상 문제점(211012).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0147_eeb64e9a",
+   "message": "폴더 '0147_eeb64e9a'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "Y1-EG4401 / Y1-EG4501",
+   "files": [
+    "02_(NCR-Y1-05) Y1-EG4401(Deaerator) Shell 균열발생 보수건.docx",
+    "03_(NCR-Y1-06) Y1-EG4501(Deaerator) Shell 균열발생 보수건.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0151_23194fa2",
+   "message": "폴더 '0151_23194fa2'에 공통 설비가 없는 문서 3건이 함께 있습니다",
+   "detail": "A2-EC203 / A2-EC204 / A2-EC205",
+   "files": [
+    "02_[NCR] A2-EC203 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx",
+    "03_[NCR] A2-EC204 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx",
+    "04_[NCR] A2-EC205 Inlet배관 도장발청 및 외부부식 손상 문제점 (2019-07-24).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0170_a0f75604",
+   "message": "폴더 '0170_a0f75604'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S2-BA2201 / S2-BA2219",
+   "files": [
+    "02_[NCR-S2-01] S2-BA2201 Radiant Tube Lug 보수건.docx",
+    "03_[NCR-S2-02] S2-BA2219 Radiant Tube Lug 보수건.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0176_94a1ca68",
+   "message": "폴더 '0176_94a1ca68'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S2-BA2219 / S2-BA2201",
+   "files": [
+    "02_[NCR]S2-BA2201하부 Burner의 Pilot Gas, Steam, Mixed Gas Lline CUI 발생 문제점(180626).docx",
+    "03_[NCR]S2-BA2219하부 Burner의 Pilot Gas, Steam, Mixed Gas Lline CUI 발생 문제점(180626).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0209_5ae7c37d",
+   "message": "폴더 '0209_5ae7c37d'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S1-BA201 / S1-BA219",
+   "files": [
+    "02_[NCR] S1-BA201 Burner＃1~18 행 3_4” FG, 2” MFG Line의 CUI 발생 문제점(200902).docx",
+    "03_[NCR] S1-BA219 Burner＃1~18 행 3_4” FG, 2” MFG Line의 CUI 발생 문제점(200902).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0245_ee7c4ebd",
+   "message": "폴더 '0245_ee7c4ebd'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "E1-FA202 / E1-FA203 / E1-FA204 / E1-FB701",
+   "files": [
+    "02_[NCR조치완료]NCC E1-FB701 CUP 보수요청서(130411~130524).docx",
+    "03_[NCR조치완료]NCC E1-FA202M CUI 보수요청서(130409~130531).docx",
+    "04_[NCR조치완료]NCC E1-FA203M CUI 보수요청서(130411~130531).docx",
+    "05_[NCR조치완료]NCC E1-FA204M CUI 보수요청서(130411~130531).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0256_687a9685",
+   "message": "폴더 '0256_687a9685'에 공통 설비가 없는 문서 3건이 함께 있습니다",
+   "detail": "E1-FA207 / E1-FA214 / E1-FA236",
+   "files": [
+    "02_[NCR조치완료]NCC E1-FA207 CUI 보수요청서(130329~130502).docx",
+    "03_[NCR조치완료]NCC E1-FA214R CUI 보수요청서(130327~130531).docx",
+    "04_[NCR조치완료]NCC E1-FA236 CUI 보수요청서(130326-130502).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0260_fb2a1cae",
+   "message": "폴더 '0260_fb2a1cae'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "Y1-FB2301 / Y1-FB2303 / Y1-FB2101 / Y1-FB2201",
+   "files": [
+    "02_[NCR] Y1-FB2301 Roof Plate도장손상 및 초기부식 문제점(2013-06-11).docx",
+    "03_[NCR] Y1-FB2303 Roof Plate도장손상 및 초기부식 문제점(2013-06-11).docx",
+    "04_[NCR] Y1-FB2101 Roof Plate도장손상 및 초기부식 문제점(2013-06-11).docx",
+    "05_[NCR] Y1-FB2201 Roof Plate도장손상 및 초기부식 문제점(2013-06-11).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0274_e3b1797a",
+   "message": "폴더 '0274_e3b1797a'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "G1-EA532 / G1-EA533 / G1-EA530 / G1-EA531",
+   "files": [
+    "02_[NCR-G1-26] G1-EA530 Channel 내부 용접부 SCC 문제점.docx",
+    "03_[NCR-G1-27] G1-EA531 Channel 내부 용접부 SCC 문제점.docx",
+    "04_[NCR-G1-28] G1-EA532 Channel 내부 용접부 SCC 문제점.docx",
+    "05_[NCR-G1-29] G1-EA533 Channel 내부 용접부 SCC 문제점.docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0340_9d3884dc",
+   "message": "폴더 '0340_9d3884dc'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-FA704 / E1-EG701",
+   "files": [
+    "02_[NCR-E1-34]NCC E1-FA704 상부 4''LC Line 배관손상 문제점(150428).docx",
+    "04_[NCR임시조치]NCC공장 E1-EG701 주변 MC, HC Line Leak 관련 손상 문제점(140512).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0349_8e420711",
+   "message": "폴더 '0349_8e420711'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "B1-FB401 / B1-FB601",
+   "files": [
+    "02_[NCR]BTX B1-FB401 CUI 보수요청서(130321).docx",
+    "03_[NCR]BTX B1-FB601B CUI 보수요청서(130321).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0350_d5d0efcc",
+   "message": "폴더 '0350_d5d0efcc'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "C1-FA119 / C1-FA704",
+   "files": [
+    "02_[NCR]C4 C1-FA119 CUI 보수요청서(130321).docx",
+    "03_[NCR]C4 C1-FA704 CUI 보수요청서(130321).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0446_0ac826c6",
+   "message": "폴더 '0446_0ac826c6'에 공통 설비가 없는 문서 3건이 함께 있습니다",
+   "detail": "A2-DA1513 / A2-FD1513 / A2-FD1514",
+   "files": [
+    "03_[NCR]_A2-DA1513_Reboiler_Draw노즐_Flange용접부_문제점(2017-05-05).docx",
+    "04_[NCR]_A2-FD1513_Outlet노즐_부식_및_Inlet노즐_부식예상_문제점(2017-05-05).docx",
+    "05_[NCR]_A2-FD1514_부착Nozzle부식손상_문제점(2017-05-05).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0525_9a5d7905",
+   "message": "폴더 '0525_9a5d7905'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "U1-DA2303 / U1-DA2302 / Y1-DA2303 / U1-DA2301",
+   "files": [
+    "02_[NCR임시조치] 동력1 U1-DA2301B(Cation Tower-B)의 Lining 손상 문제점(210401).docx",
+    "03_[NCR임시조치] 동력1 U1-DA2303B의 Internal Piping 변형, Support Lug 부식 문제점(210404).docx",
+    "04_[NCR조치완료] 동력1 U1-DA2302B(Anion Tower-B)의 내부부식 발생 문제점(210405).docx",
+    "05_[NCR조치완료] 동력2 Y1-DA2303C(MBP-C)의 Mesh 및 Strainer 손상 문제점(210401).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0532_7f3c00c3",
+   "message": "폴더 '0532_7f3c00c3'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S2-FA2261 / S2-FA2236",
+   "files": [
+    "02_[NCR조치완료] S2-FA2236 Elements 손상 발생 문제점(210607).docx",
+    "03_[NCR조치완료] S2-FA2261 Demister의 Fouling에 의한 오염 발생 문제점(210607).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0610_f8a52ea1",
+   "message": "폴더 '0610_f8a52ea1'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S2-FA2261 / S2-FA2236",
+   "files": [
+    "02_[NCR] S2-FA2236 Elements 손상 발생 문제점(210512).docx",
+    "03_[NCR] S2-FA2261 Demister의 Oil Fouling에 의한 오염 발생 문제점(210512).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0785_e6b04718",
+   "message": "폴더 '0785_e6b04718'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "U1-FB803 / U1-EA801 / U1-EA805,U1-FB803 / U1-FB803,U1-GA841",
+   "files": [
+    "02_[NCR] 운영1팀 PSV8031 to U1-FB803A,B 행 2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "03_[NCR] 운영1팀 U1-EA801 to 4′′ DF Header 행 2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "04_[NCR] 운영1팀 U1-FB803A,B to U1-EA805,806 행 1.1,2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "05_[NCR] 운영1팀 U1-GA841A,B to U1-FB803A,B 행 3′′ Ethylene Line의 CUI 발생 문제점(230407).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0786_ba45e537",
+   "message": "폴더 '0786_ba45e537'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "S1-FB326,S1-GA307 / S1-FB308,S1-GA2307",
+   "files": [
+    "02_[NCR조치완료] S1-GA307AB to S1-FB326 행 3” Residue Line 막힘 문제점(210308).docx",
+    "03_[NCR조치완료] S1-GA2307AB to S1-FB308 행 2” Residue Line 막힘 문제점(210308).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0786_e6b04718",
+   "message": "폴더 '0786_e6b04718'에 공통 설비가 없는 문서 4건이 함께 있습니다",
+   "detail": "U1-FB803 / U1-EA801 / U1-EA805,U1-FB803 / U1-FB803,U1-GA841",
+   "files": [
+    "02_[NCR] 운영1팀 PSV8031 to U1-FB803A,B 행 2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "03_[NCR] 운영1팀 U1-EA801 to 4′′ DF Header 행 2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "04_[NCR] 운영1팀 U1-FB803A,B to U1-EA805,806 행 1.1,2′′ Ethylene Line의 CUI 발생 문제점(230407).docx",
+    "05_[NCR] 운영1팀 U1-GA841A,B to U1-FB803A,B 행 3′′ Ethylene Line의 CUI 발생 문제점(230407).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0808_4ca9f350",
+   "message": "폴더 '0808_4ca9f350'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "U1-FB806,U1-GA843 / U1-FB807,U1-GA844",
+   "files": [
+    "02_[NCR] U1-GA844A,B to U1-FB807 행 4′′ C3,C4 LPG Line의 CUP 발생 문제점(210303).docx",
+    "03_[NCR] U1-GA843A,B to U1-FB806,807 행 4′′ C3,C4 LPG Line의 CUP 발생 문제점(210303).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0912_df482c3c",
+   "message": "폴더 '0912_df482c3c'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-FA102 / E1-BA102",
+   "files": [
+    "03_[NCR조치완료] E1-BA102 내화물 손상 발생 문제점 외 7건(221202).docx",
+    "04_[NCR조치완료] E1-FA102 상부 PT102-60 전단 Valve Leak 문제점(220414).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "FOLDER_MIXED_TAGS",
+   "scope": "0944_a15114d5",
+   "message": "폴더 '0944_a15114d5'에 공통 설비가 없는 문서 2건이 함께 있습니다",
+   "detail": "E1-BA103 / E1-BA101",
+   "files": [
+    "02_[NCR] E1-BA103 Naphtha Feed Line Shoe 이탈 발생 문제점(230109).docx",
+    "03_[NCR] E1-BA101_BA111 2”Naphtha Feed Line 보온재 손상 문제점 rev.1(220908).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0005_765cc2a1",
+   "message": "폴더 '0005_765cc2a1'에 동일 사안 '조치완료' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR조치완료]HDPE 공통 Piperack HS Line Leak관련 보수요청.doc",
+   "files": [
+    "02_[NCR조치완료]HDPE 공통 Piperack HS Line Leak관련 보수요청.doc",
+    "02_[NCR조치완료]HDPE 공통 Piperack HS Line Leak관련 보수요청.doc"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0006_bff7154f",
+   "message": "폴더 '0006_bff7154f'에 동일 사안 '발행' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR]NCC E1-EA112R Tube 보수작업 요청서",
+   "files": [
+    "02_[NCR]NCC E1-EA112R Tube 보수작업 요청서(121217).docx",
+    "02_[NCR]NCC E1-EA112R Tube 보수작업 요청서(121217).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0008_c47fb422",
+   "message": "폴더 '0008_c47fb422'에 동일 사안 '조치완료' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR조치완료]NCC EA101A,B,C Outlet Elbow 보수작업 요청서",
+   "files": [
+    "02_[NCR조치완료]NCC EA101A,B,C Outlet Elbow 보수작업 요청서(121203).docx",
+    "02_[NCR조치완료]NCC EA101A,B,C Outlet Elbow 보수작업 요청서(121203).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0009_94520bb8",
+   "message": "폴더 '0009_94520bb8'에 동일 사안 '발행' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR] U1-DA2201C 내부 지지물 및 스트레이너 손상",
+   "files": [
+    "02_[NCR] U1-DA2201C 내부 지지물 및 스트레이너 손상(2012-12-07).docx",
+    "02_[NCR] U1-DA2201C 내부 지지물 및 스트레이너 손상(2012-12-07).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0010_1475a0fb",
+   "message": "폴더 '0010_1475a0fb'에 동일 사안 '발행' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR]NCC E1-BA101 노내 보수작업 요청서",
+   "files": [
+    "02_[NCR]NCC E1-BA101 노내 보수작업 요청서(121204).docx",
+    "02_[NCR]NCC E1-BA101 노내 보수작업 요청서(121204).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0011_d02221b5",
+   "message": "폴더 '0011_d02221b5'에 동일 사안 '조치완료' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR조치완료] 동력팀 1단지 오수배관 Leak문제점",
+   "files": [
+    "02_[NCR조치완료] 동력팀 1단지 오수배관 Leak문제점(2012-11-30).docx",
+    "02_[NCR조치완료] 동력팀 1단지 오수배관 Leak문제점(2012-11-30).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0018_309ecc38",
+   "message": "폴더 '0018_309ecc38'에 동일 사안 '발행' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR] OCU공장 불량 스팀트랩 보수작업 요청서",
+   "files": [
+    "02_[NCR] OCU공장 불량 스팀트랩 보수작업 요청서(2012-11-26).docx",
+    "02_[NCR] OCU공장 불량 스팀트랩 보수작업 요청서(2012-11-26).docx"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "code": "REV_DUPLICATE",
+   "scope": "0019_55d48f6c",
+   "message": "폴더 '0019_55d48f6c'에 동일 사안 '발행' 문서가 2개 있습니다 — 최신본 식별 곤란",
+   "detail": "02_[NCR] C4공장 불량 스팀트랩 보수작업 요청서",
+   "files": [
+    "02_[NCR] C4공장 불량 스팀트랩 보수작업 요청서(2012-11-26).docx",
+    "02_[NCR] C4공장 불량 스팀트랩 보수작업 요청서(2012-11-26).docx"
+   ]
+  }
+ ]
+}

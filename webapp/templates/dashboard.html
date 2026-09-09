@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}대시보드 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+.dash {
+  min-height: 46vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 22px; padding: 24px 0;
+}
+.dash h1 { font-size: 26px; font-weight: 700; color: #222; }
+.dash h1 span { color: #e8521a; }
+.dash p.sub { font-size: 13px; color: #888; margin-top: -18px; }
+
+/* 검색창 (base.html .search-wrap 을 크게) */
+.dash .search-wrap { width: 100%; max-width: 620px; }
+.dash .search-wrap input {
+  padding: 16px 20px 16px 50px;
+  font-size: 16px; border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+.dash .search-wrap .search-icon { left: 18px; font-size: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <h1>⚙️ 고정기계 <span>검사이력</span> 조회</h1>
+  <p class="sub">설비코드 또는 설비명을 입력하세요.</p>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="dashSearch" placeholder="예) U1-DA2302A, Anion Tower">
+  </div>
+</div>
+{% endblock %}

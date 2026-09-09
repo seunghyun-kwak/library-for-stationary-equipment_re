@@ -1,0 +1,52 @@
+[PM]U1-FB835B(Benzene Tank)
+위험물 안전관리법 법정 개방검사
+(
+내부 
+Annular Plate 
+저면부식 보수검사
+)
+1)Item No.: U1-FB835B(Benzene Tank)
+2)
+운전조건
+: 40℃, ATM.kg/
+㎠
+, Benzene Service
+3)
+재질 및 사양
+: 
+ -Shell A283-C, 
+도면두께
+ 8~14.2t, ID.23000 x H.16300
+ -Annular Plate A283-C, 
+도면두께
+ 9.4t , Bottom Plate A283-C, 
+도면두께
+ 9.4t
+ -IFR (Internal Floating Roof) Float Tube A3003(3t), Deck Skin A3003(0.55t)
+4)
+검사결과
+:
+ -Tank 
+내부 
+Annular Plate 
+저면부식 발생
+ 6
+개소 천공기 이용 
+Cutting 
+후 
+Cutting 
+면 주변 두께측정 결과 양호
+ -Tank 
+내부 
+Annular Plate 
+저면부식 발생
+ 6
+개소 및 표면두께감소 부위
+ 1
+개소 총
+ 7
+개소에 대해서 
+  용접 진행중
+    저면부식 발생부
+(#9-4) 
+천공 후 천공면 주변 두께측정 결과 양호 

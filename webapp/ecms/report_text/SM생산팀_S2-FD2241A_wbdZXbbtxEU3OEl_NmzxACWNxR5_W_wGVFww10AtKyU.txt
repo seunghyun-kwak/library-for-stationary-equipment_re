@@ -1,0 +1,28 @@
+[PM] SM#2 FE-S2-22-4 
+고정장치 
+On-Stream Inspection
+1)Item No.: S2-FD2241A (B/T Column Reflux Strainer)
+2)
+검사결과
+:
+ -
+전반적으로 본체 압력 
+Part
+의 보온재 손상 및 부식 없이 건전한 상태
+ -Gauging Hole Cover 
+탈락
+ 1Point 
+발생
+ -
+긴급 보수가 필요한 문제점은 없는 상태
+3.
+대책
+: 
+ -Gauging Hole Cover 
+탈락
+ 1Point
+에 대하여 보수 요함
+    Gauging Hole Cover
+의
+ 1Point 
+탈락 발생 

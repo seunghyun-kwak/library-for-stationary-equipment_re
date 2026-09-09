@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}NCR 분석 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+  .an-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+             flex-wrap: wrap; }
+  .an-head h2 { margin: 0; font-size: 19px; }
+  .muted { color: #999; font-size: 12px; }
+  .panel { background: #fff; border: 1px solid #e9e4e0; border-radius: 10px;
+           padding: 16px 18px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 12px; font-size: 14px; color: #333; }
+  .panel h3 span { font-weight: 400; color: #999; font-size: 11.5px; margin-left: 6px; }
+  .an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .an-grid { grid-template-columns: 1fr; } }
+
+  .rowbar { display: grid; grid-template-columns: 190px 1fr 48px; align-items: center;
+            gap: 9px; font-size: 12px; margin-bottom: 7px; }
+  .rowbar .nm { color: #444; overflow: hidden; text-overflow: ellipsis;
+                white-space: nowrap; }
+  .rowbar .tr { background: #f1efed; border-radius: 4px; height: 15px; overflow: hidden; }
+  .rowbar .tr i { display: block; height: 100%; background: #e8521a; border-radius: 4px; }
+  .rowbar .vv { text-align: right; color: #666; font-weight: 700; }
+
+  table.at { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.at th { text-align: left; padding: 7px 8px; border-bottom: 1.5px solid #eee;
+                font-size: 11px; color: #777; font-weight: 700; white-space: nowrap; }
+  table.at td { padding: 9px 8px; border-bottom: 1px solid #f4f1ef; line-height: 1.6;
+                vertical-align: top; }
+  .eqid { font-weight: 700; color: #333; }
+  .flag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10.5px;
+          font-weight: 700; background: #fff3e0; color: #b56a00; margin-right: 3px; }
+  .flag.f3 { background: #fdecea; color: #c62828; }
+  .op { background: #fbfaf9; border-left: 3px solid #e8521a; border-radius: 0 7px 7px 0;
+        padding: 9px 12px; margin-top: 7px; font-size: 11.5px; color: #555;
+        line-height: 1.75; }
+  .op b { color: #c8451a; }
+  .cyc { font-size: 13px; font-weight: 800; color: #c8451a; }
+  .empty { color: #bbb; font-size: 12.5px; padding: 20px 2px; text-align: center; }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin-top: 6px; }
+  .spark div { flex: 1; background: #e8d5cc; border-radius: 2px 2px 0 0; min-height: 2px;
+               position: relative; }
+  .spark div.on { background: #e8521a; }
+  .spark-x { display: flex; gap: 3px; margin-top: 4px; }
+  .spark-x span { flex: 1; text-align: center; font-size: 9px; color: #aaa;
+                  overflow: hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="an-head">
+  <h2>NCR 분석</h2>
+  <span class="muted">설비종류 · 손상기구를 자동 분류하고 취약 설비의 검사주기 조정 의견을 제시합니다</span>
+  <span class="muted" id="tot" style="margin-left:auto"></span>
+</div>
+
+<div class="an-grid">
+  <div>
+    <div class="panel">
+      <h3>손상 대분류 <span>API 571 기준</span></h3>
+      <div id="cat"></div>
+    </div>
+    <div class="panel">
+      <h3>손상기구별 <span>상위 12</span></h3>
+      <div id="mech"></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <h3>조치 상태 · 시급도</h3>
+      <div id="stat"></div>
+    </div>
+    <div class="panel">
+      <h3>월별 발행 추이</h3>
+      <div id="trend"></div>
+    </div>
+    <div class="panel">
+      <h3>설비별 발행 <span>상위 10</span></h3>
+      <div id="byeq"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>취약 설비 · 검사주기 조정 의견
+    <span>반복고장 · 만성설비 · 미조치 누적 기준으로 자동 도출</span></h3>
+  <div id="weak"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function bars(el, rows, nameKey, max) {
+  const m = Math.max(1, ...rows.map(r => r.count));
+  el.innerHTML = rows.slice(0, max || 12).map(r => `
+    <div class="rowbar">
+      <span class="nm" title="${esc(r[nameKey])}">${esc(r[nameKey])}</span>
+      <span class="tr"><i style="width:${(r.count/m*100).toFixed(1)}%"></i></span>
+      <span class="vv">${r.count}</span>
+    </div>`).join('') || '<div class="empty">데이터 없음</div>';
+}
+
+(async () => {
+  const s = await (await fetch('/api/analysis/summary')).json();
+  document.getElementById('tot').textContent =
+    `총 ${s.total}건 · 미조치 ${s.open} · 완료 ${s.closed}`;
+
+  bars(document.getElementById('cat'), s.by_category, 'name');
+  bars(document.getElementById('mech'),
+       s.by_mechanism.map(m => ({ name: `${m.name} (${m.id})`, count: m.count })),
+       'name', 12);
+  bars(document.getElementById('byeq'),
+       s.by_equipment.map(e => ({ name: e.eq_id, count: e.count })), 'name', 10);
+
+  document.getElementById('stat').innerHTML =
+    '<div style="font-size:11.5px;color:#888;margin-bottom:6px">조치 상태</div>' +
+    s.by_status.map(x => `<div class="rowbar">
+      <span class="nm">${esc(x.name)}</span>
+      <span class="tr"><i style="width:${(x.count/Math.max(1,s.total)*100).toFixed(1)}%"></i></span>
+      <span class="vv">${x.count}</span></div>`).join('') +
+    '<div style="font-size:11.5px;color:#888;margin:12px 0 6px">시급도</div>' +
+    s.by_urgency.map(x => `<div class="rowbar">
+      <span class="nm">${esc(x.name === '-' ? '미지정' : x.name)}</span>
+      <span class="tr"><i style="width:${(x.count/Math.max(1,s.total)*100).toFixed(1)}%"></i></span>
+      <span class="vv">${x.count}</span></div>`).join('');
+
+  const tr = s.by_month;
+  if (tr.length) {
+    const mx = Math.max(...tr.map(t => t.count));
+    document.getElementById('trend').innerHTML =
+      `<div class="spark">${tr.map(t =>
+        `<div class="${t.count===mx?'on':''}" style="height:${t.count/mx*100}%"
+           title="${t.month} · ${t.count}건"></div>`).join('')}</div>
+       <div class="spark-x">${tr.map(t =>
+        `<span>${t.month.slice(2).replace('-','.')}</span>`).join('')}</div>`;
+  } else {
+    document.getElementById('trend').innerHTML = '<div class="empty">데이터 없음</div>';
+  }
+
+  const w = await (await fetch('/api/analysis/weak')).json();
+  document.getElementById('weak').innerHTML = w.length ? `
+    <table class="at"><thead><tr>
+      <th style="width:150px">설비</th><th style="width:150px">구분</th>
+      <th style="width:86px">NCR</th><th style="width:120px">반복 손상기구</th>
+      <th>검사주기 조정 의견</th></tr></thead><tbody>
+    ${w.map(r => `<tr>
+      <td><span class="eqid">${esc(r.eq_id)}</span>
+        <div class="muted">${esc(r.eq_name||'')}</div>
+        <div class="muted">${esc(r.first)} ~ ${esc(r.last)}</div></td>
+      <td>${r.flags.map(f => `<span class="flag ${r.flags.length>2?'f3':''}">${esc(f)}</span>`).join('')}</td>
+      <td>총 ${r.ncr_count}건<div class="muted">미조치 ${r.open_count}</div></td>
+      <td>${r.top_dm_id && r.top_dm_id !== '-'
+            ? `${esc(r.top_dm_name)}<div class="muted">${esc(r.top_dm_id)} · ${r.top_dm_count}회</div>`
+            : '<span class="muted">미판정</span>'}</td>
+      <td>${r.opinion.suggest_months
+            ? `<span class="cyc">${r.opinion.current_months} → ${r.opinion.suggest_months}개월</span>`
+            : '<span class="muted">주기 미등록</span>'}
+        <div class="op">${r.opinion.reasons.map(x =>
+            esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('<br>')}</div></td>
+    </tr>`).join('')}</tbody></table>`
+    : '<div class="empty">반복 손상이 확인된 설비가 없습니다.</div>';
+})();
+</script>
+{% endblock %}

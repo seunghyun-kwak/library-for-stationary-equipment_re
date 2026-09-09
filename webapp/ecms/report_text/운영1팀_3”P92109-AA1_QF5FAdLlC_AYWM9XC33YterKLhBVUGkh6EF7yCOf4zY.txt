@@ -1,0 +1,24 @@
+[PM]운영1팀 C4 Area 북쪽 해안도로변 Pipe Rack 공정배관 CUP 검사(계속)
+1)Line No.: 3”P92109-AA1 외
+2)운전조건: 40℃, 6kg/㎠, LP C2 Vapor Service
+3)현재 재질 및 사양: A106-B, SMLS, 3" Sch.40(5.49t)
+4)설비이력:
+-2025.10 Culumn No. LC~LD 사이 Sample 비계설치 후 점검결과 용접부 주변 CUP-B~C급 외부부식 발생 (NCR 발행)
+5)검사결과:
+-검사조건: Pipe Rack 2단 부분 비계설치 후 점검(3”LP C2 Vapor 배관 주변)
+-점검진행 현황(금일기준)
+.Column No. LB~LI 약 80m구간 중 약 50m 검사진행
+-주요검사 결과
+.3"LP C2 Vapor 배관, 1"MEOH 배관 용접부 주변 CUP-C~D급 수준 심한 외부부식 17Points 발생
+| Line No. | 유체 | CUP C~D급 | 비고 |
+| 3"P92109-AA1 | LP C2 Vapor | 7 Points | RT 점검 예정 |
+| 3"P92116-BA1 | LP C2 Vapor | 7 Points | RT 점검 예정 |
+| 1"ML97014-BA1 | MEOH | 3 Points | RT 점검 예정 |
+-그 외 공정배관은 접근 불가한 상태로 하부/측면에서 육안검사 실시
+.10"P8173-AK1-R외 보냉배관 부분적으로 보냉외장재(아연도금 강판) 관통부식 심한 상태
+.검사구간 내 비보온 배관 국부적인 Paint 발청 상태 (부식은 경미한 수준)
+6)원인:
+-해안가 인접 Pipe Rack으로써 장기간 해무 등 수분접촉에 의한 CUP 외부부식 손상
+7)후속 검사계획:
+-비계 설치구간 전체 점검 후 점검결과에 따라 보수방안 수립예정
+[사진] 3”P92109-AA1 용접부 주변 CUP-C~D급 수준 부식 Scale

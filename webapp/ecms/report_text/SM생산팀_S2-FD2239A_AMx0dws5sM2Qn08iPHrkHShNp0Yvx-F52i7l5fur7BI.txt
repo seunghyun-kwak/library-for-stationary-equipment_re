@@ -1,0 +1,41 @@
+[PM] SM#2 FE-S2-22-4 
+고정장치 
+On-Stream Inspection
+1)Item No.: S2-FD2239A (Crude Styrene Feed Strainer)
+2)
+검사결과
+:
+ -
+본체 
+Top Cover Flange 
+및
+ 3/4” Nozzle
+에서 
+Paint 
+발청에 의한 표면 부식 발생 상태
+ -
+기타 비압력 
+Part
+의 보온재 손상 및 부식 없이 건전한 상태
+ -
+긴급 보수가 필요한 문제점은 없는 상태
+3.
+원인
+: 
+ -Paint 
+발청에 의한 
+CUP(Corrosion Under Paint)
+발생
+4.
+대책
+: 
+ -Top Cover Flange 
+및
+ 3/4” Nozzle
+에 대하여 전처리 후 
+Paint 
+보수 요함
+    Top Cover Flange 
+및
+ 3/4” Nozzle
+의 표면 부식 발생 

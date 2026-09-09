@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}eCMS 점검현황 — 고정기계 검사이력 관리{% endblock %}
+
+{% block extra_head %}
+<style>
+.hint { background:#eef5ff; border-left:4px solid #1a7abf; padding:10px 14px;
+        border-radius:0 8px 8px 0; font-size:12.5px; color:#1d3e5e; line-height:1.7; margin-bottom:14px; }
+.hint b { color:#0d4f85; }
+
+.filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 12px; }
+.filters select, .filters input {
+  padding:7px 11px; border:1.5px solid #dde; border-radius:7px; font-size:13px; outline:none; background:#fff; }
+.filters select:focus, .filters input:focus { border-color:#1a7abf; }
+.filters input { min-width:240px; }
+.filters .clear { font-size:12px; color:#888; cursor:pointer; text-decoration:underline; }
+
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.tab { border:1.5px solid #dde; border-radius:20px; padding:5px 12px; font-size:12.5px; cursor:pointer;
+       background:#fff; color:#333; display:flex; gap:6px; align-items:center; }
+.tab .n { color:#888; font-size:11.5px; }
+.tab:hover { border-color:#1a7abf; }
+.tab.on { background:#1a7abf; border-color:#1a7abf; color:#fff; }
+.tab.on .n { color:#dbeaf7; }
+.tab.dim { opacity:.45; }
+
+.summary { font-size:12.5px; color:#666; margin:4px 0 10px; display:flex; gap:14px; flex-wrap:wrap; }
+.summary b { color:#222; }
+
+table.grid { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden;
+             box-shadow:0 1px 5px rgba(0,0,0,.05); font-size:12.5px; }
+table.grid th { text-align:left; background:#f4f6f9; color:#4a5566; font-weight:700; font-size:11.5px;
+                padding:9px 10px; border-bottom:1px solid #e6e8ec; white-space:nowrap; position:sticky; top:0; }
+table.grid td { padding:8px 10px; border-bottom:1px solid #f0f2f5; vertical-align:top; }
+table.grid tr:hover td { background:#fafcff; }
+td.mach a { font-family:Consolas,monospace; font-weight:600; color:#1a5fbf; }
+td.mach .det { display:block; font-size:11px; color:#999; font-family:inherit; font-weight:400; }
+td.pos { color:#555; max-width:380px; }
+.st { padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
+.st-bad  { background:#fdecea; color:#b3122a; }
+.st-ok   { background:#e9fbe9; color:#1e8c3a; }
+.st-warn { background:#fff8e1; color:#8a6500; }
+.st-etc  { background:#eef1f6; color:#3a4a63; }
+.act { font-size:11.5px; color:#666; white-space:nowrap; }
+.act.doing { color:#c04a10; font-weight:600; }
+.act.done  { color:#1e8c3a; }
+.ico { font-size:11px; color:#999; margin-left:4px; }
+.more { text-align:center; padding:12px; font-size:12.5px; color:#888; }
+.empty { padding:40px; text-align:center; color:#999; }
+.wrap { overflow-x:auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 style="margin:0 0 10px">eCMS 점검현황 <span style="font-size:13px;color:#888;font-weight:400">— 고정장치검사, 공장 × 설비종류</span></h2>
+
+<div class="hint" id="hint">
+  로컬 캐시 기준입니다. 판정(양호/조치필요)·조치결과까지 있고, 검사자가 쓴 소견 본문은 성적서 PDF 안에 있어
+  📄 표시가 있는 건만 설비 상세에서 볼 수 있습니다. 설비종류는 태그 접두어로 정합니다
+  (<b>webapp/ecms/equipment_types.py</b> 표 — 틀리면 그 파일을 고치고 서버 재시작).
+</div>
+
+<div class="filters">
+  <select id="f-plant"><option value="">전체 공장(팀)</option></select>
+  <select id="f-state"><option value="">전체 판정</option></select>
+  <select id="f-year"><option value="">전체 연도</option></select>
+  <input id="f-q" placeholder="설비명 · 위치 · 점검항목 · 검사자 검색" />
+  <span class="clear" id="f-clear">초기화</span>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="summary" id="summary"></div>
+<div class="wrap">
+<table class="grid" id="grid" hidden>
+  <thead><tr>
+    <th>점검일</th><th>공장(팀)</th><th>설비</th><th>종류</th><th>위치</th>
+    <th>점검항목</th><th>판정</th><th>조치결과</th><th>검사자</th>
+  </tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+<div class="more" id="more" hidden></div>
+<div class="empty" id="empty" hidden>조건에 맞는 기록이 없습니다.</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const F = { plant:"", type:"", state:"", year:"", q:"" };
+const $ = id => document.getElementById(id);
+
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function stClass(s){
+  if(/조치필요|이상|불량|NG/i.test(s)) return "st-bad";
+  if(/주의|경향관리/.test(s)) return "st-warn";
+  if(/양호|정상|조치완료|OK/i.test(s)) return "st-ok";
+  return "st-etc";
+}
+function actClass(a){ if(/진행|예정|대기/.test(a)) return "act doing"; if(/완료|조치/.test(a)) return "act done"; return "act"; }
+
+function fillSelect(id, items, cur, allLabel){
+  const el = $(id); const keep = cur;
+  el.innerHTML = `<option value="">${allLabel}</option>` +
+    items.map(x => `<option value="${esc(x.k)}" ${x.k===keep?"selected":""}>${esc(x.k)} (${x.n.toLocaleString()})</option>`).join("");
+  el.value = keep;
+}
+
+function render(d){
+  const fx = d.facets;
+  fillSelect("f-plant", fx.plants, F.plant, "전체 공장(팀)");
+  fillSelect("f-state", fx.states, F.state, "전체 판정");
+  fillSelect("f-year",  fx.years,  F.year,  "전체 연도");
+
+  const total = fx.types.reduce((a,x)=>a+x.n,0);
+  $("tabs").innerHTML =
+    `<div class="tab ${F.type?"":"on"}" data-t="">전체 <span class="n">${total.toLocaleString()}</span></div>` +
+    fx.types.map(x => `<div class="tab ${F.type===x.k?"on":""}" data-t="${esc(x.k)}">${esc(x.k)} <span class="n">${x.n.toLocaleString()}</span></div>`).join("");
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { F.type = t.dataset.t; load(); });
+
+  $("summary").innerHTML =
+    `<span><b>${d.total.toLocaleString()}</b>건</span>` +
+    (F.plant?`<span>공장 <b>${esc(F.plant)}</b></span>`:"") +
+    (F.type?`<span>종류 <b>${esc(F.type)}</b></span>`:"") +
+    (F.state?`<span>판정 <b>${esc(F.state)}</b></span>`:"") +
+    (F.year?`<span>연도 <b>${esc(F.year)}</b></span>`:"") +
+    `<span style="margin-left:auto">캐시 ${esc(d.cache.date_min)} ~ <b>${esc(d.cache.date_max)}</b> (추출 ${esc(d.cache.extracted_at)}) · 고정장치검사 ${d.cache.fixed_rows.toLocaleString()}건</span>`;
+
+  const tb = $("tbody"); tb.innerHTML = "";
+  if(!d.rows.length){ $("grid").hidden = true; $("empty").hidden = false; $("more").hidden = true; return; }
+  $("grid").hidden = false; $("empty").hidden = true;
+  const frag = document.createDocumentFragment();
+  for(const r of d.rows){
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      `<td style="white-space:nowrap">${esc(r.date)}</td>` +
+      `<td style="white-space:nowrap">${esc(r.plant)}${r.plant_raw && r.plant_raw!==r.plant?`<span class="ico" title="eCMS 원본: ${esc(r.plant_raw)}">↤</span>`:""}</td>` +
+      `<td class="mach"><a href="/equipment/${encodeURIComponent(r.machine)}" title="설비 상세">${esc(r.machine)}</a>` +
+        `${r.has_text?'<span class="ico" title="성적서 소견 본문 있음">📄</span>':""}` +
+        `${r.attachments?`<span class="ico" title="첨부 ${r.attachments}건">📎${r.attachments}</span>`:""}</td>` +
+      `<td style="white-space:nowrap">${esc(r.type)}${r.detail?` <span class="ico" title="세부">· ${esc(r.detail)}</span>`:""}</td>` +
+      `<td class="pos">${esc(r.position)}</td>` +
+      `<td style="white-space:nowrap">${esc(r.item)}${r.check_type?` <span class="ico">${esc(r.check_type)}</span>`:""}</td>` +
+      `<td><span class="st ${stClass(r.state)}">${esc(r.state)}</span></td>` +
+      `<td class="${actClass(r.action)}">${esc(r.action||"—")}</td>` +
+      `<td style="white-space:nowrap;color:#666">${esc(r.checker)}</td>`;
+    frag.appendChild(tr);
+  }
+  tb.appendChild(frag);
+  $("more").hidden = !d.truncated;
+  if(d.truncated) $("more").textContent = `${d.rows.length.toLocaleString()}건만 표시 — 조건을 더 좁혀 주세요 (전체 ${d.total.toLocaleString()}건)`;
+}
+
+async function load(){
+  const p = new URLSearchParams(Object.fromEntries(Object.entries(F).filter(([k,v])=>v)));
+  history.replaceState(null, "", "/ecms" + (p.toString() ? "?" + p : ""));
+  const r = await fetch("/api/ecms/browse?" + p);
+  const d = await r.json();
+  if(!d.available){ $("summary").innerHTML = `<span style="color:#b3122a">${esc(d.error||"eCMS 캐시를 읽을 수 없습니다.")}</span>`; return; }
+  render(d);
+}
+
+["plant","state","year"].forEach(k => $("f-"+k).onchange = e => { F[k] = e.target.value; load(); });
+let t; $("f-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim(); load(); }, 300); };
+$("f-clear").onclick = () => { Object.keys(F).forEach(k=>F[k]=""); $("f-q").value=""; load(); };
+
+(function init(){
+  const u = new URLSearchParams(location.search);
+  for(const k of Object.keys(F)) if(u.get(k)) F[k] = u.get(k);
+  $("f-q").value = F.q;
+  load();
+})();
+</script>
+{% endblock %}

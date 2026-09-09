@@ -325,7 +325,7 @@
           전체 <span class="cnt">{{ timeline|length }}</span>
         </button>
         <button class="tab-btn" data-filter="ECMS">
-          ECMS <span class="cnt">{{ eq.history|length }}</span>
+          ECMS <span class="cnt">{{ timeline|selectattr('source_type','equalto','ECMS')|list|length }}</span>
         </button>
         <button class="tab-btn" data-filter="NCR">
           NCR <span class="cnt">{{ eq.ncr|length }}</span>
@@ -340,6 +340,37 @@
           ⬆ 보고서 업로드
         </button>
       </div>
+
+      {# eCMS 로컬 캐시 상태. 안 붙어 있으면 조용히 사라지지 않고 이유를 밝힌다. #}
+      {% if ecms is defined %}
+        {% if ecms.available %}
+        <div style="font-size:12px;color:#64748b;margin:-8px 0 14px;line-height:1.7">
+          <b style="color:#0f766e">eCMS 연동</b>
+          &nbsp;일일점검 <b>{{ ecms.daily }}</b>건
+          {%- if ecms.stationary %} · 정치기계 검사이력 <b>{{ ecms.stationary }}</b>건{% endif %}
+          {%- if ecms.by_state %} &nbsp;(
+            {%- for s, n in ecms.by_state.items() %}{{ s }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor -%}
+          ){% endif %}
+          {%- if ecms.with_report %}
+          &nbsp;|&nbsp; 성적서 소견
+            <b {% if ecms.with_text < ecms.with_report %}style="color:#c2410c"{% endif %}>{{ ecms.with_text }}/{{ ecms.with_report }}</b>
+            {%- if ecms.with_text < ecms.with_report %}
+            <span style="color:#c2410c">— 나머지는 미추출. 항목을 펼치면 표시됩니다</span>
+            {%- endif %}
+          {%- endif %}
+          {%- if ecms.meta and ecms.meta.date_max %}
+          &nbsp;|&nbsp;<span style="color:#94a3b8">캐시 {{ ecms.meta.date_max }}까지 ({{ ecms.meta.row_count }}건 보유)</span>
+          {%- endif %}
+        </div>
+        {% else %}
+        <div style="font-size:12px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;
+                    border-radius:8px;padding:10px 14px;margin:-4px 0 14px;line-height:1.7">
+          <b>eCMS 캐시가 없습니다.</b>
+          <code>webapp\data\ecms_daily.sqlite</code> 를 만들어야 eCMS 이력이 함께 나옵니다.
+          만드는 방법은 <code>webapp\ecms\README_ecms.md</code> 참고.
+        </div>
+        {% endif %}
+      {% endif %}
 
       <!-- 검색 -->
       <div class="timeline-controls">

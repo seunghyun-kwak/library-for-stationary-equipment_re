@@ -8,3 +8,11 @@ New_Report/Uploaded/
 System/server.log
 System/*.log
 System/*.txt
+
+# 다시 만들 수 있는 캐시 (원본: Databricks / NCR_Audit/data)
+webapp/data/ecms_daily.sqlite
+webapp/data/ncr_body.sqlite
+# 표준 원문 PDF — 우리 산출물이 아니다
+API/*.pdf
+# 인코딩 변환 전 백업
+*.utf8.bak
