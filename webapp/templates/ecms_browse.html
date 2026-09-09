@@ -101,6 +101,7 @@ tr.docs .u { color:#999; font-size:11px; white-space:nowrap; }
   <select id="f-year"><option value="">전체 연도</option></select>
   <input id="f-q" placeholder="설비명 · 위치 · 점검항목 · 검사자 검색" />
   <span class="clear" id="f-clear">초기화</span>
+  <a id="f-csv" href="/ecms/export.csv" class="clear" style="margin-left:auto;text-decoration:none;border:1.5px solid #dde;border-radius:7px;padding:6px 11px;color:#333;background:#fff">⬇ CSV</a>
 </div>
 
 <div class="tabs" id="tabs"></div>
@@ -139,12 +140,13 @@ tr.docs .u { color:#999; font-size:11px; white-space:nowrap; }
   <select id="d-source"><option value="all">확정 + 추정</option><option value="confirmed">확정만</option></select>
   <input id="d-q" placeholder="설비 태그 · NCR 제목 검색" />
   <span class="clear" id="d-clear">초기화</span>
+  <a id="d-csv" href="#" class="clear" style="margin-left:auto;text-decoration:none;border:1.5px solid #dde;border-radius:7px;padding:6px 11px;color:#333;background:#fff">⬇ CSV</a>
 </div>
 <div class="summary" id="dm-summary"></div>
 <div class="wrap">
 <table class="grid" id="dm-grid" hidden>
   <thead><tr>
-    <th>상태</th><th>설비</th><th>공장(팀)</th><th>종류</th><th>NCR (확정/추정)</th><th>NCR 기간</th>
+    <th>상태</th><th>설비</th><th>공장(팀)</th><th>종류</th><th title="NCR 사건 수 — 같은 건의 발행·조치완료·개정본은 하나로 셈">NCR 사건 (확정/추정)</th><th>NCR 기간</th>
     <th>eCMS 마지막 점검</th><th>판정 · 조치</th><th>NCR 이후 점검</th><th>다른 기구</th><th></th>
   </tr></thead>
   <tbody id="dm-tbody"></tbody>
@@ -233,6 +235,7 @@ function render(d){
 async function load(){
   const p = new URLSearchParams(Object.fromEntries(Object.entries(F).filter(([k,v])=>v)));
   history.replaceState(null, "", "/ecms" + (p.toString() ? "?" + p : ""));
+  $("f-csv").href = "/ecms/export.csv" + (p.toString() ? "?" + p : "");
   const d = await (await fetch("/api/ecms/browse?" + p)).json();
   if(!d.available){ $("summary").innerHTML = `<span style="color:#b3122a">${esc(d.error||"eCMS 캐시를 읽을 수 없습니다.")}</span>`; return; }
   render(d);
@@ -254,7 +257,7 @@ async function loadDm(){
   const m = DM_LIST;
   $("dm-tabs").innerHTML = m.mechanisms.map(x =>
     `<div class="tab ${D.dm===x.id?"on":""}" data-dm="${esc(x.id)}" title="${esc(x.cat)} · 태그 못 붙인 판정단위 ${x.unmatched}">` +
-    `${esc(x.title)} <span class="n">${x.n_equip}</span> <span class="c">확정 ${x.confirmed}</span> <span class="e">추정 ${x.estimated}</span></div>`).join("");
+    `${esc(x.title)} <span class="n">${x.n_equip}</span> <span class="c" title="검사원이 [원인]에 적은 NCR 사건 수">확정 ${x.confirmed}</span> <span class="e" title="엔진 추정(보통 이상)만 있는 NCR 사건 수">추정 ${x.estimated}</span></div>`).join("");
   document.querySelectorAll("#dm-tabs .tab").forEach(t => t.onclick = () => { D.dm = t.dataset.dm; D.plant=""; D.status=""; loadDm(); });
   if(!D.dm){ $("dm-body").hidden = true; $("dm-pick").hidden = false;
     $("dm-pick").innerHTML = `위에서 손상기구를 고르세요. — 색인: 판정단위 ${m.totals.units.toLocaleString()}건, 확정 ${m.totals.confirmed.toLocaleString()} · 추정 ${m.totals.estimated.toLocaleString()} (신뢰도 낮아 뺀 엔진 후보 ${m.totals.low_conf_dropped.toLocaleString()}), 설비 태그 못 붙인 것 ${m.unmatched_total.toLocaleString()}`;
@@ -262,6 +265,7 @@ async function loadDm(){
   $("dm-pick").hidden = true; $("dm-body").hidden = false;
   const p = new URLSearchParams(Object.fromEntries(Object.entries(D).filter(([k,v])=>v && k!=="dm")));
   history.replaceState(null, "", `/ecms?mode=dm&dm=${encodeURIComponent(D.dm)}` + (p.toString()?"&"+p:""));
+  $("d-csv").href = `/api/dm-link/${encodeURIComponent(D.dm)}/export.csv` + (p.toString()?"?"+p:"");
   const d = await (await fetch(`/api/dm-link/${encodeURIComponent(D.dm)}?` + p)).json();
   if(!d.available){ $("dm-summary").innerHTML = `<span style="color:#b3122a">${esc(d.error||"오류")}</span>`; return; }
   renderDm(d);
@@ -293,12 +297,13 @@ function renderDm(d){
       `<td style="white-space:nowrap">${ec.has?`<span class="st ${stClass(ec.last_state)}">${esc(ec.last_state)}</span> <span class="${actClass(ec.last_action)}">${esc(ec.last_action||"")}</span>`:""}</td>` +
       `<td style="text-align:center">${ec.has?`${ec.after_ncr}회 <span class="ico">/ 총 ${ec.n}</span>`:""}</td>` +
       `<td class="otherdm">${r.other_dms.map(o=>`<span title="${esc(o.id)}">${esc(o.title)} ${o.n}</span>`).join("")}</td>` +
-      `<td><span class="toggle" data-i="${i}">NCR ${r.docs.length}건 ▾</span></td>`;
+      `<td><span class="toggle" data-i="${i}" title="문서 ${r.n_docs}건 (개정본·조치완료본 포함)">사건 ${r.events.length}건 ▾</span></td>`;
     frag.appendChild(tr);
     const dr = document.createElement("tr"); dr.className = "docs"; dr.hidden = true; dr.id = "docs-"+i;
-    dr.innerHTML = `<td colspan="11"><ul>` + r.docs.map(x =>
+    dr.innerHTML = `<td colspan="11"><ul>` + r.events.map(x =>
       `<li><span class="d">${esc(x.date)}</span><span class="src ${x.source==="확정"?"c":"e"}">${esc(x.source)}${x.conf?` · ${esc(x.conf)}`:""}</span>` +
-      `<span>${esc(x.title)}</span>${x.unit?`<span class="u">${esc(x.unit)}</span>`:""}</li>`).join("") + `</ul></td>`;
+      `<span>${esc(x.title)}</span>${x.units.length?`<span class="u">${esc(x.units.join(" "))}</span>`:""}` +
+      `${x.n_docs>1?`<span class="u" title="같은 사건의 문서 수 (발행·조치완료·개정본)">문서 ${x.n_docs}</span>`:""}</li>`).join("") + `</ul></td>`;
     frag.appendChild(dr);
   });
   tb.appendChild(frag);

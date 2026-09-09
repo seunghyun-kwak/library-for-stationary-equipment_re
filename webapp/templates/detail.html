@@ -614,8 +614,8 @@
         (m.n_confirmed ? `<span style="background:#e9fbe9;color:#1e8c3a;padding:1px 6px;border-radius:4px;font-weight:700">확정 ${m.n_confirmed}</span> ` : '') +
         (m.n_estimated ? `<span style="background:#fff8e1;color:#8a6500;padding:1px 6px;border-radius:4px;font-weight:700">추정 ${m.n_estimated}</span> ` : '') +
         `<span style="color:#94a3b8">최근 ${esc(m.last)}</span></div>` +
-      `<div style="font-size:11.5px;color:#666;margin-top:2px">${m.docs.slice(0,3).map(x => esc(x.title)).join('<br>')}` +
-      (m.docs.length > 3 ? `<br><span style="color:#aaa">… 외 ${m.docs.length-3}건</span>` : '') + `</div></div>`).join('');
+      `<div style="font-size:11.5px;color:#666;margin-top:2px">${m.events.slice(0,3).map(x => esc(x.title)).join('<br>')}` +
+      (m.events.length > 3 ? `<br><span style="color:#aaa">… 외 ${m.events.length-3}건</span>` : '') + `</div></div>`).join('');
     document.getElementById('dmCard').hidden = false;
   } catch (e) { /* 연결 자료가 없으면 카드를 숨긴 채로 둔다 */ }
 })();

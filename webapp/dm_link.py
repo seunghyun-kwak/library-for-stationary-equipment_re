@@ -52,6 +52,35 @@ def _sig():
 
 
 _DATE_IN_TITLE = re.compile(r"\((\d{2})(\d{2})(\d{2})(?:[~\-–]\d{2,6})?\)")
+# 제목의 날짜 표기 전부: (240904), (240904~0911), (2012-09-24), (24.05.15)
+_DATE_ANY = re.compile(r"\(\s*(?:\d{6}(?:[~\-–]\d{2,6})?|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{2}\.\d{2}\.\d{2})\s*\)")
+
+# ---------------------------------------------------------------- 배관 라인번호
+# 배관은 설비 태그가 없고 라인번호로 불린다. 양쪽 표기가 제각각이라 그대로는 안 붙는다:
+#   eCMS  2"P9625-AA1-T · 6-LC-93817-AA5-H · 16"(DN400)-PN-8008-4CA7 · 1"-RA-0215-AA1
+#   NCR   8”LC003-AA5-H Line · 1.1/2”-LC-1008-AA5-H · 6"PA006-AA5 Line 외
+# 사이즈 접두(6", 1.1/2”, 16"(DN400))를 떼고 '유체코드+번호' 를 열쇠로 삼는다. 배관등급(AA5)은
+# 양쪽에 다 있을 때만 대조한다. 태그 못 붙인 판정단위 1,212건 중 절반이 이 꼴이었다.
+_SIZE_PREFIX = re.compile(r'^[\s\d./\-]*(?:"|″|”|MM|INCH)?\s*(?:\(DN\d+\))?\s*-?\s*', re.I)
+_LINE_RX = re.compile(r"([A-Z]{1,3})\s*-?\s*(\d{3,6})(?:\s*-\s*([A-Z]{1,2}\d[A-Z0-9]{0,2}))?")
+_NOT_SERVICE = {"DN", "NO", "NCR", "REV", "EL", "MAX", "MIN", "RT", "UT", "PT", "MT"}
+_LINE_SPLIT = re.compile(r"[,;/]|\s외\b|\bLINE\b|\s및\s|\(|\)")
+
+
+def line_keys(text):
+    """텍스트에서 배관 라인 열쇠 {(유체코드+번호, 배관등급 또는 '')}."""
+    out = set()
+    for tok in _LINE_SPLIT.split(ncr_open._norm(text or "")):
+        tok = _SIZE_PREFIX.sub("", tok.strip())
+        m = _LINE_RX.match(tok)
+        if m and m.group(1) not in _NOT_SERVICE:
+            out.add((m.group(1) + m.group(2), m.group(3) or ""))
+    return out
+
+
+def _looks_like_line(text):
+    t = ncr_open._norm(text or "").strip()
+    return bool(t) and (t[:1].isdigit() or '"' in t)
 
 
 def _ncr_date(title, year):
@@ -90,6 +119,7 @@ def _load_ecms():
     vocab = set()
     hist = defaultdict(list)
     plant_of_key = {}
+    line_idx = defaultdict(set)          # (유체코드+번호) -> {(배관등급, machine_key)}
     with sqlite3.connect(str(ECMS_DB)) as c:
         for k, d, st, act, plant, mach in c.execute(
                 "SELECT machine_key, check_date, check_state, action_result, plant_nm, machine_nm "
@@ -97,9 +127,18 @@ def _load_ecms():
             key = ncr_open._norm(k)
             if len(key) < 6:
                 continue
+            # eCMS 는 같은 라인을 '3"P9002A-AA1' 과 '3"P9002A-AA1 Line' 두 이름으로 갖고 있다.
+            # 뒤의 LINE 을 떼어 한 설비로 본다 (이력도 합쳐진다).
+            if _looks_like_line(mach):
+                key = re.sub(r"\s*\bLINE\b\s*$", "", key).strip() or key
             vocab.add(key)
             hist[key].append((d or "", (st or "").strip(), (act or "").strip()))
-            plant_of_key.setdefault(key, ((plant or "").strip(), (mach or "").strip()))
+            if key not in plant_of_key:
+                plant_of_key[key] = ((plant or "").strip(),
+                                     re.sub(r"\s*\bLine\b\s*$", "", (mach or "").strip(), flags=re.I).strip())
+                if _looks_like_line(mach):
+                    for num, cls in line_keys(mach):
+                        line_idx[num].add((cls, key))
         try:
             for (k,) in c.execute("SELECT DISTINCT equipment_key FROM stationary_pm"):
                 key = ncr_open._norm(k)
@@ -109,16 +148,40 @@ def _load_ecms():
             pass
     for v in hist.values():
         v.sort()
-    return vocab, hist, plant_of_key
+    return vocab, hist, plant_of_key, line_idx
 
 
-def _resolve_tags(u, body, vocab, sfx):
-    """판정단위 하나의 설비 태그 집합. 우선순위: 본문 주설비 → Design Data 태그 → 본문 태그 → 제목."""
+def _lines_in(text, line_idx):
+    """텍스트의 라인번호를 eCMS 배관 설비로 푼다. 등급이 양쪽에 있으면 같아야 한다."""
+    got = set()
+    for num, cls in line_keys(text):
+        for ecls, key in line_idx.get(num, ()):
+            if not cls or not ecls or cls == ecls:
+                got.add(key)
+    return got
+
+
+def _resolve_tags(u, body, vocab, sfx, line_idx):
+    """판정단위 하나의 설비 태그 집합.
+
+    우선순위: 본문 주설비 → Design Data 태그(설비태그 → 라인번호) → 본문 태그 → 항목 → 제목
+    (설비태그 → 라인번호). 라인번호는 Design Data 가 배관 꼴("20\"QW1004-AA1-H Line") 일 때
+    설비태그보다 먼저 본다 — 그런 문서의 제목엔 펌프(E1-GA107)가 함께 적혀 있어 배관이 아니라
+    펌프에 붙어 버린다."""
     prim, tags, item = body.get((u["year"], u["folder"]), ("", "", ""))
-    for text in (prim, u.get("header_no", ""), tags, item, u.get("title", "")):
+    hdr = u.get("header_no", "")
+    if _looks_like_line(hdr):
+        got = _lines_in(hdr, line_idx)
+        if got:
+            return got, True
+    for text in (prim, hdr, tags, item, u.get("title", "")):
         if not text:
             continue
         got = ncr_open.tags_in(text, vocab, sfx)
+        if got:
+            return got, True
+    for text in (hdr, u.get("title", "")):
+        got = _lines_in(text, line_idx)
         if got:
             return got, True
     # 사전에 없는 태그라도 본문이 주설비로 적어 둔 것은 남긴다 (eCMS 이력 없음으로 표시)
@@ -129,7 +192,7 @@ def _resolve_tags(u, body, vocab, sfx):
 def _reload():
     kb = _load_kb()
     body = _load_body_tags()
-    vocab, hist, plant_key = _load_ecms()
+    vocab, hist, plant_key, line_idx = _load_ecms()
     sfx = ncr_open.suffix_index(vocab)
 
     # 설비 × 기구 → NCR 근거 목록
@@ -153,8 +216,13 @@ def _reload():
                     n_lowconf += 1
             if not mechs:
                 continue
-            tags, in_vocab = _resolve_tags(u, body, vocab, sfx)
+            tags, in_vocab = _resolve_tags(u, body, vocab, sfx, line_idx)
             date = _ncr_date(u.get("title", ""), u.get("year", ""))
+            # 같은 NCR 이 [NCR]·[NCR조치완료]·rev.N 으로 여러 문서다. 제목 코어로 '사건' 을 묶어
+            # 세지 않으면 조치완료본까지 두 배로 셈한다. (ncr_open.title_core 와 같은 규칙)
+            # 조치완료본은 제목 끝 날짜가 새로 찍힌다 — "(240904)" 와 "(241111)" 이 같은 사건이다.
+            # 날짜 괄호를 뗀 뒤 코어를 만든다.
+            core = ncr_open.title_core(_DATE_ANY.sub("", u.get("title", "")))
             for did, src, conf, score in mechs:
                 if did not in kb:
                     continue
@@ -174,7 +242,7 @@ def _reload():
                     links[t][did].append({
                         "rel": u["rel"], "name": u["name"], "title": u["title"],
                         "year": u["year"], "date": date, "unit": u["unit"],
-                        "source": src, "conf": conf, "score": score,
+                        "source": src, "conf": conf, "score": score, "core": core,
                     })
 
     _state.update(sig=_sig(), kb=kb, links=links, hist=hist, plant_key=plant_key,
@@ -235,24 +303,57 @@ def _plant(key, docs):
     return ncr_open.plant_of(*(d["title"] for d in docs)) or "미상"
 
 
+# ---------------------------------------------------------------- 사건 묶기
+
+def _events(docs):
+    """문서 목록을 NCR '사건' 으로 묶는다 (제목 코어 기준, 최신 날짜순).
+
+    한 사건에 확정 문서가 하나라도 있으면 사건은 확정이다. 문서 수는 따로 남긴다 —
+    '확정 10' 이 실제로는 5개 사건 × 2개 문서인 경우가 흔하다."""
+    by_core = defaultdict(list)
+    for d in docs:
+        by_core[d["core"] or d["title"]].append(d)
+    out = []
+    for core, ds in by_core.items():
+        ds = sorted(ds, key=lambda x: x["date"], reverse=True)
+        conf_docs = [x for x in ds if x["source"] == "확정"]
+        out.append({
+            "core": core, "date": ds[0]["date"], "first": ds[-1]["date"],
+            "title": ds[0]["title"], "n_docs": len(ds),
+            "source": "확정" if conf_docs else "추정",
+            "conf": "" if conf_docs else ds[0].get("conf", ""),
+            "units": sorted({x["unit"] for x in ds if x["unit"]}),
+        })
+    out.sort(key=lambda e: e["date"], reverse=True)
+    return out
+
+
+def _count_events(docs):
+    ev = _events(docs)
+    return (sum(1 for e in ev if e["source"] == "확정"),
+            sum(1 for e in ev if e["source"] == "추정"), ev)
+
+
 # ---------------------------------------------------------------- 공개 API
 
 def mechanisms():
-    """손상기구 목록 — 설비 수·근거 문서 수(확정/추정)·태그 못 붙인 수."""
+    """손상기구 목록 — 설비 수·근거 사건 수(확정/추정)·문서 수·태그 못 붙인 수."""
     if not _ensure():
         return {"available": False}
-    per = defaultdict(lambda: {"equip": set(), "confirmed": 0, "estimated": 0})
+    per = defaultdict(lambda: {"equip": set(), "confirmed": 0, "estimated": 0, "docs": 0})
     for key, by_dm in _state["links"].items():
         for did, docs in by_dm.items():
             per[did]["equip"].add(key)
-            for d in docs:
-                per[did]["confirmed" if d["source"] == "확정" else "estimated"] += 1
+            c, e, _ = _count_events(docs)
+            per[did]["confirmed"] += c
+            per[did]["estimated"] += e
+            per[did]["docs"] += len(docs)
     kb = _state["kb"]
     out = []
     for did, v in per.items():
         out.append({"id": did, "title": kb[did]["title"], "abbr": kb[did]["abbr"],
                     "cat": kb[did]["cat"], "n_equip": len(v["equip"]),
-                    "confirmed": v["confirmed"], "estimated": v["estimated"],
+                    "confirmed": v["confirmed"], "estimated": v["estimated"], "docs": v["docs"],
                     "unmatched": _state["unmatched"].get(did, 0)})
     out.sort(key=lambda x: (-x["n_equip"], -x["confirmed"]))
     return {"available": True, "mechanisms": out, "totals": _state["totals"],
@@ -276,6 +377,7 @@ def equipment_for(dm_id, plant=None, status=None, source="all", q=None):
             if not docs:
                 continue
         docs = sorted(docs, key=lambda d: d["date"], reverse=True)
+        n_conf, n_est, events = _count_events(docs)
         last_ncr = docs[0]["date"]
         ec = _ecms_summary(key, last_ncr)
         others = sorted({d2 for d2, ds in by_dm.items() if d2 != dm_id and ds},
@@ -285,13 +387,13 @@ def equipment_for(dm_id, plant=None, status=None, source="all", q=None):
             "machine": _state["plant_key"].get(key, ("", key))[1] or key,
             "plant": _plant(key, docs),
             "type": _eq_type(key),
-            "n_confirmed": sum(1 for d in docs if d["source"] == "확정"),
-            "n_estimated": sum(1 for d in docs if d["source"] == "추정"),
+            "n_confirmed": n_conf, "n_estimated": n_est, "n_docs": len(docs),
             "last_ncr": last_ncr, "first_ncr": docs[-1]["date"],
             "last_title": docs[0]["title"],
             "ecms": ec, "status": ec["status"],
-            "other_dms": [{"id": d2, "title": kb[d2]["title"], "n": len(by_dm[d2])} for d2 in others[:4]],
-            "docs": docs[:30],
+            "other_dms": [{"id": d2, "title": kb[d2]["title"], "n": _count_events(by_dm[d2])[0] + _count_events(by_dm[d2])[1]}
+                          for d2 in others[:4]],
+            "events": events[:30],
         })
     # facet 은 필터 적용 전 전체로 센다 (다른 값을 고르면 몇 건인지 보이도록)
     facets = {
@@ -331,10 +433,9 @@ def for_equipment(eq_id):
     kb = _state["kb"]
     out = []
     for did, docs in by_dm.items():
-        docs = sorted(docs, key=lambda d: d["date"], reverse=True)
+        n_conf, n_est, events = _count_events(docs)
         out.append({"id": did, "title": kb[did]["title"], "cat": kb[did]["cat"],
-                    "n_confirmed": sum(1 for d in docs if d["source"] == "확정"),
-                    "n_estimated": sum(1 for d in docs if d["source"] == "추정"),
-                    "last": docs[0]["date"], "docs": docs[:10]})
+                    "n_confirmed": n_conf, "n_estimated": n_est, "n_docs": len(docs),
+                    "last": events[0]["date"], "events": events[:10]})
     out.sort(key=lambda m: (-m["n_confirmed"], -m["n_estimated"]))
     return {"available": True, "key": key, "mechanisms": out}

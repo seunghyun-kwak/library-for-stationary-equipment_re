@@ -285,11 +285,30 @@ def parse_observation(text: str) -> dict:
         "morphology_absent": absent,
         # 설비·재질은 부정 서술의 영향을 거의 받지 않으므로 전문에서 추출
         "equipment": detect(text, EQUIPMENT_ALIAS),
-        "material": detect(text, MATERIAL_ALIAS),
+        "material": drop_consumable_materials(detect(text, MATERIAL_ALIAS), text),
         # 유체·환경은 부정 서술에 영향을 받는다.
         # "외부부식없이 양호" 를 대기 환경으로 읽으면 대기부식·CUI가 잘못 올라온다.
         "fluid": detect(positive, FLUID_ALIAS),
     }
+
+
+# 소견에 나오는 '알루미늄'은 설비 재질이 아니라 **보온 외장재·임시조치 자재**인 경우가 많다.
+# "aluminum foil tape로 긴급 조치", "알루미늄 외장재 손상" 을 재질 AL 로 읽으면 CUI 가
+# 재질 게이트로 배제된다(실제로 배제됐다 — 탄소강 배관의 CUI 문서였다).
+_AL_CONSUMABLE = re.compile(
+    r"(?:alumin(?:i)?um|알루미늄|\bal\b)[\s\-]*(?:foil|tape|jacket(?:ing)?|sheet|clad(?:ding)?|"
+    r"wrap|cover|호일|포일|테이프|외장(?:재)?|재킷|자켓|시트|판|덮개|피복)", re.I)
+_AL_ANY = re.compile(r"alumin(?:i)?um|알루미늄|\bal\b", re.I)
+
+
+def drop_consumable_materials(found: dict, text: str) -> dict:
+    """소견 텍스트에서 뽑은 재질 중 자재·외장재 문맥의 알루미늄을 뺀다 (제자리 수정 후 반환)."""
+    if "AL" in found and _AL_CONSUMABLE.search(text):
+        # 외장재 문맥이 아닌 알루미늄 언급이 하나라도 있으면 남긴다
+        stripped = _AL_CONSUMABLE.sub(" ", text)
+        if not _AL_ANY.search(stripped) and not any(w.isdigit() for w in found["AL"]):
+            found.pop("AL")
+    return found
 
 
 # ------------------------------------------------------------------ 게이트

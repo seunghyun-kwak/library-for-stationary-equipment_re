@@ -630,7 +630,11 @@ META = {
     mat=["LAS", "SS300", "NI", "HKHP"], mat_note="현재까지 모든 조건에서 면역인 합금은 없음",
     eq=["HEATER", "PIPING", "INSTRUMENT", "REACTOR"],
     fluid=["CARBURIZING"],
-    temp=(480, 815), temp_note="900~1500°F(480~815℃)",
+    # 상한을 하드로 두지 않는다. 원문은 "usually occurs 482~816°C, damage increases with
+    # increasing temperature" 이고, 가열로 코일은 입구~출구 온도구배가 있어 Design Data 의
+    # 튜브 온도(1,000℃대)만 보면 범위 안 구간이 있는 코일을 통째로 배제한다(실제 사례).
+    temp=(480, 815), temp_soft=True,
+    temp_note="900~1500°F(480~815℃) 에서 주로 발생. 코일은 구간별 온도가 달라 상한은 참고값",
     morph=["PITTING", "LOCAL_THIN", "SCALE"],
     kw=["메탈더스팅", "metal dusting", "분말", "dust", "코크 분말", "반구형 홈", "써모웰",
         "메탄올 리포머", "촉매개질 가열로"],
@@ -765,7 +769,11 @@ META = {
     mat=["CS", "LAS", "SS400", "PHSS", "NI"], mat_note="고강도·고경도(>200HB)일수록 취약",
     eq=["BOLT", "PIPING", "VESSEL", "SPHERE", "EXCHANGER"],
     fluid=["WET_H2S", "HF", "H2"],
-    temp=(None, 150), temp_note="상온~약 150℃. 저온일수록 수소가 잔류해 위험",
+    # 운전온도는 하드 게이트가 아니다. 원문: "can occur during manufacturing, welding"
+    # (지연균열), "pronounced from ambient to 149°C, effects decrease with increasing
+    # temperature". 566℃ 배관의 제작 시 지연균열(예열·후열 부족)을 배제한 사례가 있었다.
+    temp=(None, 150), temp_soft=True,
+    temp_note="상온~약 150℃에서 두드러짐. 제작·용접 중 발생(지연균열)하면 운전온도와 무관",
     morph=["CRACK", "CRACK_WELD", "EMBRITTLE"],
     kw=["수소취화", "hydrogen embrittlement", "지연균열", "고경도", "hb", "볼트 균열", "b7",
         "haz 균열", "베이크아웃", "bake out", "음극방식"],

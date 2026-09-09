@@ -26,7 +26,7 @@ MAPS 검사이력(15,042건) · NCR 문서(9,221건)에 더해 **eCMS 검사데�
 
 ## 2. 왜 자동화가 막히는가
 
-앱은 Python(FastAPI) 이고 로컬 SQLite 를 읽습니다. 그 SQLite 를 채우려면 Databricks 조회가
+앱은 Python(Flask + waitress) 이고 로컬 SQLite 캐시를 읽습니다. 그 SQLite 를 채우려면 Databricks 조회가
 필요한데, 현재 이 PC 에서 Databricks 에 닿는 경로는 **사내 MCP 게이트웨이 하나뿐**입니다.
 
 ```
@@ -173,7 +173,7 @@ join 하면 됩니다(볼륨 쪽 `path` 에 `dbfs:` 접두어가 붙으니 떼�
 - **읽기 전용만 필요합니다.** 쓰기·삭제 권한 불필요.
 - 대상 데이터는 이미 제 계정으로 조회 가능한 범위이며, **권한 확대 요청이 아니라
   비대화형 접근 수단 요청**입니다.
-- 캐시는 사내 PC 로컬 디스크(`D:\Cowork\inspection_system\data\`)에만 저장되며
+- 캐시는 사내 PC 로컬 디스크(`D:\Cowork\library_for_stationary_equipment\webapp\data\`)에만 저장되며
   외부 전송 없습니다.
 - 개인정보는 검사자 성명뿐이고 원본과 동일 범위입니다.
 
@@ -181,8 +181,8 @@ join 하면 됩니다(볼륨 쪽 `path` 에 `dbfs:` 접두어가 붙으니 떼�
 
 ## 6. 받고 나면 저희가 할 일
 
-권한을 주시면 앱 쪽 변경은 작습니다. eCMS 조회가 `main.py` 의 `search_ecms()` /
-`search_stationary()` 함수 두 개에 모여 있어 그 안만 교체하면 됩니다.
+권한을 주시면 앱 쪽 변경은 작습니다. eCMS 조회가 `webapp/ecms_cache.py` 한 모듈에 모여 있고
+캐시 갱신은 `webapp/ecms/refresh_ecms.py` 하나이므로, 조회 원본만 SQLite → Databricks 로 바꾸면 됩니다.
 
 1. `databricks-sql-connector` 설치 후 접속 모듈 작성
 2. 작업 스케줄러 등록 (1일 1회, 증분 갱신) → `refresh_ecms.bat` 폐기
@@ -195,5 +195,5 @@ join 하면 됩니다(볼륨 쪽 `path` 에 `dbfs:` 접두어가 붙으니 떼�
 동력팀 곽승현 · seunghyun.kwak@htpchem.com
 
 **참고 문서**
-- `D:\Cowork\inspection_system\tools\README_ecms.md` — 현재 연동 구조와 갱신 절차
-- `D:\Cowork\inspection_system\HANDOFF.md` — 시스템 전체 현황
+- `D:\Cowork\library_for_stationary_equipment\webapp\ecms\README_ecms.md` — 현재 연동 구조와 갱신 절차
+- `D:\Cowork\library_for_stationary_equipment\webapp\ecms\refresh_prompt.md` — 증분 갱신 지시서(현재 수동 절차)

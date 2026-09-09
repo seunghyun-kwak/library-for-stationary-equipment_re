@@ -318,10 +318,51 @@ def build_case(c: dict) -> dict:
     # 나는 경우가 있다. 그러면 재질 게이트가 내화물 열화를 배제한다(실제로 배제됐다).
     # 검사 소견에 내화물이 언급되면 재질 후보에 REF 를 더한다.
     materials = detect(c.get("material", ""), MATERIAL_ALIAS)
-    if re.search(r"(내화물|캐스터블|castable|refractor|세라믹\s*화이버|"
-                 r"ceramic\s*fiber|단열\s*벽돌|내화\s*벽돌|(?:내화|castable|refractory)\s*(?:anchor|앵커))",
-                 c.get("findings", ""), re.I) and "REF" not in materials:
-        materials.append("REF")
+    # 내화물 어휘는 **문제점에서만** 본다. 제목까지 보면 "Tube균열 및 내화물 보수" 같은 다건
+    # 문서의 튜브 항목에도 REF 가 붙어 내화물 열화가 1순위를 가로챈다(실측: 상위3 9건 후퇴).
+    # 대신 현장 표기·오타형을 넓게 받는다: I.F.B(단열벽돌), Castble, Brick, Hearth Tile, Lining.
+    # 단, 내화물 어휘가 **손상 어휘와 같은 문장**에 있을 때만 붙인다. 코일 균열 항목 본문에
+    # "I.F.B" 가 위치 설명으로 한 번 나온 것만으로 내화물 열화가 2위로 올라와 크리프(정답)를
+    # 밀어낸 사례가 있다.
+    REF_RX = re.compile(
+        r"(내화물|캐스터블|casta?b?le|refractor|세라믹\s*화이버|ceramic\s*fiber|"
+        r"단열\s*벽돌|내화\s*벽돌|(?:fire|insulat\w*)\s*brick|\bI\.?F\.?B\b|\bbrick\b|"
+        r"hearth\s*tile|burner\s*tile|\blining\b|라이닝|"
+        r"(?:내화|castable|refractory)\s*(?:anchor|앵커))", re.I)
+    DAMAGE_RX = re.compile(
+        r"(탈락|처짐|손상|파손|균열|박리|열화|침식|마모|소실|유실|붕괴|이탈|간극|gap|"
+        r"crack|spall|fall|erod|damage|deterior|loss|sag|bulg)", re.I)
+    # 문장 단위로 쪼개는 대신 **내화물 어휘 바로 뒤 구절**(다음 절 경계까지, 최대 60자)과
+    # 바로 앞 25자만 본다. 문장 분리는 "I.F.B", "BTM.", "Max. 70mm" 같은 약어 마침표에
+    # 번번이 깨졌다. 절 경계 = 마침표 뒤에 공백과 글자·불릿이 올 때, 또는 줄바꿈.
+    #   "I.F.B 4개소에서 깊이 Max. 70mm 수준의 처짐"  → 처짐이 구절 안       → REF
+    #   "높이는 BTM I.F.B 에서 위로 180mm 위치임. - Bulging률" → 경계 뒤 Bulging 은 제외 → 아님
+    CLAUSE_END = re.compile(r"\.(?=\s+(?:[-–●□■▪*]|[A-Za-z가-힣]))|\n")
+    if "REF" not in materials:
+        fnd = c.get("findings", "")
+        for m in REF_RX.finditer(fnd):
+            tail = fnd[m.end(): m.end() + 60]
+            b = CLAUSE_END.search(tail)
+            if b:
+                tail = tail[:b.start()]
+            head = fnd[max(0, m.start() - 25): m.start()]
+            if DAMAGE_RX.search(tail) or DAMAGE_RX.search(head):
+                materials.append("REF")
+                break
+    # 다건 문서의 Design Data 재질은 대표 압력부의 것이다. 재질이 **비철·비금속만** 잡혔고
+    # (주철 튜브 APH, 내화물 라이닝) 항목이 케이싱·덕트 같은 판금 외피를 말하면 CS 를 더한다.
+    # 강재가 이미 있거나 재질이 비어 있을 때는 건드리지 않는다 — 넓게 걸었더니 탄소강 전용
+    # 기구(가성 SCC 등)가 SS 튜브 서포트 문서에까지 올라왔고, 재질 공란은 '판단 보류' 로
+    # 두는 편이 맞다(실측: 상위3 13건 후퇴, 배제 2건 신규).
+    # 조건을 주철·비철 **금속**이 잡힌 경우로 한정한다. 내화물(REF)만 잡힌 문서에 CS 를 넣으면
+    # '재질 판단 보류' 였던 것이 '탄소강' 으로 확정돼 300계 전용 기구가 배제된다(실측 1건).
+    # 고온합금(HKHP) 코일 문서의 'Stack' 언급도 코일 재질과 무관하니 제외한다.
+    CAST_OR_NONFERROUS = {"CI", "CU", "A400", "NI", "AL", "TI"}
+    STEEL_HK = {"CS", "LAS", "SS300", "SS400", "DSS", "CMo", "HKHP"}
+    if (set(materials) & CAST_OR_NONFERROUS) and not (set(materials) & STEEL_HK) and re.search(
+            r"(casing|케이싱|\bduct\b|덕트|hood|후드|damper|댐퍼|stack|스택)",
+            c.get("findings", ""), re.I):
+        materials.append("CS")
 
     # 유체가 하나도 안 잡혔을 때만 설비 종류로 추론한다.
     # 'HS Deaerator' 처럼 설비명이 유체를 말해 주는데 Design Data 유체란이

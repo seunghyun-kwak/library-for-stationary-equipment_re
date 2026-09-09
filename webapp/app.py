@@ -644,6 +644,68 @@ def api_equipment_dm(eq_id):
         return jsonify({"available": False, "mechanisms": [], "error": str(e)}), 200
 
 
+def _csv_response(rows, header, filename):
+    """UTF-8 BOM CSV — 엑셀이 한글을 바로 읽도록. 값의 줄바꿈·쉼표는 csv 모듈이 처리한다."""
+    import csv
+    from flask import Response
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(header)
+    for r in rows:
+        w.writerow(r)
+    data = "﻿" + buf.getvalue()
+    return Response(data, mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"})
+
+
+@app.route("/ecms/export.csv")
+def ecms_browse_export():
+    """설비종류별 화면의 현재 필터 결과를 CSV 로 (최대 20,000행)."""
+    if not _BROWSE_OK or not ecms_browse.available():
+        abort(404)
+    a = request.args
+    d = ecms_browse.browse(
+        plant=(a.get("plant") or "").strip() or None,
+        eq_type=(a.get("type") or "").strip() or None,
+        state=(a.get("state") or "").strip() or None,
+        year=(a.get("year") or "").strip() or None,
+        q=(a.get("q") or "").strip() or None,
+        limit=20000)
+    from urllib.parse import quote
+    rows = [(r["date"], r["plant"], r["plant_raw"], r["machine"], r["type"], r["detail"], r["position"],
+             r["item"], r["check_type"], r["plan"], r["state"], r["action"], r["checker"],
+             r["attachments"], "Y" if r["has_text"] else "") for r in d["rows"]]
+    return _csv_response(rows, ["점검일", "공장(팀)", "eCMS 원본 팀", "설비", "종류", "세부", "위치", "점검항목",
+                                "점검유형", "작업구분", "판정", "조치결과", "검사자", "첨부수", "소견본문"],
+                         quote(f"eCMS_점검현황_{d['filters']['plant'] or '전체'}_{d['filters']['type'] or '전체'}.csv"))
+
+
+@app.route("/api/dm-link/<path:dm_id>/export.csv")
+def api_dm_link_export(dm_id):
+    """손상기구 하나의 설비 목록 + eCMS 상태를 CSV 로."""
+    if not _DMLINK_OK or not dm_link.available():
+        abort(404)
+    a = request.args
+    d = dm_link.equipment_for(
+        dm_id, plant=(a.get("plant") or "").strip() or None,
+        status=(a.get("status") or "").strip() or None,
+        source=(a.get("source") or "all").strip(), q=(a.get("q") or "").strip() or None)
+    if not d.get("dm"):
+        abort(404)
+    from urllib.parse import quote
+    rows = []
+    for r in d["rows"]:
+        ec = r["ecms"]
+        rows.append((r["status"], r["machine"], r["plant"], r["type"], r["n_confirmed"], r["n_estimated"],
+                     r["n_docs"], r["first_ncr"], r["last_ncr"], ec["last_date"], ec["last_state"],
+                     ec["last_action"], ec["after_ncr"], ec["n"], r["last_title"],
+                     "; ".join(f"{o['title']} {o['n']}" for o in r["other_dms"])))
+    return _csv_response(rows, ["상태", "설비", "공장(팀)", "종류", "NCR 사건(확정)", "NCR 사건(추정)", "NCR 문서수",
+                                "첫 NCR", "마지막 NCR", "eCMS 마지막 점검", "판정", "조치결과", "NCR 이후 점검수",
+                                "eCMS 총 점검수", "최근 NCR 제목", "다른 손상기구"],
+                         quote(f"손상기구_{d['dm']['id']}_{d['dm']['title']}.csv"))
+
+
 @app.route("/api/ecms/unclassified")
 def api_ecms_unclassified():
     """'미분류(접두어)' 로 남은 것 — equipment_types.py 를 보강할 때 본다."""
