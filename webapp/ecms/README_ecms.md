@@ -153,3 +153,48 @@ BF/BH/BB/SC/AD 는 글자 그대로).
 
 분류는 DB 컬럼이 아니라 **읽을 때** 한다 — 캐시 빌드·갱신 스크립트는 건드리지 않았고, 표를 고치면
 서버 재시작만으로 반영된다. 3만 행 분류는 0.5초.
+
+
+## 성적서 소견 — 왜 12건뿐인가 (2026-09-09 실측)
+
+성적서 본문은 `ai_parse_document` 로 잘 읽힌다. 막히는 건 **경로의 처리량**이다.
+
+| | |
+|---|---|
+| 파싱 | 50건 / 46초 (건당 0.93초, Databricks 병렬) |
+| MCP 쿼리 상한 | 60초 → 1회 약 40건 |
+| 조치필요·이상 | 8,297건 → 호출 약 200회 |
+| 결과 | 전부 대화창으로 들어옴 — 8,297건이면 수백만 자 |
+
+그래서 **전량은 대화형으로 못 한다.** Databricks 안에 테이블로 남기는 배치가 필요하고,
+그건 `IT_REQUEST_ecms.md` 4장으로 요청해 뒀다.
+
+### 지금 할 수 있는 것 — 소수 건 조회
+
+설비 하나나 며칠치처럼 **40건 이하**면 바로 된다. 대상만 join 으로 좁힌다.
+
+```sql
+WITH want AS (
+  SELECT DISTINCT volume_path AS p
+  FROM maintenance.inspection_report.ecms_daily_report
+  WHERE check_state IN ('조치필요','이상') AND volume_path LIKE '%고정장치검사%'
+    AND to_date(check_date) BETWEEN DATE'2026-08-01' AND DATE'2026-08-10'
+),
+src AS (
+  SELECT replace(path,'dbfs:','') AS path, content
+  FROM read_files('/Volumes/bronze/ecms/volume/2026-08-0*/', format => 'binaryFile')
+)
+SELECT concat_ws('~|~',
+  regexp_extract(s.path,'[^/]+$',0),
+  regexp_replace(substr(concat_ws(' ',
+    variant_get(ai_parse_document(s.content),'$.document.elements','array<struct<content:string>>').content
+  ),1,2500),'[\r\n\t]+',' ')
+) AS r
+FROM src s JOIN want w ON s.path = w.p
+```
+
+함정 두 가지:
+- 볼륨 쪽 `path` 에는 **`dbfs:` 접두어**가 붙는다. 떼고 비교해야 join 이 맞는다.
+- `ai_parse_document` 는 **VARIANT** 를 돌려준다. `.` 로 못 파고들고 `variant_get(..., 타입)` 을 써야 한다.
+
+받은 결과는 `report_text/<PDF이름>.txt` 로 저장한 뒤 `import_report_text.py` 로 적재한다.

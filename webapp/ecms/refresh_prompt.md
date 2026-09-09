@@ -10,7 +10,13 @@
 ## 1. 새 행 조회
 
 `htc` 커넥터의 `sql` 도구를 `source="databricks"`, `row_limit=5000` 으로 호출한다.
-`{SINCE}` 자리에 넘겨받은 날짜를 넣는다.
+
+**`{SINCE}` 다음날부터가 아니라 `{SINCE}` 로부터 30일 전부터 받는다.**
+eCMS 는 지난 날짜에 행을 뒤늦게 채워 넣는다. 실제로 2026-08 에 21건이 소급 입력돼
+'최신일 다음날부터' 만 받던 갱신이 그걸 영영 놓치고 있었다.
+같은 날짜는 지우고 다시 넣으므로 겹쳐 받아도 중복되지 않는다.
+
+기간이 열흘을 넘으면 **10일씩 쪼개서** 여러 번 호출한다 (아래 3-2 참고).
 
 ```sql
 SELECT concat_ws('~|~',
@@ -59,12 +65,25 @@ py -3.12 tools\refresh_ecms.py apply tools\extract\incr.json
 
 같은 날짜의 기존 행은 지우고 다시 넣으므로 여러 번 돌려도 중복되지 않는다.
 
-## 4. 보고
+## 4. 검산 — 원본과 월별 건수를 맞춰 본다
+
+반영만 하고 끝내지 말 것. 한 번 더 조회해 월별 합계가 정확히 같은지 본다.
+
+```sql
+SELECT date_format(check_date,'yyyy-MM') AS ym, count(*) AS n
+FROM maintenance.inspection_report.ecms_daily_report
+GROUP BY ym ORDER BY ym
+```
+
+캐시 쪽은 `SELECT substr(check_date,1,7), count(*) FROM ecms_inspections GROUP BY 1`.
+어긋나는 달이 있으면 그 달을 통째로(10일씩 쪼개) 다시 받는다.
+
+## 5. 보고
 
 한 줄로 끝낸다. 예:
 
 ```
-2026-08-29 ~ 2026-08-30 / 231건 반영 / 합계 69,713건 / 최신 점검일 2026-08-30
+2026-08-29 ~ 2026-09-08 / 400건 반영 / 합계 69,903건 / 최신 2026-09-08 / 월별 전 구간 일치
 ```
 
 ---
