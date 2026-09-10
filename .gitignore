@@ -16,3 +16,6 @@ webapp/data/ncr_body.sqlite
 API/*.pdf
 # 인코딩 변환 전 백업
 *.utf8.bak
+
+# FMS 서버 로그
+FMS/fms_server.log

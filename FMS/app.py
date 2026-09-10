@@ -1,0 +1,198 @@
+# -*- coding: utf-8 -*-
+"""FMS — 공무 설비관리시스템 (고정장치 360 통합조회). 별도 서버, 기본 포트 5100.
+
+디자인은 stitch_ (3)/code.html, 데이터는 기존 모듈(adapter.py 참고). 기존 5000 서버와 독립이다.
+    python FMS/app.py [port]
+"""
+from __future__ import annotations
+
+import io
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from flask import Flask, abort, jsonify, render_template, request, send_file
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import adapter as A  # noqa: E402
+
+app = Flask(__name__, template_folder=str(HERE / "templates"), static_folder=str(HERE / "static"))
+app.config["JSON_AS_ASCII"] = False
+
+
+@app.route("/")
+def index():
+    return render_template("fms.html", tag=(request.args.get("tag") or "").strip(),
+                           header=A.header(), default_tag=A.default_tag())
+
+
+# ---------------------------------------------------------------- 헤더·검색
+@app.route("/api/header")
+def api_header():
+    return jsonify(A.header())
+
+
+@app.route("/api/search")
+def api_search():
+    q = (request.args.get("q") or "").strip()
+    if len(q) < 2:
+        return jsonify([])
+    return jsonify(A.search(q))
+
+
+# ---------------------------------------------------------------- 설비 탭
+def _eq_or_404(tag):
+    eq = A.equipment(tag)
+    if not eq:
+        abort(404, f"설비 {tag} 의 이력이 없습니다")
+    return eq
+
+
+@app.route("/api/equipment/<path:tag>")
+def api_equipment(tag):
+    return jsonify(_eq_or_404(tag))
+
+
+@app.route("/api/equipment/<path:tag>/edison")
+def api_edison(tag):
+    return jsonify(A.edison(tag))
+
+
+@app.route("/api/equipment/<path:tag>/ecms")
+def api_ecms(tag):
+    return jsonify(A.ecms_logs(tag, limit=int(request.args.get("limit") or 200)))
+
+
+@app.route("/api/equipment/<path:tag>/ncr")
+def api_ncr(tag):
+    return jsonify(A.ncrs(tag))
+
+
+@app.route("/api/equipment/<path:tag>/maps")
+def api_maps(tag):
+    return jsonify(A.maps(tag))
+
+
+@app.route("/api/equipment/<path:tag>/damage")
+def api_damage(tag):
+    return jsonify(A.damage(tag))
+
+
+@app.route("/api/equipment/<path:tag>/rbi")
+def api_rbi(tag):
+    return jsonify(A.rbi(tag))
+
+
+# ---------------------------------------------------------------- 요약창
+@app.route("/api/summary/<kind>")
+def api_summary(kind):
+    fn = {"equipment": A.summary_equipment, "task": A.summary_task, "ai": A.summary_ai}.get(kind)
+    if not fn:
+        abort(404)
+    return jsonify(fn())
+
+
+# ---------------------------------------------------------------- 쓰기 (업무흐름 DB)
+@app.route("/api/ecms/log", methods=["POST"])
+def api_ecms_log():
+    p = request.get_json(silent=True) or {}
+    if not p.get("eq_id") or not (p.get("finding") or "").strip():
+        return jsonify({"error": "설비와 검사내용은 필수입니다."}), 400
+    try:
+        return jsonify({"ok": True, **A.add_field_log(p),
+                        "note": "업무흐름 DB(inspection.db)에 검사결과로 저장했습니다. 사내 eCMS 원본에는 쓰지 않습니다."})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/maps/report", methods=["POST"])
+def api_maps_report():
+    p = request.get_json(silent=True) or {}
+    if not p.get("eq_id"):
+        return jsonify({"error": "설비는 필수입니다."}), 400
+    try:
+        return jsonify({"ok": True, **A.add_report_record(p),
+                        "note": "보고서 기록을 업무흐름 DB에 남겼습니다. MAPS 원본 시스템에는 쓰지 않습니다."})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/ncr/draft", methods=["POST"])
+def api_ncr_draft():
+    p = request.get_json(silent=True) or {}
+    if not (p.get("finding") or "").strip():
+        return jsonify({"error": "검사 소견(문제점)을 입력하세요."}), 400
+    try:
+        return jsonify(A.ncr_draft(p))
+    except Exception as e:
+        return jsonify({"error": f"초안 생성 실패: {e}"}), 500
+
+
+@app.route("/api/ncr/issue", methods=["POST"])
+def api_ncr_issue():
+    p = request.get_json(silent=True) or {}
+    if not p.get("eq_id") or not (p.get("title") or "").strip():
+        return jsonify({"error": "설비와 제목은 필수입니다."}), 400
+    try:
+        nid = A.issue_ncr({k: p.get(k) for k in
+                           ("eq_id", "eq_name", "plant", "title", "urgency", "dm_id", "dm_name", "codes",
+                            "issue_date", "owner", "sections", "result_id") if p.get(k) not in (None, "")})
+        return jsonify({"ok": True, "id": nid})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ---------------------------------------------------------------- 파일
+@app.route("/edison/<path:filename>")
+def edison_file(filename):
+    f = (A.EDISON_DIR / filename).resolve()
+    if not str(f).startswith(str(A.EDISON_DIR.resolve())) or not f.exists():
+        abort(404)
+    return send_file(str(f))
+
+
+@app.route("/open")
+def open_file():
+    """MAPS·NCR 첨부를 이 PC 의 탐색기로 연다 (서버가 사용자 PC 에서 도는 전제)."""
+    sa = A.MOD.get("search_all")
+    if not sa:
+        return jsonify({"error": "통합검색 모듈 없음"}), 400
+    full = sa.open_path(request.args.get("source", ""), request.args.get("path", ""))
+    if not full:
+        return jsonify({"error": "파일을 찾을 수 없습니다"}), 404
+    subprocess.Popen(["explorer", full])
+    return jsonify({"ok": True})
+
+
+@app.route("/api/status")
+def api_status():
+    return jsonify({"modules": {k: bool(v) for k, v in A.MOD.items() if not k.endswith("_err")},
+                    "errors": {k: v for k, v in A.MOD.items() if k.endswith("_err") and v},
+                    "status": A.status_map()})
+
+
+def _warm_up():
+    """NCR 아카이브 스캔(공유폴더)은 첫 호출에 30초쯤 걸린다. 기동 직후 백그라운드로 미리 돈다."""
+    try:
+        no = A.MOD.get("ncr_open")
+        if no and no.available():
+            no.scan_cached()
+        dl = A.MOD.get("dm_link")
+        if dl and dl.available():
+            dl.mechanisms()
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    import threading
+    threading.Thread(target=_warm_up, daemon=True).start()
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 5100
+    try:
+        from waitress import serve
+        print(f"FMS server: http://localhost:{port}")
+        serve(app, host="0.0.0.0", port=port, threads=8)
+    except ImportError:
+        app.run(host="0.0.0.0", port=port, debug=False)

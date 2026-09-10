@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>FMS · 고정장치 360 통합조회</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}}
+  ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-thumb{background:#c6c6cd;border-radius:4px}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;vertical-align:middle}
+  body{font-family:Inter,"Malgun Gothic","맑은 고딕",system-ui,sans-serif}
+  .mono{font-family:Consolas,"D2Coding",monospace}
+  .hidden{display:none!important}
+  .card-h{display:flex;align-items:center;justify-content:space-between}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .b-bad{background:#ffdad6;color:#93000a}.b-warn{background:#ffddb8;color:#653e00}.b-ok{background:#cce5ff;color:#004b73}.b-etc{background:#e5eeff;color:#45464d}.b-none{background:#eff4ff;color:#76777d}
+  .src-c{background:#e9fbe9;color:#1e8c3a}.src-e{background:#fff8e1;color:#8a6500}
+  .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(33,49,69,.6);backdrop-filter:blur(4px)}
+  .modal>div{max-height:92vh;overflow:auto}
+  .sugg{position:absolute;top:100%;left:0;right:0;z-index:70;background:#fff;border:1px solid #c6c6cd;border-radius:8px;margin-top:4px;max-height:340px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .sugg div{padding:7px 12px;cursor:pointer;font-size:12.5px;display:flex;gap:10px;align-items:center}
+  .sugg div:hover{background:#eff4ff}
+  .tabbtn.on{background:#fff;color:#0b1c30;box-shadow:0 1px 2px rgba(0,0,0,.08);border:1px solid rgba(198,198,205,.4)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+  .kv dt{color:#76777d}.kv dd{color:#0b1c30;font-weight:600;margin:0}
+  input,select,textarea{font:inherit}
+  .fld{width:100%;padding:7px 10px;border:1px solid #c6c6cd;border-radius:6px;font-size:13px;background:#fff}
+  .fld:focus{outline:none;border-color:#006398;box-shadow:0 0 0 2px rgba(0,99,152,.15)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:#213145;color:#eaf1ff;padding:10px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .dot{width:6px;height:6px;border-radius:9999px;display:inline-block}
+</style>
+<script src="/static/vendor/tailwind.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s)"></script>
+<script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { 'colors': { 'on-secondary-container': '#00476e', 'on-surface-variant': '#45464d', 'surface-container': '#e5eeff', 'on-tertiary-fixed': '#2a1700', 'on-error-container': '#93000a', 'inverse-surface': '#213145', 'on-secondary': '#ffffff', 'surface-bright': '#f8f9ff', 'inverse-on-surface': '#eaf1ff', 'secondary-fixed-dim': '#93ccff', 'on-primary': '#ffffff', 'tertiary-fixed-dim': '#ffb95f', 'surface-container-lowest': '#ffffff', 'background': '#f8f9ff', 'primary': '#000000', 'on-background': '#0b1c30', 'on-primary-fixed-variant': '#3f465c', 'on-secondary-fixed': '#001d31', 'surface-container-high': '#dce9ff', 'tertiary': '#000000', 'outline-variant': '#c6c6cd', 'primary-fixed-dim': '#bec6e0', 'secondary-container': '#5bb8fe', 'surface-container-highest': '#d3e4fe', 'on-error': '#ffffff', 'on-secondary-fixed-variant': '#004b73', 'outline': '#76777d', 'on-surface': '#0b1c30', 'secondary-fixed': '#cce5ff', 'surface-dim': '#cbdbf5', 'inverse-primary': '#bec6e0', 'primary-fixed': '#dae2fd', 'surface-container-low': '#eff4ff', 'on-primary-container': '#7c839b', 'on-primary-fixed': '#131b2e', 'tertiary-fixed': '#ffddb8', 'primary-container': '#131b2e', 'secondary': '#006398', 'error': '#ba1a1a', 'surface-tint': '#565e74', 'error-container': '#ffdad6', 'on-tertiary-fixed-variant': '#653e00', 'on-tertiary-container': '#b87500', 'surface-variant': '#d3e4fe', 'on-tertiary': '#ffffff', 'surface': '#f8f9ff', 'tertiary-container': '#2a1700' }, 'borderRadius': { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }, 'spacing': { 'unit-base': '1rem', 'unit-lg': '1.5rem', 'margin-screen': '1.5rem', 'unit-xs': '0.25rem', 'gutter-standard': '1rem', 'gutter-compact': '0.5rem', 'unit-md': '0.75rem', 'unit-xl': '2rem', 'unit-2xl': '3rem', 'unit-2xs': '0.125rem', 'unit-sm': '0.5rem' }, 'fontSize': { 'body-md': ['14px', { 'lineHeight': '20px' }], 'body-sm': ['12px', { 'lineHeight': '16px' }], 'label-sm': ['11px', { 'lineHeight': '14px', 'fontWeight': '600' }], 'label-md': ['12px', { 'lineHeight': '16px', 'fontWeight': '600' }], 'headline-sm': ['16px', { 'lineHeight': '24px', 'fontWeight': '600' }], 'body-lg': ['16px', { 'lineHeight': '24px' }] } } } };</script>
+</head>
+<body class="bg-background text-on-surface" data-default-tag="{{ default_tag }}" data-tag="{{ tag }}">
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
+<div class="w-full px-margin-screen flex flex-col bg-surface-container-lowest border-b border-outline-variant/30">
+  <div class="flex items-center justify-between h-14 gap-unit-base">
+    <div class="flex items-center gap-unit-md">
+      <a href="/" class="flex items-center gap-unit-xs">
+        <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">hub</span></div>
+        <div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="text-body-lg font-bold tracking-tight">FMS</span><span class="text-[11px] mono text-outline px-unit-xs py-0.5 bg-surface-container rounded">{{ header.version }}</span></div><span class="text-[11px] text-on-surface-variant">공무 설비관리시스템</span></div>
+      </a>
+      <div class="h-5 w-[1px] bg-outline-variant/40 mx-unit-xs hidden md:block"></div>
+      <div class="hidden md:flex items-center gap-1.5 px-unit-sm py-1 bg-surface-container-low rounded mono text-[12px] text-on-surface-variant font-medium"><span class="w-2 h-2 rounded-full bg-secondary"></span>
+        <select id="plantSel" class="bg-transparent outline-none text-[12px]"><option value="">전체 공장</option>{% for p in header.plants %}<option value="{{ p }}" {% if p == header.default_plant %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="flex-1 max-w-lg mx-unit-md"><div class="relative flex items-center">
+      <span class="material-symbols-outlined absolute left-unit-sm text-outline text-[18px]">search</span>
+      <input id="q" autocomplete="off" class="w-full pl-9 pr-unit-md py-1.5 bg-surface-container-low/70 hover:bg-surface-container-low text-on-surface placeholder:text-outline rounded-lg text-body-sm transition-all focus:bg-surface-container-lowest focus:outline-none focus:ring-1 focus:ring-secondary border border-outline-variant/20" placeholder="설비번호 · 라인번호 검색 (예: U1-DA2302A, E1-EA1117A, 3&quot;P92109)" type="text">
+      <div id="sugg" class="sugg hidden"></div></div></div>
+    <div class="flex items-center gap-unit-sm">
+      {% if header.ta %}<div class="hidden xl:flex items-center gap-2 px-unit-sm py-1 bg-surface-container-low rounded-lg text-label-sm"><span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[15px] text-secondary">event_repeat</span>{{ header.ta.label }}</span><span class="mono font-bold {{ 'text-error' if header.ta.d_day <= 60 else 'text-on-surface' }} bg-surface-container px-1 rounded">D{{ '-' if header.ta.d_day >= 0 else '+' }}{{ header.ta.d_day|abs }}</span></div>{% endif %}
+      <div class="flex items-center gap-1.5">
+        <span class="badge {{ 'b-bad' if header.alarms else 'b-etc' }}" title="업무 현황판 대기 알람"><span class="dot {{ 'bg-error' if header.alarms else 'bg-outline' }}"></span>알람 {{ header.alarms }}</span>
+        <span class="badge {{ 'b-warn' if header.ncr_open else 'b-etc' }}" title="업무흐름 미조치 NCR"><span class="dot bg-on-tertiary-fixed-variant"></span>NCR {{ header.ncr_open }}건{% if header.ncr_urgent %} · 긴급 {{ header.ncr_urgent }}{% endif %}</span>
+      </div>
+      <div class="h-5 w-[1px] bg-outline-variant/40 mx-1"></div>
+      <div class="flex items-center gap-unit-xs pl-1"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-semibold text-label-md border border-outline-variant/40">{{ header.user.name[:1] }}</div><div class="hidden md:flex flex-col text-left"><span class="text-[12px] font-semibold leading-tight">{{ header.user.name }} {{ header.user.title }}</span><span class="text-[10px] text-on-surface-variant">{{ header.user.dept }}</span></div></div>
+    </div>
+  </div>
+  <div class="flex items-center justify-between h-11 border-t border-outline-variant/20">
+    <nav class="flex items-center gap-1">
+      <div class="relative group/nav360 z-50">
+        <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-bold bg-primary text-on-primary shadow-sm"><span class="material-symbols-outlined text-[16px]">view_in_ar</span>고정장치 360 통합조회<span class="material-symbols-outlined text-[15px] transition-transform group-hover/nav360:rotate-180">expand_more</span></button>
+        <div class="absolute left-0 top-full pt-1.5 hidden group-hover/nav360:block z-50 w-80"><div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-3 shadow-2xl flex flex-col gap-2.5">
+          <button type="button" onclick="openCat('equipment')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-left"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-secondary text-on-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">layers</span></div><div><div class="text-body-sm font-bold">[설비 현황] 요약창</div><div class="text-[11px] text-on-surface-variant mono" id="navEqSub">eCMS 고정장치 분류 · 공장별 분포</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] mono font-bold bg-surface-container text-secondary">열기</span></button>
+          <button type="button" onclick="openCat('task')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-left"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">assignment_turned_in</span></div><div><div class="text-body-sm font-bold">[업무 현황] 요약창</div><div class="text-[11px] text-on-surface-variant mono">검사계획 · NCR · 알람 · 작업</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] mono font-bold bg-error-container/40 text-error">NCR {{ header.ncr_open }}</span></button>
+          <button type="button" onclick="openCat('ai')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-left"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">smart_toy</span></div><div><div class="text-body-sm font-bold">[분석] 요약창</div><div class="text-[11px] text-on-surface-variant mono">Trouble · 취약설비 · 손상기구</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] mono font-bold bg-surface-container text-secondary">열기</span></button>
+        </div></div>
+      </div>
+      <button type="button" disabled title="추후 연동 예정" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-outline cursor-not-allowed"><span class="material-symbols-outlined text-[16px]">autorenew</span>회전기계 360</button>
+      <button type="button" disabled title="추후 연동 예정" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-outline cursor-not-allowed"><span class="material-symbols-outlined text-[16px]">bolt</span>전기 360</button>
+      <button type="button" disabled title="추후 연동 예정" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-outline cursor-not-allowed"><span class="material-symbols-outlined text-[16px]">sensors</span>계장 360</button>
+    </nav>
+    <div class="flex items-center gap-2 text-[11px] mono text-on-surface-variant" id="sysStatus">
+      {% for k, label in [('ecms','eCMS 캐시'),('maps','MAPS'),('ncr_archive','NCR 아카이브'),('ncr_index','NCR 색인'),('edison','EDISON'),('workflow','업무흐름'),('engine','판정엔진'),('rbi','RBI')] %}
+      <span class="flex items-center gap-1" title="{{ '연결됨' if header.status[k] else '미연동 또는 접근 불가' }}"><span class="dot {{ 'bg-secondary' if header.status[k] else 'bg-outline-variant' }}"></span>{{ label }}</span>{% if not loop.last %}<span class="text-outline-variant">•</span>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="w-full bg-background min-h-screen" style="padding-top:104px">
+<div class="flex flex-col w-full text-body-md">
+
+<div class="w-full px-margin-screen py-2 bg-surface-container-lowest border-b border-outline-variant/30 flex flex-wrap items-center justify-between gap-unit-sm">
+  <div class="flex items-center gap-2 mono text-[12px] text-on-surface-variant" id="crumb"><span class="text-outline">설비를 검색하세요</span></div>
+  <div class="flex items-center gap-unit-sm text-[12px]"><span class="flex items-center gap-1 text-outline mono"><span class="material-symbols-outlined text-[14px] text-secondary">sync</span><span id="synced">—</span></span>
+    <button onclick="window.print()" class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container rounded text-[12px] flex items-center gap-1 border border-outline-variant/40"><span class="material-symbols-outlined text-[15px] text-outline">print</span>종합 출력</button></div>
+</div>
+
+<div id="empty" class="px-margin-screen py-16 text-center text-on-surface-variant hidden"><span class="material-symbols-outlined text-[40px] text-outline">search</span><div class="mt-2">위 검색창에 설비번호를 입력하세요. eCMS 설비 14,984종과 NCR·MAPS 태그를 함께 찾습니다.</div></div>
+
+<div id="eqWrap">
+<!-- SUMMARY STRIP -->
+<section class="w-full px-margin-screen py-unit-base bg-surface-container-low/50 border-b border-outline-variant/30">
+  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-unit-md">
+    <div class="flex items-start gap-3 flex-1 min-w-0 w-full">
+      <div class="w-12 h-12 rounded-lg bg-surface-container-lowest border border-outline-variant/40 flex flex-col items-center justify-center shrink-0 shadow-sm"><span class="material-symbols-outlined text-secondary text-[26px]" id="eqIcon">precision_manufacturing</span><span class="mono text-[9px] font-bold text-outline uppercase" id="eqTypeSmall"></span></div>
+      <div class="flex flex-col flex-1 min-w-0">
+        <div class="flex items-center gap-2.5 flex-wrap"><h1 class="text-[24px] font-bold tracking-tight mono whitespace-nowrap" id="eqTag">—</h1><span class="px-2 py-0.5 rounded text-[12px] font-semibold bg-surface-container border border-outline-variant/30 mono whitespace-nowrap" id="eqName"></span><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container-high text-secondary border border-secondary/20 whitespace-nowrap" id="eqPlant"></span></div>
+        <div class="flex items-center gap-2 mt-1.5 text-[12px] text-on-surface-variant flex-wrap mono" id="eqMeta"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 shrink-0 w-full xl:w-[780px]" id="tiles"></div>
+  </div>
+</section>
+
+<!-- TABS -->
+<section class="w-full px-margin-screen bg-surface-container-lowest border-b border-outline-variant/30">
+  <div class="flex items-center justify-between overflow-x-auto py-2">
+    <div class="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-lg border border-outline-variant/20 shrink-0" id="tabs">
+      <button data-tab="all" class="tabbtn on flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium shrink-0"><span class="material-symbols-outlined text-[16px] text-secondary">grid_view</span>통합 360° 뷰</button>
+      <button data-tab="edison" class="tabbtn flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">description</span>EDISON 도면·스펙<span class="px-1.5 bg-surface-container text-outline rounded text-[10px] mono" id="cntEdison">0</span></button>
+      <button data-tab="ecms" class="tabbtn flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">assignment</span>ECMS 일별일지<span class="px-1.5 bg-surface-container text-outline rounded text-[10px] mono" id="cntEcms">0</span></button>
+      <button data-tab="ncr" class="tabbtn flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[16px] text-error">error_outline</span>NCR 조치현황<span class="px-1.5 bg-error-container/40 text-error rounded text-[10px] mono font-bold" id="cntNcr">0</span></button>
+      <button data-tab="maps" class="tabbtn flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">summarize</span>MAPS 검사보고서<span class="px-1.5 bg-surface-container text-outline rounded text-[10px] mono" id="cntMaps">0</span></button>
+      <button data-tab="rbi" class="tabbtn flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-medium text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">crisis_alert</span>RBI 위험도<span class="px-1.5 bg-surface-container text-outline rounded text-[10px] mono">미연동</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- GRID -->
+<div class="w-full px-margin-screen py-unit-base grid grid-cols-1 xl:grid-cols-12 gap-unit-base">
+  <div class="xl:col-span-5 flex flex-col gap-unit-base" id="colLeft">
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm" data-sec="edison"><div class="card-h pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-secondary text-[20px]">architecture</span><h2 class="text-headline-sm font-bold">EDISON 도면 · 설계정보</h2></div><span class="mono text-[11px] bg-surface-container px-unit-xs py-unit-2xs rounded text-secondary font-semibold" id="edisonBadge"></span></div><div id="edisonBody" class="text-[12px] text-on-surface-variant">불러오는 중…</div></div>
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm border-l-4 border-secondary" data-sec="dm rbi"><div class="card-h pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-secondary text-[20px]">biotech</span><h2 class="text-headline-sm font-bold">Damage Mechanism (API 571)</h2></div><a class="mono text-[11px] bg-secondary text-on-secondary px-unit-xs py-unit-2xs rounded font-bold" href="http://localhost:5000/damage" target="_blank" title="기존 서버의 판정 화면">판정기 열기 ↗</a></div><div id="dmBody" class="text-[12px]">불러오는 중…</div></div>
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm" data-sec="rbi"><div class="card-h pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-outline text-[20px]">schema</span><h2 class="text-headline-sm font-bold">RBI (위험도 평가)</h2></div><span class="mono text-[11px] bg-surface-container text-outline px-2 py-0.5 rounded font-bold">API 581 · 미연동</span></div><div id="rbiBody" class="text-[12px]">불러오는 중…</div></div>
+  </div>
+  <div class="xl:col-span-7 flex flex-col gap-unit-base" id="colRight">
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm" data-sec="ncr"><div class="card-h pb-unit-xs mb-unit-sm bg-error-container/30 -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg flex-wrap gap-2"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-error text-[22px]">gavel</span><h2 class="text-headline-sm font-bold">NCR 현황</h2><span class="mono text-[11px] bg-error text-on-error px-2 py-0.5 rounded font-bold" id="ncrBadge"></span></div><button class="px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-body-sm font-bold flex items-center gap-1.5 shadow-sm" onclick="openNcrModal()"><span class="material-symbols-outlined text-[17px]">edit_note</span>NCR 초안 작성</button></div><div id="ncrBody" class="flex flex-col gap-unit-sm text-[12px]">불러오는 중…</div></div>
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm" data-sec="ecms"><div class="card-h pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-secondary text-[20px]">feed</span><h2 class="text-headline-sm font-bold">ECMS 일별점검</h2><span class="mono text-[11px] text-outline" id="ecmsMeta"></span></div><div class="flex items-center gap-2"><button class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm" onclick="openEcmsModal()"><span class="material-symbols-outlined text-[16px]">note_alt</span>점검일지 작성</button></div></div><div id="ecmsBody" class="text-[12px]">불러오는 중…</div></div>
+    <div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm" data-sec="maps"><div class="card-h pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-secondary text-[20px]">summarize</span><h2 class="text-headline-sm font-bold">MAPS 검사보고서</h2><span class="mono text-[11px] text-outline" id="mapsMeta"></span></div><button class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm" onclick="openMapsModal()"><span class="material-symbols-outlined text-[16px]">note_add</span>검사보고서 기록</button></div><div id="mapsBody" class="text-[12px]">불러오는 중…</div></div>
+  </div>
+</div>
+
+<!-- QUICK DOCK -->
+<div class="sticky bottom-unit-base mx-auto mb-unit-base z-30 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2 rounded-xl shadow-xl border border-outline-variant/40 flex items-center gap-unit-md">
+  <div class="flex items-center gap-2 pr-unit-sm border-r border-outline-variant/30"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="mono text-[12px] font-bold" id="dockTag">Quick Actions</span></div>
+  <div class="flex items-center gap-2">
+    <button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30" onclick="openNcrModal()"><span class="material-symbols-outlined text-[16px] text-secondary">task_alt</span>NCR 초안 작성</button>
+    <button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30" onclick="openEcmsModal()"><span class="material-symbols-outlined text-[16px] text-secondary">note_alt</span>점검일지 작성</button>
+    <button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30" onclick="openMapsModal()"><span class="material-symbols-outlined text-[16px] text-secondary">summarize</span>보고서 기록</button>
+    <a class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30" id="dockOld" href="http://localhost:5000/" target="_blank" title="기존 검사이력 시스템(5000)의 설비 상세"><span class="material-symbols-outlined text-[16px] text-outline">open_in_new</span>기존 상세화면</a>
+  </div>
+</div>
+</div><!-- /eqWrap -->
+</div></main>
+
+<footer class="w-full bg-surface-container-lowest py-unit-base border-t border-outline-variant/20"><div class="w-full px-margin-screen flex items-center justify-between text-on-surface-variant text-body-sm"><div>동력팀 고정기계 검사 · FMS 고정장치 360 통합조회 · API 510/570/571 기준</div><div class="mono text-[11px]">데이터: eCMS 캐시 · NCR 추출본 · MAPS 공유폴더 · API 571 KB · 업무흐름 DB</div></div></footer>
+
+<!-- ═══════════ MODALS ═══════════ -->
+<div id="catModal" class="modal hidden"><div class="relative w-full max-w-4xl bg-surface-container-lowest rounded-xl shadow-2xl mx-4">
+  <div class="flex items-center justify-between p-4 border-b border-outline-variant/30"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center"><span class="material-symbols-outlined" id="catIcon">layers</span></div><div><div class="font-bold text-[15px]" id="catTitle"></div><div class="text-[11px] text-on-surface-variant" id="catSub"></div></div></div>
+    <div class="flex items-center gap-2"><div class="flex items-center gap-1 bg-surface-container-low rounded-lg p-1" id="catTabs"><button data-cat="equipment" class="px-2.5 py-1 rounded-md text-[11px] font-medium">설비 현황</button><button data-cat="task" class="px-2.5 py-1 rounded-md text-[11px] font-medium">업무 현황</button><button data-cat="ai" class="px-2.5 py-1 rounded-md text-[11px] font-medium">분석</button></div><button onclick="closeModal('catModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined">close</span></button></div></div>
+  <div class="p-4 text-[12.5px]" id="catBody">불러오는 중…</div></div></div>
+
+<div id="ncrModal" class="modal hidden"><div class="relative w-full max-w-4xl bg-surface-container-lowest rounded-xl shadow-2xl mx-4">
+  <div class="flex items-center justify-between p-4 border-b border-outline-variant/30"><div><div class="font-bold text-[15px]">NCR 초안 작성 <span class="mono text-[11px] text-outline">2-STEP</span></div><div class="text-[11px] text-on-surface-variant mono" id="ncrModalSub"></div></div>
+    <div class="flex items-center gap-2 text-[12px]"><span id="stepB1" class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-bold">Step 1</span><span>이력 선택</span><span class="material-symbols-outlined text-[16px] text-outline">arrow_forward</span><span id="stepB2" class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">Step 2</span><span>초안 작성</span><button onclick="closeModal('ncrModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center ml-2"><span class="material-symbols-outlined">close</span></button></div></div>
+  <div id="ncrStep1" class="p-4">
+    <div class="flex items-center gap-2 mb-3 border-b border-outline-variant/30"><button class="s1tab px-3 py-1.5 text-[13px] font-bold border-b-2 border-primary" data-s1="ecms">ECMS 점검이력 <span id="s1nEcms" class="mono text-[11px] text-outline"></span></button><button class="s1tab px-3 py-1.5 text-[13px] text-on-surface-variant" data-s1="maps">MAPS 보고서 <span id="s1nMaps" class="mono text-[11px] text-outline"></span></button><button class="s1tab px-3 py-1.5 text-[13px] text-on-surface-variant" data-s1="ncr">기존 NCR <span id="s1nNcr" class="mono text-[11px] text-outline"></span></button><span class="ml-auto badge b-etc" id="selCount">선택 0건</span></div>
+    <div id="s1Body" class="max-h-[46vh] overflow-auto flex flex-col gap-1.5 text-[12px]"></div>
+    <div class="flex items-center justify-between pt-3 mt-3 border-t border-outline-variant/30 text-[11px] text-on-surface-variant"><span><span class="material-symbols-outlined text-[14px] text-secondary">info</span> 선택한 이력은 Step 2 '설비 이력'에 들어가고, 문제점은 가장 최근 조치필요 소견으로 채워집니다.</span><div class="flex gap-2"><button onclick="closeModal('ncrModal')" class="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-[12px]">취소</button><button onclick="ncrGoStep2()" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1">선택 이력으로 초안 <span class="material-symbols-outlined text-[15px]">arrow_forward</span></button></div></div>
+  </div>
+  <div id="ncrStep2" class="p-4 hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
+      <div class="p-3 bg-surface-container-low rounded-lg"><div class="text-[11px] text-on-surface-variant mb-1">설비 · 재질 · 운전조건</div><div class="mono font-semibold" id="n2eq"></div></div>
+      <div class="p-3 bg-surface-container-low rounded-lg"><div class="text-[11px] text-on-surface-variant mb-1">추정 손상기구 (API 571) — 엔진 즉석 판정</div><div id="n2dm" class="font-semibold"></div></div>
+      <div><label class="text-[11px] text-on-surface-variant">검사 구분</label><select id="n2kind" class="fld"><option>PM (예방보전)</option><option>T/A (정기보수)</option><option>BM (사후보전)</option><option>S/D (임시정지)</option></select></div>
+      <div><label class="text-[11px] text-on-surface-variant">시급도</label><select id="n2urg" class="fld"><option>보통</option><option>긴급</option><option>높음</option><option>낮음</option></select></div>
+      <div class="md:col-span-2"><label class="text-[11px] text-on-surface-variant">설비 이력 (선택 이력 자동 연동)</label><textarea id="n2hist" class="fld" rows="2"></textarea></div>
+      <div class="md:col-span-2"><label class="text-[11px] text-on-surface-variant">문제점 (검사 소견) *</label><textarea id="n2finding" class="fld" rows="3"></textarea></div>
+      <div><label class="text-[11px] text-on-surface-variant">부위 / 위치</label><input id="n2part" class="fld"></div>
+      <div><label class="text-[11px] text-on-surface-variant">NDE / 측정 (t_now, t_min 등)</label><input id="n2nde" class="fld" placeholder="예: UT 11.2mm (t_min 10.8)"></div>
+      <div><label class="text-[11px] text-on-surface-variant">작성자</label><input id="n2writer" class="fld" value="{{ header.user.name }}"></div>
+      <div><label class="text-[11px] text-on-surface-variant">유관부서 / 조치 희망일</label><input id="n2dept" class="fld" placeholder="정비1팀 / 2026-10-15"></div>
+    </div>
+    <div id="n2draft" class="mt-3 hidden"><div class="text-[11px] text-on-surface-variant mb-1">생성된 초안 — [문제점] / [원인] / [대책] / [조치결과]  (수정 후 발행)</div><textarea id="n2draftText" class="fld mono" rows="12"></textarea></div>
+    <div class="flex items-center justify-between pt-3 mt-3 border-t border-outline-variant/30 text-[11px]"><button onclick="ncrGoStep1()" class="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-[12px] flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">arrow_back</span>이력 다시 선택</button>
+      <div class="flex gap-2"><button onclick="ncrMakeDraft()" class="px-3 py-1.5 rounded-lg bg-surface-container-high text-[12px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">auto_awesome</span>초안 생성 (API 571·코드 인용)</button><button onclick="ncrIssue()" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">send</span>NCR 발행 (업무흐름 등록)</button></div></div>
+  </div></div></div>
+
+<div id="ecmsModal" class="modal hidden"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl mx-4">
+  <div class="flex items-center justify-between p-4 border-b border-outline-variant/30"><div><div class="font-bold text-[15px]">점검일지 작성</div><div class="text-[11px] text-on-surface-variant">업무흐름 DB에 검사결과로 저장됩니다. 사내 eCMS 원본에는 쓰지 않습니다 — 조치필요·경향관리면 NCR 발행 알람이 자동으로 걸립니다.</div></div><button onclick="closeModal('ecmsModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined">close</span></button></div>
+  <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
+    <div class="p-3 bg-surface-container-low rounded-lg md:col-span-2"><div class="text-[11px] text-on-surface-variant mb-1">설비 (eCMS 연동 정보)</div><div class="mono font-semibold" id="e1eq"></div></div>
+    <div><label class="text-[11px] text-on-surface-variant">검사일자</label><input id="e1date" type="date" class="fld"></div>
+    <div><label class="text-[11px] text-on-surface-variant">작성자</label><input id="e1writer" class="fld" value="{{ header.user.name }}"></div>
+    <div class="md:col-span-2"><label class="text-[11px] text-on-surface-variant">검사방법 (복수 선택)</label><div class="flex flex-wrap gap-1.5 mt-1" id="e1methods">{% for m in ['VT 육안','UT 두께','PAUT','PT','MT','RT','IR 열화상','PEC','가스LEAK','내시경'] %}<label class="px-2.5 py-1 rounded border border-outline-variant/40 cursor-pointer text-[12px] hover:bg-surface-container-low"><input type="checkbox" value="{{ m }}" class="mr-1">{{ m }}</label>{% endfor %}</div></div>
+    <div><label class="text-[11px] text-on-surface-variant">부위</label><input id="e1part" class="fld" placeholder="예: N-3 노즐 용접부"></div>
+    <div><label class="text-[11px] text-on-surface-variant">판정 *</label><select id="e1judge" class="fld"><option>양호</option><option>경향관리</option><option>조치필요</option></select></div>
+    <div class="md:col-span-2"><label class="text-[11px] text-on-surface-variant">검사내용 및 소견 *</label><textarea id="e1finding" class="fld" rows="4"></textarea></div>
+    <div><label class="text-[11px] text-on-surface-variant">실측 두께 t_now (mm)</label><input id="e1tnow" class="fld"></div><div><label class="text-[11px] text-on-surface-variant">최소요구두께 t_min (mm)</label><input id="e1tmin" class="fld"></div>
+  </div>
+  <div class="flex justify-end gap-2 p-4 border-t border-outline-variant/30"><button onclick="closeModal('ecmsModal')" class="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-[12px]">취소</button><button onclick="submitEcmsLog()" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">send</span>점검일지 등록</button></div></div></div>
+
+<div id="mapsModal" class="modal hidden"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl mx-4">
+  <div class="flex items-center justify-between p-4 border-b border-outline-variant/30"><div><div class="font-bold text-[15px]">검사보고서 기록</div><div class="text-[11px] text-on-surface-variant">MAPS 원본 시스템에는 쓰지 않습니다. 보고서 작성 사실·판정·요약을 업무흐름 DB에 남겨 이력 타임라인에 올립니다. 보고서 파일(docx)은 기존 서버의 보고서 작성 화면에서 만듭니다.</div></div><button onclick="closeModal('mapsModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined">close</span></button></div>
+  <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
+    <div class="p-3 bg-surface-container-low rounded-lg md:col-span-2"><div class="text-[11px] text-on-surface-variant mb-1">대상 설비</div><div class="mono font-semibold" id="m1eq"></div></div>
+    <div><label class="text-[11px] text-on-surface-variant">보고서 구분</label><select id="m1kind" class="fld"><option>T/A 전수 개방검사</option><option>OSI 운전 중 검사</option><option>비계획 S/D 긴급점검</option><option>정밀 법정검사</option></select></div>
+    <div><label class="text-[11px] text-on-surface-variant">검사일자</label><input id="m1date" type="date" class="fld"></div>
+    <div class="md:col-span-2"><label class="text-[11px] text-on-surface-variant">주요 검사결과 및 조치 요약 *</label><textarea id="m1summary" class="fld" rows="4"></textarea></div>
+    <div><label class="text-[11px] text-on-surface-variant">종합 판정</label><select id="m1verdict" class="fld"><option>양호</option><option>경향관리</option><option>조치필요</option></select></div>
+    <div><label class="text-[11px] text-on-surface-variant">작성자</label><input id="m1writer" class="fld" value="{{ header.user.name }}"></div>
+  </div>
+  <div class="flex justify-between items-center gap-2 p-4 border-t border-outline-variant/30"><a id="m1oldLink" href="http://localhost:5000/" target="_blank" class="text-[12px] text-secondary underline">기존 서버에서 보고서 양식 채우기 ↗</a><div class="flex gap-2"><button onclick="closeModal('mapsModal')" class="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-[12px]">취소</button><button onclick="submitMapsReport()" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">task</span>기록 등록</button></div></div></div></div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/fms.js"></script>
+</body></html>

@@ -6,6 +6,12 @@
       "runtimeExecutable": "D:/Cowork/System/Python/python.exe",
       "runtimeArgs": ["../webapp/app.py", "5051"],
       "port": 5051
+    },
+    {
+      "name": "fms",
+      "runtimeExecutable": "D:/Cowork/System/Python/python.exe",
+      "runtimeArgs": ["../FMS/app.py", "5101"],
+      "port": 5101
     }
   ]
 }

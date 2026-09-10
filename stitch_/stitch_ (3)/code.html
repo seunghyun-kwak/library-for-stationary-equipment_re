@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="ko" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { 'colors': { 'on-secondary-container': '#00476e', 'on-surface-variant': '#45464d', 'surface-container': '#e5eeff', 'on-tertiary-fixed': '#2a1700', 'on-error-container': '#93000a', 'inverse-surface': '#213145', 'on-secondary': '#ffffff', 'surface-bright': '#f8f9ff', 'inverse-on-surface': '#eaf1ff', 'secondary-fixed-dim': '#93ccff', 'on-primary': '#ffffff', 'tertiary-fixed-dim': '#ffb95f', 'surface-container-lowest': '#ffffff', 'background': '#f8f9ff', 'primary': '#000000', 'on-background': '#0b1c30', 'on-primary-fixed-variant': '#3f465c', 'on-secondary-fixed': '#001d31', 'surface-container-high': '#dce9ff', 'tertiary': '#000000', 'outline-variant': '#c6c6cd', 'primary-fixed-dim': '#bec6e0', 'secondary-container': '#5bb8fe', 'surface-container-highest': '#d3e4fe', 'on-error': '#ffffff', 'on-secondary-fixed-variant': '#004b73', 'outline': '#76777d', 'on-surface': '#0b1c30', 'secondary-fixed': '#cce5ff', 'surface-dim': '#cbdbf5', 'inverse-primary': '#bec6e0', 'primary-fixed': '#dae2fd', 'surface-container-low': '#eff4ff', 'on-primary-container': '#7c839b', 'on-primary-fixed': '#131b2e', 'tertiary-fixed': '#ffddb8', 'primary-container': '#131b2e', 'secondary': '#006398', 'error': '#ba1a1a', 'surface-tint': '#565e74', 'error-container': '#ffdad6', 'on-tertiary-fixed-variant': '#653e00', 'on-tertiary-container': '#b87500', 'surface-variant': '#d3e4fe', 'on-tertiary': '#ffffff', 'surface': '#f8f9ff', 'tertiary-container': '#2a1700' }, 'borderRadius': { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }, 'spacing': { 'unit-base': '1rem', 'unit-lg': '1.5rem', 'margin-screen': '1.5rem', 'unit-xs': '0.25rem', 'gutter-standard': '1rem', 'gutter-compact': '0.5rem', 'unit-md': '0.75rem', 'unit-xl': '2rem', 'unit-2xl': '3rem', 'unit-2xs': '0.125rem', 'unit-sm': '0.5rem' }, 'fontFamily': { 'body-md': ['Inter'], 'body-sm': ['Inter'], 'mono-tag': ['monospace'], 'label-md': ['Inter'], 'display-lg': ['Inter'], 'display-lg-mobile': ['Inter'], 'label-sm': ['Inter'], 'headline-md': ['Inter'], 'body-lg': ['Inter'], 'headline-sm': ['Inter'], 'headline-lg': ['Inter'] }, 'fontSize': { 'body-md': ['14px', { 'lineHeight': '20px', 'letterSpacing': '0em', 'fontWeight': '400' }], 'body-sm': ['12px', { 'lineHeight': '16px', 'letterSpacing': '0.005em', 'fontWeight': '400' }], 'mono-tag': ['12px', { 'lineHeight': '16px', 'letterSpacing': '0.05em', 'fontWeight': '600' }], 'label-md': ['12px', { 'lineHeight': '16px', 'letterSpacing': '0.02em', 'fontWeight': '600' }], 'display-lg': ['32px', { 'lineHeight': '40px', 'letterSpacing': '-0.02em', 'fontWeight': '700' }], 'display-lg-mobile': ['24px', { 'lineHeight': '32px', 'letterSpacing': '-0.01em', 'fontWeight': '700' }], 'label-sm': ['11px', { 'lineHeight': '14px', 'letterSpacing': '0.04em', 'fontWeight': '600' }], 'headline-md': ['20px', { 'lineHeight': '28px', 'letterSpacing': '-0.01em', 'fontWeight': '600' }], 'body-lg': ['16px', { 'lineHeight': '24px', 'letterSpacing': '0em', 'fontWeight': '400' }], 'headline-sm': ['16px', { 'lineHeight': '24px', 'letterSpacing': '-0.005em', 'fontWeight': '600' }], 'headline-lg': ['24px', { 'lineHeight': '32px', 'letterSpacing': '-0.015em', 'fontWeight': '600' }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="w-full px-margin-screen flex flex-col bg-surface-container-lowest border-b border-outline-variant/30"><div class="flex items-center justify-between h-14 gap-unit-base"><div class="flex items-center gap-unit-md"><div class="flex items-center gap-unit-xs"><div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold font-mono-tag text-body-sm"><span class="material-symbols-outlined text-[20px]">hub</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-body-lg font-bold tracking-tight text-on-surface">FMS</span><span class="text-[11px] font-mono-tag text-outline px-unit-xs py-0.5 bg-surface-container rounded">v3.8</span></div><span class="text-[11px] text-on-surface-variant">공무 설비관리시스템</span></div></div><div class="h-5 w-[1px] bg-outline-variant/40 mx-unit-xs hidden md:block"></div><div class="hidden md:flex items-center gap-1.5 px-unit-sm py-1 bg-surface-container-low rounded font-mono-tag text-[12px] text-on-surface-variant font-medium"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="">NCC</span></div></div><div class="flex-1 max-w-lg mx-unit-md"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-unit-sm text-outline text-[18px]">search</span><input class="w-full pl-9 pr-unit-md py-1.5 bg-surface-container-low/70 hover:bg-surface-container-low text-on-surface placeholder:text-outline rounded-lg text-body-sm transition-all focus:bg-surface-container-lowest focus:outline-none focus:ring-1 focus:ring-secondary border border-outline-variant/20" placeholder="기기번호, Tag-ID, 도면번호 통합 검색 (예: E1-DA101M, E-201)" type="text"></div></div><div class="flex items-center gap-unit-sm"><div class="hidden xl:flex items-center gap-2 px-unit-sm py-1 bg-surface-container-low rounded-lg text-label-sm"><span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[15px] text-secondary">event_repeat</span>2026 T/A</span><span class="font-mono-tag font-bold text-error bg-surface-container px-1 rounded">D-42</span></div><div class="flex items-center gap-1.5"><span class="inline-flex items-center gap-1 text-[11px] font-semibold text-error bg-error-container/30 px-2 py-1 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-error"></span>A급 주의 3</span><span class="inline-flex items-center gap-1 text-[11px] font-semibold text-on-tertiary-fixed-variant bg-tertiary-fixed/60 px-2 py-1 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-fixed-variant"></span>NCR 5건</span></div><div class="h-5 w-[1px] bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-unit-xs cursor-pointer pl-1"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-semibold text-label-md border border-outline-variant/40">곽</div><div class="hidden md:flex flex-col text-left"><span class="text-[12px] font-semibold text-on-surface leading-tight">곽승현 프로</span><span class="text-[10px] text-on-surface-variant">설비검사팀 · 엔지니어</span></div><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div></div><div class="flex flex-col border-t border-outline-variant/20"><div class="flex items-center justify-between h-11"><nav class="flex items-center gap-1"><div class="relative group/nav360 z-50"><button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-bold bg-primary text-on-primary shadow-sm hover:bg-primary/90 transition-colors"><span class="material-symbols-outlined text-[16px]">view_in_ar</span><span class="">고정장치 360 통합조회</span><span class="material-symbols-outlined text-[15px] transition-transform group-hover/nav360:rotate-180">expand_more</span></button><div class="absolute left-0 top-full pt-1.5 hidden group-hover/nav360:block z-50 w-80 shadow-2xl"><div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-3 shadow-2xl divide-y divide-outline-variant/20 flex flex-col gap-2.5 backdrop-blur-xl"><div class="flex flex-col gap-1.5"><button type="button" onclick="openNavCategoryModal('equipment')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors text-left group/item"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-secondary text-on-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">layers</span></div><div><div class="text-body-sm font-bold text-on-surface group-hover/item:text-secondary flex items-center gap-1">[설비 현황] 요약창<span class="material-symbols-outlined text-[14px]">open_in_new</span></div><div class="text-[11px] text-on-surface-variant font-mono-tag">전체 142기 고정장치 모니터링</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container text-secondary">열기</span></button><div class="grid grid-cols-2 gap-1 pl-1 text-[11px]"><a href="#" onclick="openNavCategoryModal('equipment')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• 전체 설비 LIST</a><a href="#" onclick="openNavCategoryModal('equipment')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• RBI 위험도</a><a href="#" onclick="openNavCategoryModal('equipment')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• EDISON 도면</a></div></div><div class="pt-2 flex flex-col gap-1.5"><button type="button" onclick="openNavCategoryModal('task')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors text-left group/item"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">assignment_turned_in</span></div><div><div class="text-body-sm font-bold text-on-surface group-hover/item:text-primary flex items-center gap-1">[업무 현황] 요약창<span class="material-symbols-outlined text-[14px]">open_in_new</span></div><div class="text-[11px] text-on-surface-variant font-mono-tag">검사계획 · NCR · 일지 · MAPS</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-error-container/40 text-error">NCR 5건</span></button><div class="grid grid-cols-2 gap-1 pl-1 text-[11px]"><a href="#" onclick="openNavCategoryModal('task')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• 검사계획</a><a href="#" onclick="openNavCategoryModal('task')" class="px-2 py-1 rounded hover:bg-error-container/30 text-error font-medium flex items-center gap-1">• NCR 현황</a><a href="#" onclick="openNavCategoryModal('task')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• ECMS 일지</a><a href="#" onclick="openNavCategoryModal('task')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• MAPS 보고서</a></div></div><div class="pt-2 flex flex-col gap-1.5"><button type="button" onclick="openNavCategoryModal('ai')" class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors text-left group/item"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">smart_toy</span></div><div><div class="text-body-sm font-bold text-on-surface group-hover/item:text-secondary flex items-center gap-1">[AI 분석] 요약창<span class="material-symbols-outlined text-[14px]">open_in_new</span></div><div class="text-[11px] text-on-surface-variant font-mono-tag">Trouble 모니터링 &amp; 취약설비</div></div></div><span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container text-secondary">AI 가동중</span></button><div class="grid grid-cols-2 gap-1 pl-1 text-[11px]"><a href="#" onclick="openNavCategoryModal('ai')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• Trouble 현황</a><a href="#" onclick="openNavCategoryModal('ai')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• 취약설비 분석</a><a href="#" onclick="openNavCategoryModal('ai')" class="px-2 py-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center gap-1">• Damage Mechanism</a></div></div></div></div></div><button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors"><span class="material-symbols-outlined text-[16px] text-outline">autorenew</span><span class="">회전기계 360 통합조회</span></button><button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors"><span class="material-symbols-outlined text-[16px] text-outline">bolt</span><span class="">전기 360 통합조회</span></button><button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors"><span class="material-symbols-outlined text-[16px] text-outline">sensors</span><span class="">계장 360 통합조회</span></button></nav><div class="flex items-center gap-2 text-[11px] font-mono-tag text-on-surface-variant"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>MAPS 정상</span><span class="text-outline-variant">•</span><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>ECMS 정상</span><span class="text-outline-variant">•</span><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>EDISON 정상</span><span class="text-outline-variant">•</span><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>RBI 정상</span></div></div></div></div></header><main class="w-full bg-background min-h-screen" style="padding-top: 146px;"><div class="flex flex-col w-full font-body-md text-on-surface">
+<!-- TOP CONTEXT / BREADCRUMB BAR -->
+<div class="w-full px-margin-screen py-2 bg-surface-container-lowest border-b border-outline-variant/30 flex flex-wrap items-center justify-between gap-unit-sm"><div class="flex items-center gap-2 font-mono-tag text-[12px] text-on-surface-variant"><span class="hover:text-on-surface cursor-pointer text-outline">PLANT-1</span><span class="text-outline-variant">/</span><span class="hover:text-on-surface cursor-pointer text-outline">FRACTIONATION</span><span class="text-outline-variant">/</span><span class="text-on-surface font-bold">E1-DA101M (Quench Tower)</span><span class="bg-surface-container px-2 py-0.5 rounded text-[11px] text-on-surface-variant border border-outline-variant/20">TAG: EQ-NCC1-CL-E1-DA101M</span></div><div class="flex items-center gap-unit-sm text-[12px]"><span class="flex items-center gap-1 text-outline font-mono-tag"><span class="material-symbols-outlined text-[14px] text-secondary">sync</span>2026-09-10 08:30:12 KST</span><div class="h-3.5 w-[1px] bg-outline-variant/40"></div><div class="flex items-center gap-1.5"><button class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded text-[12px] font-medium flex items-center gap-1 border border-outline-variant/40 transition-all"><span class="material-symbols-outlined text-[15px] text-outline">print</span><span class="">종합 출력</span></button></div></div></div>
+<!-- SECTION 1: SUMMARY STRIP -->
+<section class="w-full px-margin-screen py-unit-base bg-surface-container-low/50 border-b border-outline-variant/30"><div class="flex flex-col xl:flex-row xl:items-center justify-between gap-unit-md"><div class="flex items-start gap- unit-md"><div class="w-12 h-12 rounded-lg bg-surface-container-lowest border border-outline-variant/40 flex flex-col items-center justify-center shrink-0 shadow-sm"><span class="material-symbols-outlined text-secondary text-[26px]">propane_tank</span><span class="font-mono-tag text-[9px] font-bold text-outline uppercase tracking-tight">TOWER</span></div><div class="flex flex-col ml-3 min-w-0"><div class="flex items-center gap-2.5 flex-wrap"><h1 class="font-display-lg text-[24px] font-bold text-on-surface tracking-tight font-mono-tag">E1-DA101M</h1><span class="px-2 py-0.5 rounded text-[12px] font-semibold bg-surface-container text-on-surface border border-outline-variant/30 font-mono-tag">Quench Tower</span><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container-high text-secondary border border-secondary/20">NCC</span></div><div class="flex items-center gap-2 mt-1.5 text-[12px] text-on-surface-variant flex-wrap font-mono-tag"><span class="">위험도: <strong class="text-on-surface font-semibold">Category-I High</strong></span><span class="text-outline-variant">•</span><span class="">재질: <strong class="text-on-surface font-semibold">SA-516-70 + SS316L Clad</strong></span><span class="text-outline-variant">•</span><span class="">용량: <strong class="text-on-surface font-semibold">245.8 m³</strong></span><span class="text-outline-variant">•</span><span class="">규격: <strong class="text-on-surface font-semibold">ID 3,400mm × T/T 42,500mm</strong></span></div></div></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 shrink-0"><div class="p-2.5 bg-surface-container-lowest border border-outline-variant/30 rounded-lg min-w-[135px] shadow-sm"><div class="flex items-center justify-between text-[11px] text-outline font-medium"><span class="">API 581 3rd Edition RBI</span><span class="w-2 h-2 rounded-full bg-error"></span></div><div class="mt-1"><div class="font-mono-tag text-[18px] font-bold text-error leading-tight">Grade A</div><div class="text-[11px] font-semibold text-on-surface mt-0.5">고위험군 (PoF 4 × CoF E)</div></div><div class="text-[10px] text-outline font-mono-tag mt-1 pt-1 border-t border-outline-variant/20">CUI / Sulfidation 기구</div></div><div class="p-2.5 bg-surface-container-lowest border border-outline-variant/30 rounded-lg min-w-[135px] shadow-sm"><div class="flex items-center justify-between text-[11px] text-outline font-medium"><span class="">NCR 조치 현황</span><span class="w-2 h-2 rounded-full bg-on-tertiary-fixed-variant"></span></div><div class="mt-1"><div class="font-mono-tag text-[18px] font-bold text-on-surface leading-tight">조치진행 <span class="text-error">1건</span></div><div class="text-[11px] font-semibold text-on-surface mt-0.5">N-3 노즐 국부감육</div></div><div class="text-[10px] text-outline font-mono-tag mt-1 pt-1 border-t border-outline-variant/20">공정안전 심의 승인대기</div></div><div class="p-2.5 bg-surface-container-lowest border border-outline-variant/30 rounded-lg min-w-[135px] shadow-sm"><div class="flex items-center justify-between text-[11px] text-outline font-medium"><span class="">MAPS 정기보수</span><span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span></div><div class="mt-1"><div class="font-mono-tag text-[18px] font-bold text-on-surface leading-tight">2023 T/A</div><div class="text-[11px] font-semibold text-secondary mt-0.5">차기: 2027 춘계 T/A</div></div><div class="text-[10px] text-outline font-mono-tag mt-1 pt-1 border-t border-outline-variant/20">Tray 12-18 전수개방 완료</div></div><div class="p-2.5 bg-surface-container-lowest border border-outline-variant/30 rounded-lg min-w-[135px] shadow-sm"><div class="flex items-center justify-between text-[11px] text-outline font-medium"><span class="">ECMS 최근측정</span><span class="material-symbols-outlined text-[15px] text-outline">update</span></div><div class="mt-1"><div class="font-mono-tag text-[18px] font-bold text-on-surface leading-tight">2026-09-08</div><div class="text-[11px] font-semibold text-error mt-0.5">CML-04 경고점 감지</div></div><div class="text-[10px] text-outline font-mono-tag mt-1 pt-1 border-t border-outline-variant/20">두께 11.2mm (t_min 10.8)</div></div></div></div></section>
+<!-- 5 SYSTEMS TAB NAVIGATION -->
+<section class="w-full px-margin-screen bg-surface-container-lowest border-b border-outline-variant/30"><div class="flex items-center justify-between overflow-x-auto py-2"><div class="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-lg border border-outline-variant/20 shrink-0"><button class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-lowest text-on-surface rounded font-label-md text-[12px] shadow-sm border border-outline-variant/30 shrink-0"><span class="material-symbols-outlined text-[16px] text-secondary">grid_view</span><span class="">통합 360° 뷰</span></button><button class="flex items-center gap-1.5 px-3 py-1 text-on-surface-variant hover:text-on-surface rounded text-[12px] font-medium transition-all shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">description</span><span class="">EDISON 도면·스펙</span><span class="px-1.5 py-0.2 bg-surface-container text-outline rounded text-[10px] font-mono-tag">3</span></button><button class="flex items-center gap-1.5 px-3 py-1 text-on-surface-variant hover:text-on-surface rounded text-[12px] font-medium transition-all shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">assignment</span><span class="">ECMS 일별일지</span><span class="px-1.5 py-0.2 bg-surface-container text-outline rounded text-[10px] font-mono-tag">24</span></button><button class="flex items-center gap-1.5 px-3 py-1 text-on-surface-variant hover:text-on-surface rounded text-[12px] font-medium transition-all shrink-0"><span class="material-symbols-outlined text-[16px] text-error">error_outline</span><span class="">NCR 조치현황</span><span class="px-1.5 py-0.2 bg-error-container/40 text-error rounded text-[10px] font-mono-tag font-bold">1</span></button><button class="flex items-center gap-1.5 px-3 py-1 text-on-surface-variant hover:text-on-surface rounded text-[12px] font-medium transition-all shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">summarize</span><span class="">MAPS 검사보고서</span><span class="px-1.5 py-0.2 bg-surface-container text-outline rounded text-[10px] font-mono-tag">8</span></button><button class="flex items-center gap-1.5 px-3 py-1 text-on-surface-variant hover:text-on-surface rounded text-[12px] font-medium transition-all shrink-0"><span class="material-symbols-outlined text-[16px] text-outline">crisis_alert</span><span class="">RBI 위험도</span><span class="px-1.5 py-0.2 bg-error-container/40 text-error rounded text-[10px] font-mono-tag font-bold">Grade A</span></button></div><div class="hidden xl:flex items-center gap-2 text-[11px] font-mono-tag text-outline shrink-0"></div></div></section>
+<!-- MAIN MULTI-PANE GRID SYSTEM -->
+<div class="w-full px-margin-screen py-unit-base grid grid-cols-1 xl:grid-cols-12 gap-unit-base">
+<!-- LEFT COLUMN: EDISON SPEC + DRAWINGS (5 Cols) -->
+<div class="xl:col-span-5 flex flex-col gap-unit-base">
+<!-- SECTION A: EDISON SPEC CARD -->
+<div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm">
+<div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg">
+<div class="flex items-center gap-unit-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">architecture</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">EDISON</h2>
+</div>
+<span class="font-mono-tag text-mono-tag bg-surface-container px-unit-xs py-unit-2xs rounded text-secondary font-semibold">EDISON-M-E1-DA101M</span>
+</div>
+<!-- Data Grid: Design & Operating Condition -->
+<div class="grid grid-cols-2 gap-unit-sm mb-unit-base">
+<div class="p-unit-sm bg-surface-container-low rounded">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-unit-2xs">설계 조건 (Design Cond.)</span>
+<div class="font-mono-tag text-body-sm text-on-surface">
+<span class="font-bold text-secondary">2.85 MPaG</span> / <span class="font-bold">-30 ~ 135 ℃</span>
+</div>
+<span class="text-[11px] text-outline font-mono-tag">Test Press: 4.28 MPaG (Hydro)</span>
+</div>
+<div class="p-unit-sm bg-surface-container-low rounded">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-unit-2xs">운전 조건 (Operating Cond.)</span>
+<div class="font-mono-tag text-body-sm text-on-surface">
+<span class="font-bold text-on-surface">2.10 MPaG</span> / <span class="font-bold">95.0 ℃</span>
+</div>
+<span class="text-[11px] text-outline font-mono-tag">Fluid: C2 Hydrocarbons (Mix)</span>
+</div>
+</div>
+<!-- Material & Code Specs Table -->
+<div class="bg-surface-container-low rounded p-unit-sm flex flex-col gap-unit-xs mb-unit-base border border-outline-variant/20"><div class="flex items-center justify-between pb-unit-2xs border-b border-outline-variant/20"><div class="flex items-center gap-1 text-label-sm font-label-sm text-on-surface font-bold"><span class="material-symbols-outlined text-[16px] text-secondary">policy</span>관련 법규 및 규정 기술기준</div><span class="font-mono-tag text-[10px] bg-surface-container px-unit-xs py-unit-2xs rounded text-outline font-semibold">COMPLIANCE STATUS: PASS</span></div><div class="flex flex-wrap gap-1.5 mt-unit-xs"><span class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface border border-outline-variant/30 text-[11px] font-medium flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>산업안전보건법 <span class="text-outline font-mono-tag text-[10px]">(PSM 대상)</span></span><span class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface border border-outline-variant/30 text-[11px] font-medium flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>고압가스안전관리법 <span class="text-outline font-mono-tag text-[10px]">(특정설비)</span></span><span class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface border border-outline-variant/30 text-[11px] font-medium flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>에너지이용합리화법 <span class="text-outline font-mono-tag text-[10px]">(검사대상기기)</span></span></div></div>
+<!-- Engineering Drawings Preview & Links -->
+<div>
+<div class="flex items-center justify-between mb-unit-xs">
+<span class="text-label-md font-label-md text-on-surface">연동 설계도면 (EDISON DMS)</span>
+<a class="text-secondary hover:underline font-label-sm text-label-sm flex items-center gap-1" href="#">
+              전체 도면함 열기 <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+<div class="grid grid-cols-3 gap-unit-xs">
+<!-- Drawing Card 1 -->
+<div class="group relative rounded overflow-hidden bg-surface-container-high p-unit-xs cursor-pointer hover:bg-surface-container transition-all">
+<div class="w-full h-20 bg-surface-container-lowest rounded flex items-center justify-center overflow-hidden mb-unit-xs">
+<img class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Technical CAD assembly drawing of petrochemical distillation column showing nozzle orientation and internal trays with engineering dimensions and blue blueprint styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq1ODKKWeMfNIyT6_jyUE20NYC12_cshWhKvPBoWLQHlxogQv8tDyqitg3XeFMsQens-YSdGntJZ-W084OevtVhJi_irxeI5RYCGKbd8mLyX6NJhS7KLc0fplfg6VoBnhN325ezBmTnZQiuNAtXe1-IJN545vPE16BdScTY7VDB1ahAnFjhjr7K3dSe4GrkdCVmIzAR1auO6TSLaI1JX89kIlvjyo_Xt7X_Ew44i0GYwfe8puayastWg">
+</div>
+<div class="font-mono-tag text-[11px] font-bold truncate text-on-surface">DWG-E1-DA101M-01</div>
+<div class="text-[10px] text-on-surface-variant truncate">GA Assembly (Rev.3)</div>
+</div>
+<!-- Drawing Card 2 -->
+<div class="group relative rounded overflow-hidden bg-surface-container-high p-unit-xs cursor-pointer hover:bg-surface-container transition-all">
+<div class="w-full h-20 bg-surface-container-lowest rounded flex items-center justify-center overflow-hidden mb-unit-xs">
+<img class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Mechanical engineering CAD detail drawing showing process nozzle orientation, flange schedules, and weld line details for pressure vessel" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAune7DX6WAG9VlHpbF7ca_Wx5yGVndHccQ4OdMOT6JakwWWlNH0OWGkgrFSv_CrwEEeYPLtXi5ZyR_TIvlSnqYm_5qSlO8q7n5CGH2v0mB2mz6pdKewFYvc81pkyWN4Oh6oP26bwm_wCcLSIrqwvpEe5VzTGCLZpehQJY55v6GdkGQ0S91lhwqK63KgYNMR3umLLYzPZT3ZkYfFbR7FbQhfIGtXagMPg3YmpRMtwbDAOE9WH1HyieKdw">
+</div>
+<div class="font-mono-tag text-[11px] font-bold truncate text-on-surface">DWG-E1-DA101M-04</div>
+<div class="text-[10px] text-on-surface-variant truncate">Nozzle Orientation (N1-N12)</div>
+</div>
+<!-- Drawing Card 3 -->
+<div class="group relative rounded overflow-hidden bg-surface-container-high p-unit-xs cursor-pointer hover:bg-surface-container transition-all">
+<div class="w-full h-20 bg-surface-container-lowest rounded flex items-center justify-center overflow-hidden mb-unit-xs">
+<img class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Piping and Instrumentation Diagram PID schematic for petrochemical fractionation system showing bypass valves, pressure relief valves, and instrumentation loops" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWH8xfFZhMYUHg_CQRp1x7sZiRc0PZczKFhd_DzNJqAkOos97KbBk1eYxqllRIuFMyqY-vDxXiqzemPWkpIgGbyGhekTUAgDJSTyLdQJB1sai9CTSXCjCWLSAFbZ64IQ6qrbOStJfVP2vb2fP42zR0bvsmXGjZfEspxuA62eBEiy_Iv3QRsQ4ivnqT2bp9gh42XfjQ8_MGMTMdEF-tfe3G5aV19T8O1TJc6awcxjexwkNBiGa3uYTNAw">
+</div>
+<div class="font-mono-tag text-[11px] font-bold truncate text-on-surface">PID-NCC-101</div>
+<div class="text-[10px] text-on-surface-variant truncate">Fractionation P&amp;ID</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION B: API 581 RBI RISK ASSESSMENT CARD -->
+<div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm border-l-4 border-secondary"><div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-secondary text-[20px]">biotech</span><h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Damage Mechanism</h2></div><span class="font-mono-tag text-mono-tag bg-secondary text-on-secondary px-unit-xs py-unit-2xs rounded font-bold">EDISON-M-E1-DA101M</span></div><div class="flex flex-col gap-unit-sm"><div class="grid grid-cols-1 md:grid-cols-2 gap-unit-xs"><div class="p-unit-sm bg-surface-container-high/50 rounded flex flex-col justify-between border-l-2 border-error"><div class="flex items-center justify-between gap-2 mb-1"><span class="font-mono-tag text-[11px] bg-error-container text-on-error-container px-2 py-0.5 rounded font-bold shrink-0">1순위 유력</span><span class="font-mono-tag text-error font-bold text-[12px] shrink-0 bg-surface-container-lowest px-1.5 py-0.5 rounded border border-outline-variant/30">신뢰도 88% (높음)</span></div><div class="font-bold text-on-surface text-body-md mt-1">Sulfidation (황화부식)</div><p class="text-[11px] text-on-surface-variant leading-snug mt-1">고온 황 화합물 환경 하부 Reboiler 순환부 Clad 경계면 감육 가속. 현장 초음파 계측 소견과 100% 일치.</p><div class="mt-unit-2xs text-[10px] text-outline font-mono-tag">Hard Gate: 임계온도 및 재질(Carbon Steel) 부합</div></div><div class="p-unit-sm bg-surface-container-low rounded flex flex-col justify-between border-l-2 border-secondary"><div class="flex items-center justify-between gap-2 mb-1"><span class="font-mono-tag text-[11px] bg-surface-container text-on-surface px-2 py-0.5 rounded font-semibold shrink-0">2순위 가능</span><span class="font-mono-tag text-secondary font-bold text-[12px] shrink-0 bg-surface-container-lowest px-1.5 py-0.5 rounded border border-outline-variant/30">신뢰도 74% (보통)</span></div><div class="font-bold text-on-surface text-body-md mt-1">Wet H₂S Damage / HIC</div><p class="text-[11px] text-on-surface-variant leading-snug mt-1">산성수 응축 및 수소 침투로 인한 미세 라미네이션 유발 가능성. UT 에코 다중 반사 징후 부합.</p><div class="mt-unit-2xs text-[10px] text-outline font-mono-tag">배제기구: 염화물 응력부식균열(Cl-SCC) 배제됨</div></div></div><div class="flex flex-col gap-2 pt-unit-xs border-t border-surface-container"><div class="flex items-start gap-1.5 w-full text-[11px] text-on-surface-variant bg-surface-container-low/70 p-2 rounded"><span class="material-symbols-outlined text-[15px] text-error shrink-0 mt-0.5">error</span><span class="font-normal leading-snug"><b class="text-on-surface font-semibold">주요 관리 Point:</b> Clad 경계부 고온 <b class="text-error font-semibold">Sulfidation</b> 부식 속도 추적 및 <b class="text-secondary font-semibold">N-3 노즐 국부 감육</b> 집중 모니터링</span></div><div class="flex items-center justify-end shrink-0"><button class="px-3 py-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container rounded border border-outline-variant/40 font-label-sm text-[12px] font-medium flex items-center gap-1.5 shadow-sm transition-all" title="Damage Mechanism 상세 분석 및 손상기구 판정기 페이지로 이동"><span class="material-symbols-outlined text-[15px] text-secondary">open_in_new</span><span class="">Damage Mechanism 상세보기</span></button></div></div></div></div><div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm">
+<div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-error-container/40 -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg">
+<div class="flex items-center gap-unit-xs">
+<span class="material-symbols-outlined text-error text-[20px]">schema</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">RBI (위험도 평가)</h2>
+</div>
+<div class="flex items-center gap-2"><span class="font-mono-tag text-mono-tag bg-error text-on-error px-2 py-0.5 rounded font-bold shadow-sm">API 581 3rd Edition</span></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-unit-base items-center">
+<!-- 5x5 Matrix Visual (SVG) -->
+<div class="md:col-span-6 flex flex-col items-center">
+<div class="w-full flex items-center justify-between text-label-sm font-label-sm text-outline mb-1">
+<span class="">결과영향등급 (CoF: A-E) →</span>
+</div>
+<!-- Inline 5x5 SVG Risk Matrix -->
+<div class="w-full max-w-[240px] aspect-square bg-surface-container rounded p-unit-xs">
+<svg class="w-full h-full" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg">
+<!-- 5x5 Grid Cells with API 581 color zoning -->
+<!-- Row 5 (PoF 5) -->
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="5" y="5"></rect>
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="53" y="5"></rect>
+<rect fill="#f87171" height="46" rx="2" width="46" x="101" y="5"></rect>
+<rect fill="#ef4444" height="46" rx="2" width="46" x="149" y="5"></rect>
+<rect fill="#b91c1c" height="46" rx="2" width="46" x="197" y="5"></rect>
+<!-- Row 4 (PoF 4) - Target Row -->
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="5" y="53"></rect>
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="53" y="53"></rect>
+<rect fill="#f87171" height="46" rx="2" width="46" x="101" y="53"></rect>
+<rect fill="#ef4444" height="46" rx="2" width="46" x="149" y="53"></rect>
+<!-- Marked Spot: PoF 4, CoF E -->
+<rect fill="#b91c1c" height="46" rx="2" stroke="#0b1c30" stroke-width="3" width="46" x="197" y="53"></rect>
+<circle cx="220" cy="76" fill="#ffffff" r="10"></circle>
+<circle cx="220" cy="76" fill="#b91c1c" r="6"></circle>
+<text fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle" x="220" y="80">★</text>
+<!-- Row 3 (PoF 3) -->
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="5" y="101"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="53" y="101"></rect>
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="101" y="101"></rect>
+<rect fill="#f87171" height="46" rx="2" width="46" x="149" y="101"></rect>
+<rect fill="#ef4444" height="46" rx="2" width="46" x="197" y="101"></rect>
+<!-- Row 2 (PoF 2) -->
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="5" y="149"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="53" y="149"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="101" y="149"></rect>
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="149" y="149"></rect>
+<rect fill="#f87171" height="46" rx="2" width="46" x="197" y="149"></rect>
+<!-- Row 1 (PoF 1) -->
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="5" y="197"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="53" y="197"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="101" y="197"></rect>
+<rect fill="#a7f3d0" height="46" rx="2" width="46" x="149" y="197"></rect>
+<rect fill="#fcd34d" height="46" rx="2" width="46" x="197" y="197"></rect>
+</svg>
+</div>
+<div class="text-[11px] font-mono-tag text-on-surface-variant mt-1 text-center">
+              Current Position: <span class="font-bold text-error">PoF Category 4 × CoF Category E (Grade A)</span>
+</div>
+</div>
+<!-- Parameter Diagnostics -->
+<div class="md:col-span-6 flex flex-col gap-unit-xs">
+<div class="p-unit-xs bg-surface-container rounded">
+<span class="text-label-sm font-label-sm text-on-surface-variant">손상확률 (PoF - Category 4)</span>
+<div class="font-mono-tag text-body-sm font-bold text-error">고손상 확률 (0.012 flt/yr)</div>
+<p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">
+                원인: 보온재하부식(CUI) 취약 노즐구간 및 H₂S 산성가스에 의한 내부 Sulfidation 복합 작용
+              </p>
+</div>
+<div class="p-unit-xs bg-surface-container rounded">
+<span class="text-label-sm font-label-sm text-on-surface-variant">결과영향도 (CoF - Category E)</span>
+<div class="font-mono-tag text-body-sm font-bold text-error">최고 등급 재앙 영향 (&gt; 10,000 m²)</div>
+<p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">
+                원인: 고압 가연성 탄화수소(C2) 다량 보유 및 공정 밀집 구역에 따른 누출 시 VCE/Flash Fire 폭발 위험
+              </p>
+</div>
+<div class="p-unit-xs bg-surface-container-high rounded flex flex-col gap-unit-2xs">
+<span class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">timer</span>
+                API 581 권고 검사주기
+              </span>
+<div class="font-body-sm text-body-sm text-on-surface font-semibold">차기 검사: <span class="text-error font-mono-tag">24개월 이내 (2026 추계 S/D 권고)</span></div>
+<div class="text-[11px] text-on-surface-variant">
+                권고 NDT 기법: 위상배열초음파탐상(PAUT) 전수 및 TOFD 용접선 검사
+              </div>
+</div>
+<button class="w-full py-unit-xs bg-surface-container-highest hover:bg-surface-container text-on-surface font-label-sm text-label-sm rounded flex items-center justify-center gap-1 transition-all">
+<span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
+<span class="">API 581 변수 시뮬레이션 및 재평가</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: ECMS DAILY LOGS + NCR ACTION PLAN + MAPS REPORTS (7 Cols) -->
+<div class="xl:col-span-7 flex flex-col gap-unit-base">
+<!-- SECTION D: NCR ACTION PLAN (CRITICAL CALLOUT) -->
+<div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm"><div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-error-container/30 -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg flex-wrap gap-2"><div class="flex items-center gap-unit-xs"><span class="material-symbols-outlined text-error text-[22px]">gavel</span><div class="flex items-center gap-2"><h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">NCR 현황</h2><span class="font-mono-tag text-mono-tag bg-error text-on-error px-2 py-0.5 rounded font-bold">진행 3건</span></div></div><div class="flex items-center gap-2"><button class="px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-body-sm font-bold flex items-center gap-1.5 shadow-sm transition-all" onclick="openNcrModalStep1()" type="button"><span class="material-symbols-outlined text-[17px]">edit_note</span><span class="">NCR 초안 작성</span></button></div></div><div class="flex flex-col gap-unit-sm"><div class="group bg-surface-container-low/70 hover:bg-surface-container-low rounded-lg border border-outline-variant/40 p-unit-sm transition-all cursor-pointer"><div class="flex items-center justify-between gap-2 flex-wrap mb-unit-xs"><div class="flex items-center gap-2"><span class="font-mono-tag text-[13px] font-bold text-error bg-error-container/40 px-2 py-0.5 rounded">NCR-2026-0104</span><span class="font-semibold text-on-surface text-body-sm">N-3 노즐 국부감육 (용접선 인접부)</span><span class="bg-error text-on-error text-[11px] font-mono-tag font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">priority_high</span>진짜 미결</span></div><div class="flex items-center gap-2 font-mono-tag text-[11px] text-on-surface-variant"><span class="">발행: 2026-09-08</span><span class="text-error font-bold">D-42 (2026 춘계 T/A)</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="mb-unit-sm bg-surface-container p-unit-xs rounded hidden group-hover:block transition-all"><div class="flex items-center justify-between text-label-sm mb-unit-2xs text-on-surface-variant flex-wrap gap-1"><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 1. 조치필요 등록</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 2. NCR 발행</span><span class="text-error font-bold flex items-center gap-1 animate-pulse"><span class="material-symbols-outlined text-[13px]">pending</span> 3. 생산/정비 확인 및 협의</span><span class="text-outline">4. 작업진행</span><span class="text-outline">5. 결과확인</span></div><div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden flex"><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[25%]"></div><div class="bg-error h-full w-[15%]"></div><div class="bg-outline-variant h-full w-[35%] opacity-30"></div></div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-unit-xs mb-unit-xs hidden group-hover:grid transition-all"><div class="p-unit-xs bg-surface-container-lowest rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-error font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">priority_high</span> 문제점</div><p class="text-[12px] text-on-surface leading-tight">N-3 노즐 용접부 국부 감육 및 초음파 에코 이상 계측.</p><div class="mt-1 font-mono-tag text-[11px] text-outline">공칭 16.0mm → <span class="text-error font-bold">실측 11.2mm</span> (t_min 10.8mm)</div></div><div class="p-unit-xs bg-surface-container-lowest rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-on-tertiary-container font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">search_insights</span> 원인분석 (API 571)</div><p class="text-[12px] text-on-surface leading-tight">Sulfidation(§3.58) 및 하부 순환부 유속집중 침식-부식 복합작용.</p><div class="mt-1 font-mono-tag text-[11px] text-outline">감손속도: <span class="text-error font-bold">0.82 mm/yr</span> (기준 5.4배)</div></div><div class="p-unit-xs bg-surface-container-lowest rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-secondary font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">build_circle</span> 보수대책 (Action Plan)</div><p class="text-[12px] text-on-surface leading-tight">2026 T/A N-3 Spool 일체 교체(WPS-502) 및 Clad 오버레이 육성.</p><div class="mt-1 font-mono-tag text-[11px] text-secondary font-semibold">100% PAUT/RT 전수검사 필수</div></div></div><div class="flex items-center justify-between pt-unit-2xs border-t border-outline-variant/20 text-[11px] font-mono-tag hidden group-hover:flex transition-all"><span class="text-on-surface-variant">발의: 곽승현 프로 (설비검사팀) | 2026-09-08 17:40</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-highest hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">description</span><span class="">NCR 원문</span></button><button class="px-2 py-0.5 bg-primary hover:bg-primary-container text-on-primary rounded text-[11px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">send</span><span class="">대책 심의 승인요청</span></button></div></div></div><div class="group bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 p-unit-sm transition-all cursor-pointer shadow-sm"><div class="flex items-center justify-between gap-2 flex-wrap mb-unit-xs"><div class="flex items-center gap-2"><span class="font-mono-tag text-[13px] font-bold text-secondary bg-surface-container-high px-2 py-0.5 rounded">NCR-2026-0082</span><span class="font-semibold text-on-surface text-body-sm">Clad 라이닝 박리 징후 (Tray 14-16 구역)</span><span class="bg-surface-container text-on-surface text-[11px] font-mono-tag font-semibold px-2 py-0.5 rounded-full">협의대기</span></div><div class="flex items-center gap-2 font-mono-tag text-[11px] text-on-surface-variant"><span class="">발행: 2026-05-12</span><span class="text-secondary font-semibold">정비부서 일정 확정 대기</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="mb-unit-sm bg-surface-container-low p-unit-xs rounded hidden group-hover:block transition-all"><div class="flex items-center justify-between text-label-sm mb-unit-2xs text-on-surface-variant flex-wrap gap-1"><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 1. 조치필요 등록</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 2. NCR 발행</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 3. 협의 완료</span><span class="text-error font-bold flex items-center gap-1 animate-pulse"><span class="material-symbols-outlined text-[13px]">pending</span> 4. 정비일정 확정</span><span class="text-outline">5. 결과확인</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden flex"><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[25%]"></div><div class="bg-error h-full w-[10%]"></div><div class="bg-outline-variant h-full w-[15%] opacity-30"></div></div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-unit-xs mb-unit-xs hidden group-hover:grid transition-all"><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-error font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">priority_high</span> 문제점</div><p class="text-[12px] text-on-surface leading-tight">열화상 및 RT 스캔 결과 하부 Shell 내벽 Clad 경계부 65mm 직경 박리 의심.</p><div class="mt-1 font-mono-tag text-[11px] text-outline">위치: Tray 14단 하부 Clad 용접선</div></div><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-on-tertiary-container font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">search_insights</span> 원인분석 (API 571)</div><p class="text-[12px] text-on-surface leading-tight">Wet H₂S 수소 침투 및 운전 열응력 사이클링에 의한 Clad-모재 계면 박리(HIC).</p><div class="mt-1 font-mono-tag text-[11px] text-secondary font-semibold">재발 위험도: [보통 레벨 1]</div></div><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-secondary font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">build_circle</span> 보수대책 (Action Plan)</div><p class="text-[12px] text-on-surface leading-tight">차기 기회정비 시 결함부 치핑 후 SS316L 오버레이 육성용접 및 PT 탐상.</p><div class="mt-1 font-mono-tag text-[11px] text-on-surface font-semibold">적용절차: WPS-502 Rev.2</div></div></div><div class="flex items-center justify-between pt-unit-2xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">발의: 김진단 주임 (설비검사팀) | 2026-05-12 11:30</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">description</span><span class="">NCR 원문</span></button><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-secondary rounded text-[11px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">visibility</span><span class="">상세보기</span></button></div></div></div><div class="group bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 p-unit-sm transition-all cursor-pointer shadow-sm"><div class="flex items-center justify-between gap-2 flex-wrap mb-unit-xs"><div class="flex items-center gap-2"><span class="font-mono-tag text-[13px] font-bold text-outline bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">NCR-2025-0912</span><span class="font-semibold text-on-surface text-body-sm">Manway #2 스터드볼트 풀림 및 미세 누설 흔적</span><span class="bg-surface-container-high text-secondary text-[11px] font-mono-tag font-bold px-2 py-0.5 rounded-full">종결확인 대기</span></div><div class="flex items-center gap-2 font-mono-tag text-[11px] text-on-surface-variant"><span class="">발행: 2025-09-18</span><span class="text-outline font-semibold">보수작업 완료 (토크 검증필)</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="mb-unit-sm bg-surface-container-low p-unit-xs rounded hidden group-hover:block transition-all"><div class="flex items-center justify-between text-label-sm mb-unit-2xs text-on-surface-variant flex-wrap gap-1"><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 1. 조치필요 등록</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 2. NCR 발행</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 3. 협의 완료</span><span class="text-secondary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span> 4. 작업완료</span><span class="text-secondary font-bold flex items-center gap-1 animate-pulse"><span class="material-symbols-outlined text-[13px]">pending</span> 5. 종결확인 서명대기</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden flex"><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[25%]"></div><div class="bg-secondary h-full w-[20%]"></div><div class="bg-outline-variant h-full w-[5%] opacity-40"></div></div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-unit-xs mb-unit-xs hidden group-hover:grid transition-all"><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-error font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">priority_high</span> 문제점</div><p class="text-[12px] text-on-surface leading-tight">Manway #2 상부 플랜지 체결 토크 기준치 미달 및 플랜지 계면 우수 침투 녹 발생.</p><div class="mt-1 font-mono-tag text-[11px] text-outline">체결력: 규정 420 N·m 대비 310 N·m 계측</div></div><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-on-tertiary-container font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">search_insights</span> 원인분석 (API 571)</div><p class="text-[12px] text-on-surface leading-tight">운전 중 진동 및 열팽창 차이에 따른 볼트 프리로드 완화(Atmospheric Corrosion).</p><div class="mt-1 font-mono-tag text-[11px] text-outline">가스누설 여부: 0건 (비눗물 시험 완료)</div></div><div class="p-unit-xs bg-surface-container-low rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] text-secondary font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">build_circle</span> 보수대책 (Action Plan)</div><p class="text-[12px] text-on-surface leading-tight">가스켓 신규 교체 및 유압 토크렌치 420 N·m 크로스 패턴 재체결 완료.</p><div class="mt-1 font-mono-tag text-[11px] text-secondary font-semibold">검사원 재확인 완료 후 최종 종결 대기</div></div></div><div class="flex items-center justify-between pt-unit-2xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">발의: 이정비 과장 (정비1팀) | 2025-09-18 14:10</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">description</span><span class="">NCR 원문</span></button><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">task_alt</span><span class="">종결 승인확인</span></button></div></div></div></div></div>
+<!-- SECTION C: ECMS DAILY LOG TIMELINE & INSPECTION PHOTOS -->
+<div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm">
+<div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg">
+<div class="flex items-center gap-unit-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">feed</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">ECMS</h2>
+</div>
+<div class="flex items-center gap-2"><span class="font-mono-tag text-mono-tag text-secondary font-bold hidden sm:inline">FIELD DIARY FEED</span><button type="button" onclick="document.getElementById('ecmsLogModal').style.display='flex'; document.getElementById('ecmsLogModal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');" class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm transition-all"><span class="material-symbols-outlined text-[16px]">note_alt</span><span class="">점검일지 작성</span></button></div>
+</div>
+<!-- Vertical Timeline Feed -->
+<div class="relative pl-6 flex flex-col gap-unit-md mb-unit-base"><div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-container-highest"></div><div class="group relative flex flex-col p-unit-xs rounded-lg hover:bg-surface-container-low/80 border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer"><div class="absolute -left-[23px] top-2 w-3.5 h-3.5 rounded-full bg-error ring-4 ring-error-container"></div><div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-unit-xs flex-wrap"><span class="font-mono-tag font-bold text-on-surface text-body-sm">2026-09-08</span><span class="bg-error-container text-on-error-container font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">NCR 연계발의됨</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">정기 CML 초음파 두께측정(UT)</span></div><div class="flex items-center gap-2"><span class="font-mono-tag text-label-sm text-outline">검사원: 곽승현 프로</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="hidden group-hover:block transition-all mt-unit-xs"><p class="text-body-sm text-on-surface bg-surface-container-low p-unit-xs rounded leading-relaxed">"E1-DA101M 하부 1단 노즐 N-3 용접선 부근 외부 도장 박리 및 점부식 징후 확인. 정밀 두께게이지 계측 결과 최소두께 11.2mm 확인되어 설계 최소두께 10.8mm에 근접함. 현장 즉시 마킹 및 비파괴 재측정 완료."</p><div class="grid grid-cols-3 gap-unit-xs mt-unit-xs"><div class="group/img relative rounded overflow-hidden bg-surface-container-high h-24"><img class="w-full h-full object-cover" data-alt="Close up photograph of plant industrial ultrasonic thickness gauge digital screen showing 11.2 mm measurement reading on steel nozzle surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMKSRk-wr-K1_5yXywuMIUo71JUEtaN7TGKPiq6y8i869LOct2kOuaiZXlS6xlx3fE5eG5CX11IpG4bfww1SUNGfA-dpl8Csy4KqikT0QJkByELtTFih-veIH6AurRPGUajbhM9Mg0C32Cc08FiNaM95xlZS4HDJNSSg0Shr2nTPkJ5X1MjfsqaQUCQ7lHa3Ryio7vfbqq_cFaD_eHo4fIR6gqLfVMqo-2UXrQbrsfGOLOabXIl2zzCg"><div class="absolute inset-0 bg-primary/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-on-primary text-[11px] font-mono-tag transition-opacity">DWG-E1-DA101M-01</div></div><div class="group/img relative rounded overflow-hidden bg-surface-container-high h-24"><img class="w-full h-full object-cover" data-alt="Industrial petrochemical steel column bottom nozzle welded joint showing blistered coating and localized rust pitting on metal surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCFsWpHbhfk9m0pxFQ1n85s9MwffBMD4KE_3NOhPW48Vhh2Z2qm9z3-3rl6RJ9TMtv-CqfLgWfZ-hTfu3inYWmqeQnzFDyzZ6Ytn8OrGuGZmUJ7lvThqKT2jpsSy0tgcB5Q-bPeQM3dC2hKoZy1hZdMeMAkMekaN40X6_O4--rVHKsHbyQmcUiiltFg8RS6Rvpfn-wODPTnoadffXnR1oAOAd_ykNd6Ibnz4yYO54D8q3F79pIOlrn8Q"><div class="absolute inset-0 bg-primary/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-on-primary text-[11px] font-mono-tag transition-opacity">DWG-E1-DA101M-04</div></div><div class="group/img relative rounded overflow-hidden bg-surface-container-high h-24"><img class="w-full h-full object-cover" data-alt="Close up view of stripped industrial perlite insulation jacket showing moisture staining and surface corrosion inspection marker" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDradCrnApgE3Vi__P4y2A9b_6IYVrz2htWXPvJuWRTfrFsfw09dxHO3SF2ccoalbhAjvbN7Uu7BDGjugA0MVfRaJvyYNLUrOuMWb0bxBlM7HkcC25ci4isJW9bpCCG246gLwnszsr15M9DTGOxVQRF7CYOSS2izl7lRVbjU30Fd2AydQycj-6zIKVS60RtvnOijTNM1pTkGJOaSvCe-k1pj78-W0yw4d1NRHN4i0Gy_Q5tAYAmGj8snA"><div class="absolute inset-0 bg-primary/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-on-primary text-[11px] font-mono-tag transition-opacity">보온재 탈착부 부식흔</div></div></div><div class="flex items-center justify-between pt-unit-xs mt-unit-xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">측정장비: Olympus Epoch 650 (검교정 유효)</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">picture_as_pdf</span><span class="">성적서 원문 PDF</span></button><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-secondary rounded text-[11px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">visibility</span><span class="">현장 사진 상세</span></button></div></div></div></div><div class="group relative flex flex-col p-unit-xs rounded-lg hover:bg-surface-container-low/80 border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer"><div class="absolute -left-[23px] top-2 w-3.5 h-3.5 rounded-full bg-secondary ring-4 ring-surface-container"></div><div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-unit-xs flex-wrap"><span class="font-mono-tag font-bold text-on-surface text-body-sm">2026-08-15</span><span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">정상 합격</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Manway #2 볼트 토크 및 플랜지 누설 점검</span></div><div class="flex items-center gap-2"><span class="font-mono-tag text-label-sm text-outline">검사원: 이정비 과장</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="hidden group-hover:block transition-all mt-unit-xs"><p class="text-body-sm text-on-surface-variant bg-surface-container-low p-unit-xs rounded leading-relaxed">"상부 Manway #2 볼트 토크 렌치 재체결 점검 결과 규정 토크(420 N·m) 유지 확인. 비눗물 발포법 가스누설 0건 확인됨."</p><div class="flex items-center justify-between pt-unit-xs mt-unit-xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">점검 결과: 이상 무 (토크마킹 완료)</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">description</span><span class="">점검 기록표</span></button></div></div></div></div><div class="group relative flex flex-col p-unit-xs rounded-lg hover:bg-surface-container-low/80 border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer"><div class="absolute -left-[23px] top-2 w-3.5 h-3.5 rounded-full bg-secondary ring-4 ring-surface-container"></div><div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-unit-xs flex-wrap"><span class="font-mono-tag font-bold text-on-surface text-body-sm">2026-06-20</span><span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">양호</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">보온재 손상부 CUI 간이 펄스 와전류 스캔</span></div><div class="flex items-center gap-2"><span class="font-mono-tag text-label-sm text-outline">검사원: 김진단 주임</span><span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span></div></div><div class="hidden group-hover:block transition-all mt-unit-xs"><p class="text-body-sm text-on-surface-variant bg-surface-container-low p-unit-xs rounded leading-relaxed">"타워 중간부(Tray 30~35 외벽) 우수 유입 흔적 조사. PEC 간이 탐상 결과 유의미한 외면 감육 신호 미검출."</p><div class="flex items-center justify-between pt-unit-xs mt-unit-xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">PEC 스캔 데이터베이스 저장 완료</span><div class="flex items-center gap-unit-xs"><button class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">description</span><span class="">탐상 신호 데이터</span></button></div></div></div></div></div>
+<div class="flex justify-center">
+<button class="text-secondary hover:underline font-label-sm text-label-sm flex items-center gap-1">
+<span class="">ECMS 이전 일별검사 21건 더보기</span>
+<span class="material-symbols-outlined text-[15px]">keyboard_arrow_down</span>
+</button>
+</div>
+</div>
+<!-- SECTION E: MAPS PERIODIC & OVERHAUL INSPECTION REPORTS -->
+<div class="bg-surface-container-lowest rounded-lg p-unit-base shadow-sm">
+<div class="flex items-center justify-between pb-unit-xs mb-unit-sm bg-surface-container-low -mx-unit-base -mt-unit-base px-unit-base pt-unit-xs rounded-t-lg">
+<div class="flex items-center gap-unit-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">summarize</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">MAPS 검사보고서</h2>
+</div>
+<div class="flex items-center gap-2"><span class="font-mono-tag text-mono-tag bg-surface-container px-unit-xs py-unit-2xs rounded text-secondary font-semibold hidden sm:inline">MAPS ARCHIVE</span><button type="button" onclick="const m = document.getElementById('mapsReportModal'); if(m){ m.classList.remove('hidden'); m.classList.add('flex'); m.style.display = 'flex'; document.body.classList.add('overflow-hidden'); }" class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm transition-all"><span class="material-symbols-outlined text-[16px]">note_add</span><span class="">검사보고서 작성</span></button></div>
+</div>
+<!-- Comprehensive Report Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase">
+<th class="py-unit-xs px-unit-sm">구분 / 주기</th>
+<th class="py-unit-xs px-unit-sm">검사 보고서 명칭</th>
+<th class="py-unit-xs px-unit-sm">주요 검사결과 및 조치현황</th>
+<th class="py-unit-xs px-unit-sm">판정결과</th>
+<th class="py-unit-xs px-unit-sm text-right">PDF 원문</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low">
+<!-- Report Row 1: 2023 T/A -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-unit-sm px-unit-sm font-mono-tag text-secondary font-bold">2026 T/A<div class="text-[10px] text-outline font-normal">2026-09-05</div></td>
+<td class="py-unit-sm px-unit-sm font-semibold text-on-surface">2026 대보수 Quench Tower 전수 개방검사 보고서<div class="text-[11px] text-outline font-mono-tag">REP-MAPS-26-E1-DA101M</div></td>
+<td class="py-unit-sm px-unit-sm text-on-surface-variant">
+                  PAUT, TOFD 용접선 전수검사 완료. <span class="text-on-surface font-medium">Tray 12~18 세정 및 밸브 교체, Clad 박리부 육성보수</span>
+</td>
+<td class="py-unit-sm px-unit-sm">
+<span class="bg-surface-container-high text-secondary font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">적합 판정</span>
+</td>
+<td class="py-unit-sm px-unit-sm text-right">
+<button class="p-unit-2xs bg-surface-container hover:bg-surface-container-high text-on-surface rounded inline-flex items-center gap-1 text-[11px] font-mono-tag">
+<span class="material-symbols-outlined text-[15px] text-error">picture_as_pdf</span>
+<span class="">18.4MB</span>
+</button>
+</td>
+</tr>
+<!-- Report Row 2: 2024 OSI -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-unit-sm px-unit-sm font-mono-tag text-secondary font-bold">2025 OSI<div class="text-[10px] text-outline font-normal">2025-06-12</div></td>
+<td class="py-unit-sm px-unit-sm font-semibold text-on-surface">
+                  운전 중 온스트림(On-Stream) 열화상 및 고온 UT 정기보고
+                  <div class="text-[11px] text-outline font-mono-tag">REP-MAPS-25-OSI-04</div>
+</td>
+<td class="py-unit-sm px-unit-sm text-on-surface-variant">
+                  Shell 외벽 열화상 적외선 스캔(Internal 이상 유동 확인), 고온 UT 두께 감손율 모니터링 수행
+                </td>
+<td class="py-unit-sm px-unit-sm">
+<span class="bg-surface-container-high text-secondary font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">적합 판정</span>
+</td>
+<td class="py-unit-sm px-unit-sm text-right">
+<button class="p-unit-2xs bg-surface-container hover:bg-surface-container-high text-on-surface rounded inline-flex items-center gap-1 text-[11px] font-mono-tag">
+<span class="material-symbols-outlined text-[15px] text-error">picture_as_pdf</span>
+<span class="">6.2MB</span>
+</button>
+</td>
+</tr>
+<!-- Report Row 3: 2021 S/D -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-unit-sm px-unit-sm font-mono-tag text-secondary font-bold">2023 S/D<div class="text-[10px] text-outline font-normal">2023-04-05</div></td>
+<td class="py-unit-sm px-unit-sm font-semibold text-on-surface">
+                  임시 셧다운 긴급 노즐 플랜지 정비 및 기밀시험 보고
+                  <div class="text-[11px] text-outline font-mono-tag">REP-MAPS-23-SD-02</div>
+</td>
+<td class="py-unit-sm px-unit-sm text-on-surface-variant">
+                  비상차단밸브 차단 후 노즐 플랜지 스파이럴 가스켓 전수 교체 및 4.28 MPa 수압기밀시험 합격
+                </td>
+<td class="py-unit-sm px-unit-sm">
+<span class="bg-surface-container-high text-secondary font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">보수 완료</span>
+</td>
+<td class="py-unit-sm px-unit-sm text-right">
+<button class="p-unit-2xs bg-surface-container hover:bg-surface-container-high text-on-surface rounded inline-flex items-center gap-1 text-[11px] font-mono-tag">
+<span class="material-symbols-outlined text-[15px] text-error">picture_as_pdf</span>
+<span class="">12.1MB</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="flex items-center justify-between mt-unit-sm pt-unit-xs bg-surface-container-low px-unit-sm py-unit-xs rounded">
+<div class="text-[11px] text-on-surface-variant font-mono-tag">
+            산업안전보건법 제49조의2(PSM 이행상태평가) 법정 보존문서 공인 전자서명 검증 완료
+          </div>
+<button class="px-unit-sm py-unit-2xs bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded text-label-sm font-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">file_download</span>
+<span class="">전체 보고서 일괄 다운로드 (ZIP)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- FLOATING QUICK COMMAND DOCK FOR PLANT INSPECTION ENGINEERS -->
+<div class="sticky bottom-unit-base mx-auto mb-unit-base z-30 bg-surface-container-lowest/95 backdrop-blur-md text-on-surface px-4 py-2 rounded-xl shadow-xl border border-outline-variant/40 flex items-center gap-unit-md"><div class="flex items-center gap-2 pr-unit-sm border-r border-outline-variant/30"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-mono-tag text-[12px] font-bold text-on-surface">E1-DA101M Quick Actions</span></div><div class="flex items-center gap-2"><button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30 transition-all" onclick="openNcrModalStep1()"><span class="material-symbols-outlined text-[16px] text-secondary">task_alt</span><span class="">NCR 초안 작성</span></button><button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30 transition-all" onclick="document.getElementById('ecmsLogModal').style.display='flex'; document.getElementById('ecmsLogModal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');"><span class="material-symbols-outlined text-[16px] text-secondary">photo_camera</span><span class="">현장 검사사진 등록</span></button><button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30 transition-all"><span class="material-symbols-outlined text-[16px] text-secondary">monitoring</span><span class="">CML 감육 추세분석</span></button><button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30 transition-all" onclick="const m = document.getElementById('mapsReportModal'); if(m){ m.classList.remove('hidden'); m.classList.add('flex'); m.style.display = 'flex'; document.body.classList.add('overflow-hidden'); }"><span class="material-symbols-outlined text-[16px] text-secondary">summarize</span><span class="">MAPS 보고서 작성</span></button><button class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium flex items-center gap-1.5 border border-outline-variant/30 transition-all"><span class="material-symbols-outlined text-[16px] text-outline">share</span><span class="">NDT 데이터 공유</span></button></div></div>
+</div></main><footer class="w-full bg-surface-container-lowest py-unit-base"><div class="w-full px-margin-screen flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm"><div class="">석유화학 플랜트 설비검사팀 고정기계 통합 검사이력관리시스템 • ANSI/API 510/570/581 준수 운전</div><div class="font-mono-tag text-mono-tag">SEC-LEVEL-1 INDUSTRIAL SAFETY ENVIRONMENT</div></div></footer>
+<!-- 2-STEP INTERACTIVE NCR MODAL -->
+<div aria-labelledby="ncr-modal-title" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4 overflow-y-auto hidden" id="ncrDraftModal" role="dialog">
+<div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col my-auto max-h-[92vh]">
+<!-- MODAL HEADER WITH 2-STEP STEPPER -->
+<div class="px-unit-base py-3 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold shadow-sm">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-[16px] font-bold text-on-surface" id="ncr-modal-title">NCR 초안 작성 워크플로우</h3>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-primary text-on-primary">2-STEP FLOW</span>
+</div>
+<p class="text-[11px] text-on-surface-variant font-mono-tag">E1-DA101M (Quench Tower) · TAG: EQ-NCC1-CL-E1-DA101M</p>
+</div>
+</div>
+<!-- STEP INDICATOR BADGES -->
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1 rounded-full border border-outline-variant/30 text-[11px] font-mono-tag">
+<span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-bold" id="stepBadge1">Step 1</span>
+<span class="font-semibold text-on-surface" id="stepBadge1Text">이력 선택</span>
+<span class="material-symbols-outlined text-[13px] text-outline">arrow_forward</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-medium" id="stepBadge2">Step 2</span>
+<span class="text-on-surface-variant font-medium" id="stepBadge2Text">초안 작성</span>
+</div>
+<button aria-label="Close modal" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-all" onclick="closeNcrModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- STEP 1: HISTORICAL RECORD SELECTION -->
+<div class="flex-col flex-1 overflow-hidden flex" id="modalStep1">
+<div class="p-unit-base flex flex-col gap-unit-base overflow-y-auto max-h-[calc(92vh-130px)]">
+<!-- Step 1 Notice Banner -->
+<div class="bg-surface-container-low/90 rounded-lg p-unit-sm border border-outline-variant/30 flex items-start justify-between gap-2">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">manage_search</span>
+<div>
+<div class="text-body-sm font-semibold text-on-surface">발행 이력 선택 (ECMS / MAPS / NCR)</div>
+<p class="text-[12px] text-on-surface-variant mt-0.5 leading-relaxed">
+                기기 점검일지(ECMS), 정기검사보고서(MAPS), 기존 NCR 기록 중 이번 부적합 보고서에 연동할 근거 이력을 선택하세요. 선택된 이력은 '설비 이력'란에 자동 종합됩니다.
+              </p>
+</div>
+</div>
+<div class="shrink-0 text-right">
+<div class="font-mono-tag text-[11px] font-bold text-secondary bg-surface-container-highest px-2 py-1 rounded border border-outline-variant/30" id="selectedCountBadge">선택된 이력: 6건</div>
+</div>
+</div>
+<!-- 3 System Tabs Navigation -->
+<div class="flex items-center gap-1.5 border-b border-outline-variant/30 pb-1">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-t-md font-label-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface transition-colors" id="tabBtnEcms" onclick="switchStep1Tab('ecms')" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">assignment</span>
+<span class="">ECMS 점검이력</span>
+<span class="ml-1 px-1.5 py-0.2 bg-secondary/15 text-secondary rounded text-[11px] font-mono-tag font-bold">3건</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-t-md font-label-md text-[13px] font-bold border-b-2 border-primary text-on-surface bg-surface-container-low" id="tabBtnMaps" onclick="switchStep1Tab('maps')" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">summarize</span>
+<span class="">MAPS 검사보고서</span>
+<span class="ml-1 px-1.5 py-0.2 bg-surface-container text-outline rounded text-[11px] font-mono-tag font-bold">3건</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-t-md font-label-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface transition-colors" id="tabBtnNcr" onclick="switchStep1Tab('ncr')" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">error_outline</span>
+<span class="">기존 NCR 이력</span>
+<span class="ml-1 px-1.5 py-0.2 bg-surface-container text-outline rounded text-[11px] font-mono-tag font-bold">2건</span>
+</button>
+</div>
+<!-- TAB CONTENT 1: ECMS -->
+<div class="flex flex-col gap-2 hidden" id="tabContentEcms">
+<!-- Item 1 (Pre-checked) -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input checked="" class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2026-09-08 | N-3 노즐 초음파 두께측정 (11.2mm 잔여, 감육 가속)">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-on-surface">2026-09-08 14:20</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-error-container text-on-error-container">최근 이상점</span>
+<span class="text-body-sm font-semibold text-on-surface">N-3 노즐 정기 CML 초음파 두께측정 (UT)</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">검사원: 곽승현 프로</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                하부 1단 노즐 N-3 용접선 부근 외부 도장 박리 및 실측 두께 11.2mm (설계 최소요구두께 t_min 10.8mm 근접, 감육 가속 상태).
+              </p>
+</div>
+</label>
+<!-- Item 2 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2026-05-12 | 탑체 CML-04 열화상 및 방사선 투과검사 (박리 결함)">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-on-surface">2026-05-12 11:00</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag bg-surface-container text-on-surface-variant">정기점검</span>
+<span class="text-body-sm font-semibold text-on-surface">탑체 CML-04 열화상 및 방사선 투과검사 (RT)</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">김진단 주임</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                하부 컬럼 Shell Clad 계면 경계부 열화상 온도 편차 4.2℃ 검출 및 국부적 Clad 박리 의심 신호 기록.
+              </p>
+</div>
+</label>
+<!-- Item 3 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2025-11-20 | 일일 부식전위 및 가스분석 모니터링">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-on-surface">2025-11-20 16:30</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag bg-surface-container text-on-surface-variant">온스트림</span>
+<span class="text-body-sm font-semibold text-on-surface">일일 부식전위 및 탑정 유출가스 H₂S 농도 분석</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">이정비 과장</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                황화수소 농도 일시적 상승(최대 145 ppm) 감지, Reboiler 공급 라인 부식인히비터 투입량 8% 증량 조치.
+              </p>
+</div>
+</label>
+</div>
+<!-- TAB CONTENT 2: MAPS -->
+<div class="flex flex-col gap-2" id="tabContentMaps">
+<!-- Item 1 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2025 T/A 종합 정기보수 검사보고서 (E1-DA101M Tray/Demister 개방)">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-secondary">2025 T/A 보고서</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container-high text-secondary">REP-MAPS-25-TA-01</span>
+<span class="text-body-sm font-semibold text-on-surface">2025 T/A 종합 정기보수 검사보고서 (개방검사)</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">적합 판정</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">E1-DA101M 내부 Tray 1~25단 및 Demister 개방 세정, Shell 내면 Clad 육안검사 및 침투탐상(PT) 수행.</p>
+</div>
+</label>
+<!-- Item 2 (Pre-checked) -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input checked="" class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2023 OSI 운전 중 두께 및 부식 검사보고서">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-secondary">2023 OSI 보고서</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container-high text-secondary">REP-MAPS-23-OSI-04</span>
+<span class="text-body-sm font-semibold text-on-surface">2023 OSI 운전 중 두께 및 부식 검사보고서</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">주의 관찰</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                고온 UT 두께 감손율 모니터링 결과 하부 Reboiler 회수 라인 및 노즐부 연간 0.22mm 부식 경향 확인.
+              </p>
+</div>
+</label>
+<!-- Item 3 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="2021 T/A 내부 라이닝 및 Clad 건전성 평가">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-secondary">2021 T/A 보고서</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container-high text-secondary">REP-MAPS-21-TA-03</span>
+<span class="text-body-sm font-semibold text-on-surface">2021 T/A 내부 라이닝 및 Clad 건전성 평가</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">보수 합격</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                SA-516-70 모재와 SS316L Clad 경계부 맞대기 용접선 100% PAUT/TOFD 초음파 탐상 합격.
+              </p>
+</div>
+</label>
+</div>
+<!-- TAB CONTENT 3: NCR -->
+<div class="flex flex-col gap-2 hidden" id="tabContentNcr">
+<!-- Item 1 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="NCR-2023-0412 | Clad 부풀음 및 국부 오버레이 보수">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-error">NCR-2023-0412</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container text-outline">조치완료</span>
+<span class="text-body-sm font-semibold text-on-surface">Clad 부풀음 및 국부 오버레이 육성 용접</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">2023-04-12 종결</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                Tray 14단 하부 Shell 내벽 80mm 직경 Clad 박리 부풀음 발생 건 → 결함부 치핑 후 WPS-502 오버레이 보수 완료.
+              </p>
+</div>
+</label>
+<!-- Item 2 -->
+<label class="p-3 bg-surface-container-lowest hover:bg-surface-container-low/80 rounded-lg border border-outline-variant/30 cursor-pointer flex items-start gap-3 transition-colors shadow-sm">
+<input class="history-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-outline" onchange="updateSelectedHistories()" type="checkbox" value="NCR-2019-0881 | 하부 Reboiler 유입 노즐 플랜지 가스켓 누설">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2">
+<span class="font-mono-tag text-[12px] font-bold text-error">NCR-2019-0881</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tag font-bold bg-surface-container text-outline">조치완료</span>
+<span class="text-body-sm font-semibold text-on-surface">하부 Reboiler 유입 노즐 플랜지 가스켓 미세 누설</span>
+</div>
+<span class="text-[11px] font-mono-tag text-outline">2019-09-02 종결</span>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1">
+                기밀시험 중 플랜지 6시 방향 미세 누설 관측 → Kammprofile 신규 가스켓 전면 교체 및 토크 재체결 완료.
+              </p>
+</div>
+</label>
+</div>
+</div>
+<!-- Step 1 Footer -->
+<div class="px-unit-base py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0">
+<div class="text-[12px] text-on-surface-variant flex items-center gap-1 font-mono-tag">
+<span class="material-symbols-outlined text-[15px] text-secondary">info</span>
+          선택된 이력은 Step 2의 '설비 이력'에 실시간 동기화됩니다.
+        </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 transition-all" onclick="closeNcrModal()" type="button">
+            취소 / 닫기
+          </button>
+<button class="px-4 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-body-sm font-bold shadow-sm flex items-center gap-1.5 transition-all" onclick="goToStep2()" type="button">
+<span class="">선택 이력으로 NCR 초안 생성</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- STEP 2: NCR FORM -->
+<div class="flex-col flex-1 overflow-hidden hidden" id="modalStep2">
+<div class="p-unit-base overflow-y-auto flex flex-col gap-unit-base max-h-[calc(92vh-130px)]">
+<!-- Header badges: 설비 등급/위험도, 점검 부위 및 재질 (MOC), 추정 손상기구 (API 571) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-unit-xs bg-surface-container-low/70 p-unit-sm rounded-lg border border-outline-variant/20">
+<div class="flex flex-col">
+<span class="text-[11px] text-outline font-mono-tag">설비 등급 / 위험도</span>
+<div class="font-mono-tag text-[13px] font-bold text-error flex items-center gap-1 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>Grade A (PoF 4 × CoF E)
+            </div>
+<span class="text-[10px] text-on-surface-variant">ASME Sec.VIII / API 510</span>
+</div>
+<div class="flex flex-col border-t md:border-t-0 md:border-l border-outline-variant/20 pt-1 md:pt-0 md:pl-2.5">
+<span class="text-[11px] text-outline font-mono-tag">점검 부위 및 재질 (MOC)</span>
+<div class="font-mono-tag text-[13px] font-bold text-on-surface mt-0.5 truncate">N-3 노즐 · SA-516-70+SS316L Clad</div>
+<span class="text-[10px] text-secondary font-medium">운전조건: 185℃ · 18.5 kg/cm²G (2.10 MPaG)</span>
+</div>
+<div class="flex flex-col border-t md:border-t-0 md:border-l border-outline-variant/20 pt-1 md:pt-0 md:pl-2.5">
+<span class="text-[11px] text-outline font-mono-tag">추정 손상기구 (API 571)</span>
+<div class="font-mono-tag text-[13px] font-bold text-secondary mt-0.5">Sulfidation (§3.58)</div>
+<span class="text-[10px] text-on-surface-variant">부식속도 0.82 mm/yr (기준 5.4배)</span>
+</div>
+</div>
+<form class="flex flex-col gap-unit-sm" onsubmit="event.preventDefault();">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-unit-sm relative z-30">
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">NCR 발행일자</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="date" value="2026-09-10">
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">검사 구분</label>
+<div class="relative group z-50" id="inspectionTypeDropdown">
+<div class="flex items-center justify-between w-full py-2 px-3 bg-surface-container-lowest text-on-surface rounded-lg text-body-sm border border-outline-variant/40 hover:border-secondary cursor-pointer transition-all">
+<span class="text-body-sm text-on-surface font-normal leading-snug" id="selectedInspectionType">T/A (정기보수 / Turn Around)</span>
+<span class="material-symbols-outlined text-outline text-[18px] transition-transform group-hover:rotate-180">expand_more</span>
+</div>
+<input id="inspectionTypeValue" name="inspection_type" type="hidden" value="T/A">
+<div class="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border border-outline-variant/40 rounded-lg shadow-xl py-1 z-50 hidden group-hover:block hover:block divide-y divide-surface-container-low">
+<button class="w-full text-left px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high/60 transition-colors flex items-center justify-between" onclick="document.getElementById('selectedInspectionType').textContent='PM (예방보전 / Preventive Maintenance)'; document.getElementById('inspectionTypeValue').value='PM';" type="button">
+<span class="">PM (예방보전 / Preventive Maintenance)</span>
+<span class="font-mono-tag text-[10px] text-secondary font-bold bg-surface-container-high px-1.5 py-0.5 rounded">PM</span>
+</button>
+<button class="w-full text-left px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high/60 transition-colors flex items-center justify-between" onclick="document.getElementById('selectedInspectionType').textContent='BM (사후보전 / Breakdown Maintenance)'; document.getElementById('inspectionTypeValue').value='BM';" type="button">
+<span class="">BM (사후보전 / Breakdown Maintenance)</span>
+<span class="font-mono-tag text-[10px] text-outline font-bold bg-surface-container-high px-1.5 py-0.5 rounded">BM</span>
+</button>
+<button class="w-full text-left px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high/60 transition-colors flex items-center justify-between" onclick="document.getElementById('selectedInspectionType').textContent='T/A (정기보수 / Turn Around)'; document.getElementById('inspectionTypeValue').value='T/A';" type="button">
+<span class="">T/A (정기보수 / Turn Around)</span>
+<span class="font-mono-tag text-[10px] text-error font-bold bg-error-container/40 px-1.5 py-0.5 rounded">T/A</span>
+</button>
+<button class="w-full text-left px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high/60 transition-colors flex items-center justify-between" onclick="document.getElementById('selectedInspectionType').textContent='S/D (임시정지 / Shut Down)'; document.getElementById('inspectionTypeValue').value='S/D';" type="button">
+<span class="">S/D (임시정지 / Shut Down)</span>
+<span class="font-mono-tag text-[10px] text-on-tertiary-container font-bold bg-surface-container-high px-1.5 py-0.5 rounded">S/D</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold">설비 이력 (선택 이력 자동 연동)</label>
+<button class="text-[11px] text-secondary hover:underline flex items-center gap-0.5 font-mono-tag font-semibold" onclick="goToStep1()" type="button">
+<span class="material-symbols-outlined text-[13px]">replay</span>
+                이력 재선택
+              </button>
+</div>
+<textarea class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed resize-none overflow-y-auto font-mono-tag" id="ncrEquipmentHistory" rows="3">2026-09-08 | N-3 노즐 초음파 두께측정 (11.2mm 잔여, 감육 가속) / 2023 OSI 운전 중 두께 및 부식 검사보고서</textarea>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">문제점</label>
+<textarea class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed resize-none overflow-y-auto" rows="2">N-3 노즐 용접선 인접부 외부 도장 박리 및 초음파 에코 이상 계측. 실측 두께 11.2mm (설계 최소요구두께 t_min 10.8mm 근접, 공칭 16.0mm). 국부 감육 및 Clad 박리 분리 징후 확인.</textarea>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">원인 분석 및 손상기구 (API 571)</label>
+<textarea class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed resize-none overflow-y-auto" rows="2">Sulfidation(황화부식) 및 하부 Reboiler 순환부 유속 집중 구간 산성 응축수 복합 침식-부식 작용 (감손속도: 0.82 mm/yr)</textarea>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">보수 대책 및 권고사항 (Action Plan)</label>
+<textarea class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed resize-none overflow-y-auto" rows="4">1. [사규·사내 정비기준 준수] 당사 고정기계 정비관리지침 제14조(부식 한계 및 보수)에 의거, 2027 T/A 시 N-3 하부 노즐 Spool 구간 전면 교체(Replacement) 진행
+2. [적용 CODE] ASME Sec.VIII Div.1 App.4 및 ASME Sec.IX 승인 절차(WPS-502)에 준하여 Clad 오버레이 및 이종금속 용접 보수 실시
+3. [품질 및 NDT 검사] API 510 규격에 따른 맞대기 용접부 100% PAUT/RT 전수검사 및 열영향부(HAZ) 경도 측정(HB ≤ 200) 필수 수검</textarea>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-unit-sm">
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">작성자</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" readonly="" type="text" value="설비검사팀 곽승현 프로">
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">유관부서</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="NCC팀, 정비1팀">
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1">조치 희망일</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="2027 T/A (정기보수)">
+</div>
+</div>
+</form>
+</div>
+<!-- Step 2 Footer -->
+<div class="px-unit-base py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0 relative">
+<button class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 flex items-center gap-1 transition-all" onclick="goToStep1()" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span class="">이전 (이력 다시 선택)</span>
+</button>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 transition-all" onclick="closeNcrModal()" type="button">
+            취소 / 닫기
+          </button>
+<button class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/30 transition-all flex items-center gap-1" onclick="alert('임시 저장이 완료되었습니다. (ECMS DRAFT 동기화됨)');" type="button">
+<span class="material-symbols-outlined text-[15px]">save</span>
+<span class="">임시 저장</span>
+</button>
+<button class="px-3.5 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-body-sm font-bold shadow-sm flex items-center gap-1.5 transition-all" id="btnPublishNcrDocx" onclick="handleNcrPublish()" type="button">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span class="">NCR 발행</span>
+</button>
+</div>
+<div class="absolute left-unit-base flex items-center gap-2 px-3 py-1.5 bg-inverse-surface text-inverse-on-surface rounded-lg shadow-lg border border-outline-variant/30 text-[12px] font-medium z-50 hidden" id="ncrDownloadToast">
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed">download_done</span>
+<span class="">E1-DA101_NCR_초안_20260910.docx 다운로드가 시작되었습니다.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function openNcrModalStep1() {
+    const m = document.getElementById('ncrDraftModal');
+    if (m) {
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      goToStep1();
+    }
+  }
+
+  function closeNcrModal() {
+    const m = document.getElementById('ncrDraftModal');
+    if (m) {
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+  }
+
+  function goToStep1() {
+    document.getElementById('modalStep1').classList.remove('hidden');
+    document.getElementById('modalStep1').classList.add('flex');
+    document.getElementById('modalStep2').classList.add('hidden');
+    document.getElementById('modalStep2').classList.remove('flex');
+
+    // Update stepper badges
+    const b1 = document.getElementById('stepBadge1');
+    const b1T = document.getElementById('stepBadge1Text');
+    const b2 = document.getElementById('stepBadge2');
+    const b2T = document.getElementById('stepBadge2Text');
+
+    b1.className = 'px-1.5 py-0.5 rounded bg-primary text-on-primary font-bold';
+    b1T.className = 'font-semibold text-on-surface';
+    b2.className = 'px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-medium';
+    b2T.className = 'text-on-surface-variant font-medium';
+  }
+
+  function goToStep2() {
+    updateSelectedHistories();
+    document.getElementById('modalStep1').classList.add('hidden');
+    document.getElementById('modalStep1').classList.remove('flex');
+    document.getElementById('modalStep2').classList.remove('hidden');
+    document.getElementById('modalStep2').classList.add('flex');
+
+    // Update stepper badges
+    const b1 = document.getElementById('stepBadge1');
+    const b1T = document.getElementById('stepBadge1Text');
+    const b2 = document.getElementById('stepBadge2');
+    const b2T = document.getElementById('stepBadge2Text');
+
+    b1.className = 'px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-medium';
+    b1T.className = 'text-on-surface-variant font-medium';
+    b2.className = 'px-1.5 py-0.5 rounded bg-primary text-on-primary font-bold';
+    b2T.className = 'font-semibold text-on-surface';
+  }
+
+  function switchStep1Tab(tabKey) {
+    const tabMap = {
+      ecms: { btn: 'tabBtnEcms', content: 'tabContentEcms' },
+      maps: { btn: 'tabBtnMaps', content: 'tabContentMaps' },
+      ncr: { btn: 'tabBtnNcr', content: 'tabContentNcr' }
+    };
+
+    Object.keys(tabMap).forEach(k => {
+      const b = document.getElementById(tabMap[k].btn);
+      const c = document.getElementById(tabMap[k].content);
+      if (k === tabKey) {
+        b.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-t-md font-label-md text-[13px] font-bold border-b-2 border-primary text-on-surface bg-surface-container-low';
+        c.classList.remove('hidden');
+      } else {
+        b.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-t-md font-label-md text-[13px] font-medium text-on-surface-variant hover:text-on-surface transition-colors';
+        c.classList.add('hidden');
+      }
+    });
+  }
+
+  function updateSelectedHistories() {
+    const checked = Array.from(document.querySelectorAll('.history-checkbox:checked')).map(cb => cb.value);
+    const countBadge = document.getElementById('selectedCountBadge');
+    if (countBadge) {
+      countBadge.textContent = `선택된 이력: ${checked.length}건`;
+    }
+
+    const historyTextarea = document.getElementById('ncrEquipmentHistory');
+    if (historyTextarea) {
+      if (checked.length > 0) {
+        historyTextarea.value = checked.join(' / ');
+      } else {
+        historyTextarea.value = '선택된 연동 이력 없음 (직접 입력 가능)';
+      }
+    }
+  }
+
+  function handleNcrPublish() {
+    const btn = document.getElementById('btnPublishNcrDocx');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span><span>NCR 초안(.docx) 생성 중...</span>';
+    
+    setTimeout(() => {
+      const histVal = document.getElementById('ncrEquipmentHistory') ? document.getElementById('ncrEquipmentHistory').value : '';
+      const dummyContent = `Non-Conformance Report (NCR)\n\nEquipment: E1-DA101 (DEETHANIZER)\nTag: EQ-NCC1-CL-E1-DA101\nDate: 2026-09-10\nInspector: 곽승현 프로 (설비검사팀)\nLinked Histories: ${histVal}\nDamage Mechanism: Sulfidation (API 571 §3.58)\nMeasured Thickness: 11.2mm (t_min: 10.8mm)\nAction Plan: Replacement at 2027 T/A per ASME Sec.VIII Div.1 App.4 / WPS-502`;
+      
+      const blob = new Blob([dummyContent], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'E1-DA101_NCR_초안_20260910.docx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const toast = document.getElementById('ncrDownloadToast');
+      if (toast) {
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          closeNcrModal();
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }, 2200);
+      } else {
+        alert('E1-DA101_NCR_초안_20260910.docx 다운로드가 시작되었습니다.');
+        closeNcrModal();
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }, 700);
+  }
+
+  // Close modal when clicking outside backdrop
+  document.getElementById('ncrDraftModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeNcrModal();
+    }
+  });
+</script>
+
+
+<div id="navCategoryModal" class="fixed inset-0 z-50 items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4 overflow-y-auto hidden" role="dialog" aria-modal="true" aria-labelledby="navCategoryModalTitle"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col my-auto max-h-[92vh]"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0"><div class="flex items-center gap-3"><div id="navCatModalIconBox" class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-bold shadow-sm"><span id="navCatModalIcon" class="material-symbols-outlined text-[20px]">layers</span></div><div><div class="flex items-center gap-2"><h3 class="font-headline-sm text-[16px] font-bold text-on-surface" id="navCategoryModalTitle">[설비 현황] 상세 종합 대시보드</h3><span id="navCatModalBadge" class="px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-surface-container-high text-secondary">TOTAL: 142 UNITS</span></div><p id="navCatModalSubtitle" class="text-[11px] text-on-surface-variant font-mono-tag">고정장치 360 통합 데이터베이스 · 실시간 연동</p></div></div><div class="flex items-center gap-2"><div class="flex items-center gap-1 bg-surface-container-lowest p-0.5 rounded-lg border border-outline-variant/30"><button type="button" id="modalTabBtnEquipment" onclick="switchNavCategoryModalContent('equipment')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-on-primary shadow-sm">설비 현황</button><button type="button" id="modalTabBtnTask" onclick="switchNavCategoryModalContent('task')" class="px-2.5 py-1 rounded-md text-[11px] font-medium text-on-surface-variant hover:text-on-surface">업무 현황</button><button type="button" id="modalTabBtnAi" onclick="switchNavCategoryModalContent('ai')" class="px-2.5 py-1 rounded-md text-[11px] font-medium text-on-surface-variant hover:text-on-surface">AI 분석</button></div><button type="button" onclick="closeNavCategoryModal()" aria-label="닫기" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-all"><span class="material-symbols-outlined text-[20px]">close</span></button></div></div><div class="p-4 overflow-y-auto max-h-[calc(92vh-130px)] flex flex-col gap-4"><div id="modalCatSecEquipment" class="flex flex-col gap-3"><div class="grid grid-cols-4 gap-2"><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">관리 타워(Tower)</div><div class="text-[18px] font-bold font-mono-tag text-on-surface mt-0.5">18기</div><div class="text-[10px] text-secondary font-medium">E1-DA101M 외 17기</div></div><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">열교환기(Exchanger)</div><div class="text-[18px] font-bold font-mono-tag text-on-surface mt-0.5">64기</div><div class="text-[10px] text-secondary font-medium">Shell &amp; Tube / Reboiler</div></div><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">드럼/용기(Drum/Vessel)</div><div class="text-[18px] font-bold font-mono-tag text-on-surface mt-0.5">42기</div><div class="text-[10px] text-secondary font-medium">고압 분리 드럼 포함</div></div><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">가열로(Furnace)</div><div class="text-[18px] font-bold font-mono-tag text-on-surface mt-0.5">18기</div><div class="text-[10px] text-secondary font-medium">Craking Heater 등</div></div></div><div class="bg-surface-container-low/70 rounded-lg p-3 border border-outline-variant/20"><div class="flex items-center justify-between mb-2"><div class="text-body-sm font-bold text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-secondary text-[16px]">crisis_alert</span><span class="">RBI 등급 분포 및 EDISON 연동 현황</span></div><span class="text-[11px] font-mono-tag text-outline">API 581 3rd Ed. 기준</span></div><div class="grid grid-cols-2 gap-3"><div class="bg-surface-container-lowest p-2 rounded border border-outline-variant/20 flex flex-col gap-1"><div class="flex items-center justify-between text-[11px] font-mono-tag"><span class="text-error font-bold">Grade A (고위험군)</span><span class="font-bold">12기 (8.5%)</span></div><div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden flex"><div class="bg-error h-full w-[8.5%]"></div><div class="bg-secondary h-full w-[45%]"></div><div class="bg-outline-variant h-full w-[46.5%]"></div></div><div class="text-[10px] text-on-surface-variant">Grade B: 64기 · Grade C/D: 66기</div></div><div class="bg-surface-container-lowest p-2 rounded border border-outline-variant/20 flex flex-col gap-1"><div class="flex items-center justify-between text-[11px] font-mono-tag"><span class="text-secondary font-bold">EDISON 도면 연계율</span><span class="font-bold">98.6% (140/142)</span></div><div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden flex"><div class="bg-secondary h-full w-[98.6%]"></div></div><div class="text-[10px] text-outline">CAD / P&amp;ID / Nozzle 배관 전수 매핑됨</div></div></div></div><div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 overflow-hidden"><div class="px-3 py-2 bg-surface-container-low font-bold text-[12px] text-on-surface flex items-center justify-between"><span class="">주요 탑조류(Tower) 설비 현황 리스트 요약</span><div class="flex items-center gap-2"><span class="font-mono-tag text-mono-tag bg-surface-container px-unit-xs py-unit-2xs rounded text-secondary font-semibold hidden sm:inline">MAPS ARCHIVE</span><button type="button" onclick="openMapsReportModal()" class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm transition-all"><span class="material-symbols-outlined text-[16px]">note_add</span><span class="">검사보고서 작성</span></button></div></div><table class="w-full text-left text-[12px] font-body-sm"><thead class="bg-surface-container text-on-surface-variant font-mono-tag text-[11px]"><tr class="border-b border-outline-variant/20"><th class="py-1.5 px-3">설비번호</th><th class="py-1.5 px-3">명칭</th><th class="py-1.5 px-3">재질</th><th class="py-1.5 px-3">위험도</th><th class="py-1.5 px-3 text-right">상태</th></tr></thead><tbody class="divide-y divide-outline-variant/20 font-mono-tag"><tr class="bg-surface-container-high/40 font-semibold"><td class="py-2 px-3 text-secondary font-bold">E1-DA101M</td><td class="py-2 px-3 text-on-surface font-sans">Quench Tower (탈에탄탑)</td><td class="py-2 px-3 text-outline">SA-516-70+SS316L</td><td class="py-2 px-3"><span class="text-error font-bold">Grade A</span></td><td class="py-2 px-3 text-right"><span class="px-1.5 py-0.5 rounded bg-error-container/40 text-error text-[10px]">현재 기기</span></td></tr><tr><td class="py-2 px-3 text-secondary">E1-DA102</td><td class="py-2 px-3 text-on-surface font-sans">DEPROPANIZER (탈프로판탑)</td><td class="py-2 px-3 text-outline">Carbon Steel</td><td class="py-2 px-3"><span class="text-error font-bold">Grade A</span></td><td class="py-2 px-3 text-right"><span class="text-secondary text-[10px]">정상운전</span></td></tr><tr><td class="py-2 px-3 text-secondary">E1-DA201</td><td class="py-2 px-3 text-on-surface font-sans">C3 SPLITTER (프로필렌분리탑)</td><td class="py-2 px-3 text-outline">LTCS (A516-60N)</td><td class="py-2 px-3"><span class="text-secondary font-bold">Grade B</span></td><td class="py-2 px-3 text-right"><span class="text-outline text-[10px]">정기점검완료</span></td></tr></tbody></table></div></div><div id="modalCatSecTask" class="flex flex-col gap-3 hidden"><div class="grid grid-cols-3 gap-2"><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">2026 검사계획 달성률</div><div class="text-[18px] font-bold font-mono-tag text-secondary mt-0.5">88.4%</div><div class="text-[10px] text-on-surface-variant font-mono-tag">계획 312건 중 276건 완료</div></div><div class="p-2.5 bg-surface-container-low rounded-lg border border-error/30"><div class="text-[11px] text-error font-mono-tag font-bold">NCR 진행 / 미결 현황</div><div class="text-[18px] font-bold font-mono-tag text-error mt-0.5">3건 진행 (총 5건)</div><div class="text-[10px] text-error font-medium">조치심의 대기 1건 긴급</div></div><div class="p-2.5 bg-surface-container-low rounded-lg border border-outline-variant/20"><div class="text-[11px] text-outline font-mono-tag">ECMS 일일검사 승인</div><div class="text-[18px] font-bold font-mono-tag text-on-surface mt-0.5">100%</div><div class="text-[10px] text-secondary font-mono-tag">당일 등록 6건 전원 승인필</div></div></div><div class="bg-surface-container-low/70 rounded-lg p-3 border border-outline-variant/20"><div class="font-bold text-body-sm text-on-surface mb-2 flex items-center justify-between"><span class="">중점 미결 NCR 항목 브리핑</span><button type="button" onclick="closeNavCategoryModal(); openNcrModalStep1();" class="px-2 py-0.5 bg-primary text-on-primary rounded text-[11px] font-mono-tag flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">edit_note</span>신규 NCR 작성</button></div><div class="space-y-1.5 text-[12px]"><div class="p-2 bg-surface-container-lowest rounded border-l-4 border-error flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-mono-tag font-bold text-error">NCR-2026-0104</span><span class="font-semibold">[E1-DA101M] N-3 노즐 국부감육 (용접선 인접)</span></div><span class="text-error text-[11px] font-bold font-mono-tag bg-error-container/40 px-2 py-0.5 rounded">공정안전심의 대기</span></div><div class="p-2 bg-surface-container-lowest rounded border-l-4 border-secondary flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-mono-tag font-bold text-secondary">NCR-2026-0082</span><span class="font-semibold">[E1-DA101M] Clad 라이닝 박리 징후 (Tray 14-16)</span></div><span class="text-secondary text-[11px] font-mono-tag bg-surface-container px-2 py-0.5 rounded">정비일정 협의</span></div><div class="p-2 bg-surface-container-lowest rounded border-l-4 border-outline flex items-center justify-between"><div class="flex items-center gap-2"><div class="flex items-center gap-2"><span class="font-mono-tag text-mono-tag bg-surface-container px-unit-xs py-unit-2xs rounded text-secondary font-semibold hidden sm:inline">[E1-DA101M] Manway #2 볼트 토크 검증 완료</span><button type="button" onclick="openMapsReportModal()" class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-[12px] font-bold flex items-center gap-1.5 shadow-sm transition-all"><span class="material-symbols-outlined text-[16px]">note_add</span><span class="">검사보고서 작성</span></button></div><span class="font-semibold">[E1-DA101M] Manway #2 볼트 토크 검증 완료</span></div><span class="text-outline text-[11px] font-mono-tag bg-surface-container px-2 py-0.5 rounded">종결확인 대기</span></div></div></div></div><div id="modalCatSecAi" class="flex flex-col gap-3 hidden"><div class="p-3 bg-surface-container-low rounded-lg border border-secondary/30 flex items-start gap-3"><div class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">psychology</span></div><div><div class="text-body-sm font-bold text-on-surface flex items-center gap-2">API 571 AI 손상기구 스크리닝 엔진 가동 중<span class="px-1.5 py-0.2 rounded bg-secondary/20 text-secondary text-[10px] font-mono-tag font-bold">VER 4.2</span></div><p class="text-[12px] text-on-surface-variant mt-0.5">NCC 공정 화학 성분 분석치(H2S, 수분, 온도 사이클링)와 ECMS 두께 감손 데이터를 실시간 학습하여 취약 설비 및 잔여 수명을 산출합니다.</p></div></div><div class="grid grid-cols-2 gap-2.5"><div class="p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/30"><div class="text-label-sm font-bold text-error flex items-center gap-1 mb-1"><span class="material-symbols-outlined text-[15px]">warning</span><span class="">Trouble 이상징후 CML 감지</span></div><p class="text-[12px] text-on-surface leading-snug">E1-DA101M 하부 N-3 노즐 감손속도 0.82 mm/yr로 기준치(0.15 mm/yr)의 5.4배 초과 감지. 차기 T/A 전 t_min 도달 확률 92% 예측.</p></div><div class="p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/30"><div class="text-label-sm font-bold text-secondary flex items-center gap-1 mb-1"><span class="material-symbols-outlined text-[15px]">query_stats</span><span class="">만성 취약 설비 사전 경고</span></div><p class="text-[12px] text-on-surface leading-snug">Reboiler 환류 배관 Clad 접합부 이종금속 갈바닉/황화 부식 발생 빈도 상승 경향. 사전에 비파괴검사(PAUT) 우선 할당 권고.</p></div></div></div></div><div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0"><span class="text-[11px] font-mono-tag text-on-surface-variant">IDMS 고정장치 360 v3.8 · 실시간 시스템 동기화 완료</span><button type="button" onclick="closeNavCategoryModal()" class="px-3.5 py-1.5 bg-surface-container-highest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium transition-all">닫기</button></div></div></div><script class="">function openNavCategoryModal(categoryKey) { const m = document.getElementById('navCategoryModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); document.body.classList.add('overflow-hidden'); switchNavCategoryModalContent(categoryKey || 'equipment'); } } function closeNavCategoryModal() { const m = document.getElementById('navCategoryModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); } } function switchNavCategoryModalContent(key) { const secEquip = document.getElementById('modalCatSecEquipment'); const secTask = document.getElementById('modalCatSecTask'); const secAi = document.getElementById('modalCatSecAi'); const btnEquip = document.getElementById('modalTabBtnEquipment'); const btnTask = document.getElementById('modalTabBtnTask'); const btnAi = document.getElementById('modalTabBtnAi'); const title = document.getElementById('navCategoryModalTitle'); const subtitle = document.getElementById('navCatModalSubtitle'); const icon = document.getElementById('navCatModalIcon'); const badge = document.getElementById('navCatModalBadge'); const activeClass = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-on-primary shadow-sm'; const inactiveClass = 'px-2.5 py-1 rounded-md text-[11px] font-medium text-on-surface-variant hover:text-on-surface'; if (key === 'equipment') { secEquip.classList.remove('hidden'); secTask.classList.add('hidden'); secAi.classList.add('hidden'); btnEquip.className = activeClass; btnTask.className = inactiveClass; btnAi.className = inactiveClass; title.textContent = '[설비 현황] 상세 종합 대시보드'; subtitle.textContent = '고정장치 142기 마스터 · RBI 위험도 · EDISON DMS 연계'; icon.textContent = 'layers'; badge.textContent = 'TOTAL: 142 UNITS'; badge.className = 'px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-surface-container-high text-secondary'; } else if (key === 'task') { secEquip.classList.add('hidden'); secTask.classList.remove('hidden'); secAi.classList.add('hidden'); btnEquip.className = inactiveClass; btnTask.className = activeClass; btnAi.className = inactiveClass; title.textContent = '[업무 현황] 검사계획 및 NCR 관리 브리핑'; subtitle.textContent = '검사계획 달성률 88.4% · 미결 NCR 3건 진행 · MAPS 인허가 보고서'; icon.textContent = 'assignment_turned_in'; badge.textContent = 'NCR 3건 진행중'; badge.className = 'px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-error-container/50 text-error'; } else if (key === 'ai') { secEquip.classList.add('hidden'); secTask.classList.add('hidden'); secAi.classList.remove('hidden'); btnEquip.className = inactiveClass; btnTask.className = inactiveClass; btnAi.className = activeClass; title.textContent = '[AI 분석] Trouble 조기경보 및 취약설비'; subtitle.textContent = 'API 571 손상기구 머신러닝 교차검증 · CML 이상감손 조기감지'; icon.textContent = 'smart_toy'; badge.textContent = 'AI ACTIVE'; badge.className = 'px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-secondary-fixed text-on-secondary-fixed'; } } document.getElementById('navCategoryModal')?.addEventListener('click', function(e) { if (e.target === this) { closeNavCategoryModal(); } });</script><div id="ecmsLogModal" class="fixed inset-0 z-50 items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4 overflow-y-auto hidden" role="dialog" aria-modal="true" aria-labelledby="ecms-modal-title" style="z-index: 9999; display: none;"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col my-auto max-h-[92vh]"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold shadow-sm"><span class="material-symbols-outlined text-[20px]">edit_calendar</span></div><div><div class="flex items-center gap-2"><h3 class="font-headline-sm text-[16px] font-bold text-on-surface" id="ecms-modal-title">ECMS 점검일지 작성</h3><span class="px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-secondary text-on-secondary">eCMS 연동</span></div><p class="text-[11px] text-on-surface-variant font-mono-tag">고정장치 360 검사이력 연동 시스템 · E1-DA101M</p></div></div><button aria-label="닫기" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-all" onclick="document.getElementById('ecmsLogModal').style.display='none'; document.getElementById('ecmsLogModal').classList.add('hidden'); document.body.classList.remove('overflow-hidden');" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button></div><div class="p-4 overflow-y-auto flex flex-col gap-3 max-h-[calc(92vh-130px)]"><!-- 1. 설비 TAG & 2. 검사일자 상단 행 --><div class="grid grid-cols-1 md:grid-cols-12 gap-3"><div class="md:col-span-7 p-3 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between"><div class="flex items-center justify-between mb-1.5"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">sell</span>1. 설비 TAG / 공정</label><span class="px-1.5 py-0.2 rounded text-[10px] font-mono-tag font-bold bg-surface-container text-secondary border border-outline-variant/20">Quench Tower</span></div><div class="flex items-center gap-2"><input type="text" readonly="" value="E1-DA101M" class="w-36 px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg text-body-sm font-bold font-mono-tag text-on-surface"><div class="flex-1 min-w-0 px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant/30 rounded-lg text-body-sm text-on-surface truncate flex items-center gap-1.5"><span class="font-bold text-secondary font-mono-tag">Quench Tower</span><span class="text-outline-variant">|</span><span class="text-on-surface-variant text-[12px]">NCC 분리탑 1공정</span></div></div></div><div class="md:col-span-5 p-3 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between"><div class="flex items-center justify-between mb-1.5"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>2. 검사일자</label><span class="text-[11px] font-mono-tag text-outline">작성자: 곽승현 프로</span></div><input type="date" value="2026-09-10" class="w-full px-3 py-1.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg text-body-sm font-mono-tag text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"></div></div><!-- 3. EDISON에서 불러온 설비정보 (EDISON DMS 연동 섹션) --><div class="bg-surface-container-low/90 rounded-lg p-3 border border-secondary/30 flex flex-col gap-2.5 shadow-sm"><div class="flex items-center justify-between border-b border-outline-variant/25 pb-2"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-[20px]">architecture</span><div><div class="text-body-sm font-bold text-on-surface flex items-center gap-1.5">3. EDISON에서 불러온 설비정보 <span class="px-1.5 py-0.2 rounded text-[10px] font-mono-tag font-bold bg-secondary text-on-secondary">EDISON DMS 연동</span></div><div class="text-[11px] font-mono-tag text-on-surface-variant">도면/설계 연계 ID: EDISON-M-E1-DA101M</div></div></div><span class="text-[11px] font-mono-tag text-secondary font-semibold flex items-center gap-1 bg-surface-container-lowest px-2 py-1 rounded border border-outline-variant/20"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>자동 동기화 완료</span></div><div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-[12px] font-mono-tag"><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">설계조건 (Design Cond.)</span><div class="font-bold text-secondary text-[13px]">2.85 MPaG / -30 ~ 135 ℃</div><span class="text-[10px] text-outline">Test Press: 4.28 MPaG (Hydro)</span></div><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">운전조건 (Operating Cond.)</span><div class="font-bold text-on-surface text-[13px]">2.10 MPaG / 95.0 ℃</div><span class="text-[10px] text-outline truncate">Fluid: C2 Hydrocarbons Mix</span></div><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">재질 (MOC)</span><div class="font-bold text-on-surface text-[13px] truncate">SA-516-70 + SS316L Clad</div><span class="text-[10px] text-secondary font-medium font-sans">내식 클레드 라이닝 적용</span></div><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">기기 규격 (Dimension)</span><div class="font-bold text-on-surface text-[13px] truncate">ID 3,400mm × T/T 42,500mm</div><span class="text-[10px] text-outline">두께: Shell 16.0mm / t_min 10.8mm</span></div><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">내부 용량 (Volume)</span><div class="font-bold text-on-surface text-[13px]">245.8 m³</div><span class="text-[10px] text-outline font-sans">Tray 1~38단 내장</span></div><div class="p-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant/25 flex flex-col gap-0.5"><span class="text-[10px] text-outline block font-sans font-medium">취급 유체 (Fluid)</span><div class="font-bold text-on-surface text-[13px] truncate">C2 Hydrocarbons Mix</div><span class="text-[10px] text-error font-medium font-sans">H2S 산성부식/황화부식 취약</span></div></div></div><!-- 4. 검사방법 (선택 필드 / NDT 기법) --><div class=""><label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1.5 flex items-center justify-between"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">checklist</span>4. 검사방법 (적용 비파괴검사 다중 선택)</span><span class="text-[11px] text-outline font-mono-tag">적용 NDT 체크박스</span></label><div class="flex flex-wrap gap-2"><label class="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-on-primary rounded-lg text-[12px] font-bold cursor-pointer shadow-sm"><input type="checkbox" checked="" class="accent-secondary"><span class="font-mono-tag">UT</span><span class="">초음파 두께측정</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium cursor-pointer border border-outline-variant/30"><input type="checkbox" class="accent-secondary"><span class="font-mono-tag">PAUT</span><span class="">위상배열초음파</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium cursor-pointer border border-outline-variant/30"><input type="checkbox" class="accent-secondary"><span class="font-mono-tag">PT</span><span class="">침투탐상</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium cursor-pointer border border-outline-variant/30"><input type="checkbox" class="accent-secondary"><span class="font-mono-tag">MT</span><span class="">자분탐상</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium cursor-pointer border border-outline-variant/30"><input type="checkbox" class="accent-secondary"><span class="font-mono-tag">RT</span><span class="">방사선투과</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-on-primary rounded-lg text-[12px] font-bold cursor-pointer shadow-sm"><input type="checkbox" checked="" class="accent-secondary"><span class="font-mono-tag">VT</span><span class="">육안검사</span></label><label class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg text-[12px] font-medium cursor-pointer border border-outline-variant/30"><input type="checkbox" class="accent-secondary"><span class="font-mono-tag">IR</span><span class="">열화상 스캔</span></label></div></div><!-- 5. 검사내용 (검사 소견 및 상세 점검 내용 입력 textarea) --><div class=""><div class="flex items-center justify-between mb-1.5"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">description</span>5. 검사내용 및 상태 소견</label><div class="flex items-center gap-2"><span class="text-[11px] font-mono-tag text-outline">측정장비: Olympus Epoch 650</span><span class="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono-tag bg-error-container/40 text-error border border-error/20">이상점 감지</span></div></div><textarea rows="4" class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary leading-relaxed resize-none overflow-y-auto" placeholder="현장 점검 상세 내용, 결함 위치 및 소견을 입력하세요.">E1-DA101 하부 1단 노즐 N-3 용접선 부근 외부 도장 박리 및 국부 감손 가속 징후 확인. 정밀 두께게이지 계측 결과 실측 최소두께 11.2mm 확인되어 설계 최소두께(t_min 10.8mm)에 근접함. 황화부식(Sulfidation §3.58) 및 하부 순환 유속에 의한 복합 감육 소견으로 판단되어 NCR 발행 및 차기 2027 T/A 노즐 Spool 전면 교체(Replacement) 건의함.</textarea></div><!-- 6. 검사사진 첨부 (드래그앤드롭 박스 및 썸네일 미리보기) --><div class=""><label class="block text-label-sm font-label-sm text-on-surface font-semibold mb-1.5 flex items-center justify-between"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">photo_camera</span>6. 검사사진 첨부</span><span class="text-[11px] text-outline font-mono-tag">등록 사진: 2장 (최대 10장)</span></label><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="p-2 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col gap-1"><div class="h-20 bg-surface-container-lowest rounded overflow-hidden relative"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMKSRk-wr-K1_5yXywuMIUo71JUEtaN7TGKPiq6y8i869LOct2kOuaiZXlS6xlx3fE5eG5CX11IpG4bfww1SUNGfA-dpl8Csy4KqikT0QJkByELtTFih-veIH6AurRPGUajbhM9Mg0C32Cc08FiNaM95xlZS4HDJNSSg0Shr2nTPkJ5X1MjfsqaQUCQ7lHa3Ryio7vfbqq_cFaD_eHo4fIR6gqLfVMqo-2UXrQbrsfGOLOabXIl2zzCg" class="w-full h-full object-cover"><span class="absolute bottom-1 right-1 bg-inverse-surface/80 text-inverse-on-surface text-[9px] font-mono-tag px-1 rounded">11.2mm UT계측</span></div><div class="text-[11px] font-bold text-on-surface truncate">CML-04_초음파계측.jpg</div><div class="text-[10px] text-outline font-mono-tag">2.4 MB · 곽승현 촬영</div></div><div class="p-2 bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col gap-1"><div class="h-20 bg-surface-container-lowest rounded overflow-hidden relative"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCFsWpHbhfk9m0pxFQ1n85s9MwffBMD4KE_3NOhPW48Vhh2Z2qm9z3-3rl6RJ9TMtv-CqfLgWfZ-hTfu3inYWmqeQnzFDyzZ6Ytn8OrGuGZmUJ7lvThqKT2jpsSy0tgcB5Q-bPeQM3dC2hKoZy1hZdMeMAkMekaN40X6_O4--rVHKsHbyQmcUiiltFg8RS6Rvpfn-wODPTnoadffXnR1oAOAd_ykNd6Ibnz4yYO54D8q3F79pIOlrn8Q" class="w-full h-full object-cover"><span class="absolute bottom-1 right-1 bg-inverse-surface/80 text-inverse-on-surface text-[9px] font-mono-tag px-1 rounded">N-3 Spool</span></div><div class="text-[11px] font-bold text-on-surface truncate">N-3_노즐외관_스케일박리.jpg</div><div class="text-[10px] text-outline font-mono-tag">3.8 MB · 현장 실사</div></div><div class="p-2 bg-surface-container-low rounded-lg border border-dashed border-outline-variant/60 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container transition-colors min-h-[95px]"><span class="material-symbols-outlined text-[24px] text-secondary">cloud_upload</span><div class="text-[11px] font-bold text-on-surface mt-0.5">파일/사진 추가 등록</div><div class="text-[10px] text-outline font-mono-tag">드래그 앤 드롭 또는 클릭 (JPG, PNG)</div></div></div></div></div><!-- MODAL FOOTER WITH SAVE / CLOSE BUTTONS --><div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0 relative"><button class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/30 transition-all flex items-center gap-1" onclick="alert('점검일지 임시 저장이 완료되었습니다. (eCMS DRAFT 동기화됨)');" type="button"><span class="material-symbols-outlined text-[15px]">save</span><span class="">임시 저장</span></button><div class="flex items-center gap-2"><button class="px-3.5 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 transition-all" onclick="document.getElementById('ecmsLogModal').style.display='none'; document.getElementById('ecmsLogModal').classList.add('hidden'); document.body.classList.remove('overflow-hidden');" type="button">취소 / 닫기</button><button class="px-4 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-body-sm font-bold shadow-sm flex items-center gap-1.5 transition-all" onclick="handleEcmsRegister()" type="button" id="btnSubmitEcmsLog"><span class="material-symbols-outlined text-[16px]">send</span><span class="">점검일지 등록</span></button></div><div id="ecmsLogToast" class="hidden absolute left-4 flex items-center gap-2 px-3 py-1.5 bg-inverse-surface text-inverse-on-surface rounded-lg shadow-lg border border-outline-variant/30 text-[12px] font-medium z-50"><span class="material-symbols-outlined text-[16px] text-secondary-fixed">check_circle</span><span class="">ECMS 일일 점검일지가 성공적으로 등록 및 eCMS 서버에 연동되었습니다.</span></div></div></div></div><script class="">function openEcmsModal() { const m = document.getElementById('ecmsLogModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); document.body.classList.add('overflow-hidden'); } } function closeEcmsModal() { const m = document.getElementById('ecmsLogModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); } } function handleEcmsRegister() { const btn = document.getElementById('btnSubmitEcmsLog'); const orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span><span>등록 진행 중...</span>'; setTimeout(() => { const toast = document.getElementById('ecmsLogToast'); if (toast) { toast.classList.remove('hidden'); setTimeout(() => { toast.classList.add('hidden'); closeEcmsModal(); btn.disabled = false; btn.innerHTML = orig; }, 1800); } else { alert('ECMS 일일 점검일지가 성공적으로 등록되었습니다.'); closeEcmsModal(); btn.disabled = false; btn.innerHTML = orig; } }, 600); } document.getElementById('ecmsLogModal')?.addEventListener('click', function(e) { if (e.target === this) { closeEcmsModal(); } });</script><div id="mapsReportModal" class="fixed inset-0 z-50 items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4 overflow-y-auto hidden" role="dialog" aria-modal="true" aria-labelledby="maps-modal-title" style="z-index: 99999; display: none;"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col my-auto max-h-[92vh]"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold shadow-sm"><span class="material-symbols-outlined text-[20px]">summarize</span></div><div><div class="flex items-center gap-2"><h3 class="font-headline-sm text-[16px] font-bold text-on-surface" id="maps-modal-title">MAPS 종합 검사보고서 작성</h3><span class="px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-secondary text-on-secondary">DATA 종합 엔진</span></div><p class="text-[11px] text-on-surface-variant font-mono-tag">EDISON · eCMS · NCR · RBI 통합 이력 합성 보고서</p></div></div><button aria-label="닫기" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-all" onclick="const m=document.getElementById('mapsReportModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); m.style.display='none'; document.body.classList.remove('overflow-hidden'); }" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button></div><div class="p-4 overflow-y-auto flex flex-col gap-3.5 max-h-[calc(92vh-130px)]"><div class="p-3 bg-surface-container-low/80 rounded-lg border border-outline-variant/30 flex flex-col gap-1.5"><div class="flex items-center justify-between text-label-sm"><span class="font-bold text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">info</span>1. 대상 설비 및 기본 정보</span><span class="font-mono-tag text-[10px] bg-surface-container px-1.5 py-0.5 rounded text-outline font-semibold">TAG: EQ-NCC1-CL-E1-DA101M</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[12px] font-mono-tag mt-1"><div class="p-2 bg-surface-container-lowest rounded border border-outline-variant/20"><span class="text-[10px] text-outline block">설비명</span><span class="font-bold text-on-surface">E1-DA101M (Quench Tower)</span></div><div class="p-2 bg-surface-container-lowest rounded border border-outline-variant/20"><span class="text-[10px] text-outline block">소속 공정</span><span class="font-bold text-secondary">NCC 분리탑 1공정</span></div><div class="p-2 bg-surface-container-lowest rounded border border-outline-variant/20"><span class="text-[10px] text-outline block">재질 사양</span><span class="font-bold text-on-surface">SA-516-70 + SS316L Clad</span></div><div class="p-2 bg-surface-container-lowest rounded border border-outline-variant/20"><span class="text-[10px] text-outline block">위험도 등급</span><span class="font-bold text-error">Grade A (PoF 4 × CoF E)</span></div></div></div><div class="flex flex-col gap-1.5"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">event_repeat</span>2. 검사 주기 / 보고서 구분 선택</label><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[12px]"><label class="p-2.5 bg-primary text-on-primary rounded-lg border border-primary flex flex-col gap-0.5 cursor-pointer shadow-sm"><div class="flex items-center justify-between"><span class="font-bold">2026 춘계 T/A</span><input type="radio" name="maps_period" checked="" class="accent-secondary"></div><span class="text-[11px] opacity-85 font-mono-tag">전수 개방 종합검사</span></label><label class="p-2.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg border border-outline-variant/30 flex flex-col gap-0.5 cursor-pointer transition-colors"><div class="flex items-center justify-between"><span class="font-bold">2026 OSI 온스트림</span><input type="radio" name="maps_period" class="accent-secondary"></div><span class="text-[11px] text-outline font-mono-tag">운전 중 두께/열화상</span></label><label class="p-2.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg border border-outline-variant/30 flex flex-col gap-0.5 cursor-pointer transition-colors"><div class="flex items-center justify-between"><span class="font-bold">비계획 S/D 긴급</span><input type="radio" name="maps_period" class="accent-secondary"></div><span class="text-[11px] text-outline font-mono-tag">임시 정지 점검</span></label><label class="p-2.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg border border-outline-variant/30 flex flex-col gap-0.5 cursor-pointer transition-colors"><div class="flex items-center justify-between"><span class="font-bold">정밀 법정검사</span><input type="radio" name="maps_period" class="accent-secondary"></div><span class="text-[11px] text-outline font-mono-tag">KOSHA / KGS 인허가</span></label></div></div><div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/20 flex flex-col gap-2"><div class="flex items-center justify-between"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">architecture</span>3. EDISON 설계/운전 SPEC 및 도면 연동 선택</label><span class="text-[10px] font-mono-tag text-secondary font-bold bg-surface-container px-1.5 py-0.5 rounded">EDISON DMS</span></div><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-center gap-2 cursor-pointer hover:bg-surface-container-low/70 transition-colors"><input type="checkbox" checked="" class="accent-secondary"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold font-mono-tag text-on-surface truncate">DWG-E1-DA101M-01</div><div class="text-[10px] text-outline truncate">GA Assembly (Rev.3) 도면</div></div></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-center gap-2 cursor-pointer hover:bg-surface-container-low/70 transition-colors"><input type="checkbox" checked="" class="accent-secondary"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold font-mono-tag text-on-surface truncate">DWG-E1-DA101M-04</div><div class="text-[10px] text-outline truncate">Nozzle Orientation (N1~N12)</div></div></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-center gap-2 cursor-pointer hover:bg-surface-container-low/70 transition-colors"><input type="checkbox" checked="" class="accent-secondary"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold font-mono-tag text-on-surface truncate">PID-NCC-101</div><div class="text-[10px] text-outline truncate">Fractionation P&amp;ID 공정도</div></div></label></div></div><div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/20 flex flex-col gap-2"><div class="flex items-center justify-between"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">feed</span>4. eCMS 일별 검사 및 NDT 데이터 취합 선택</label><span class="text-[10px] font-mono-tag text-outline">보고서 본문 첨부</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[12px]"><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-start gap-2 cursor-pointer"><input type="checkbox" checked="" class="accent-secondary mt-0.5"><div><span class="font-bold text-on-surface">최근 UT 두께 계측값 취합</span><div class="text-[11px] text-error font-mono-tag mt-0.5">2026-09-08 CML-04 최소 11.2mm (t_min 10.8mm)</div></div></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-start gap-2 cursor-pointer"><input type="checkbox" checked="" class="accent-secondary mt-0.5"><div><span class="font-bold text-on-surface">용접선 PAUT / TOFD 탐상 데이터</span><div class="text-[11px] text-outline font-mono-tag mt-0.5">하부 1단 노즐 Spool 용접선 에코 신호 포함</div></div></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-start gap-2 cursor-pointer"><input type="checkbox" checked="" class="accent-secondary mt-0.5"><div><span class="font-bold text-on-surface">현장 검사 실사 사진 3건 첨부</span><div class="text-[11px] text-outline font-mono-tag mt-0.5">게이지 계측화면, 노즐외관, 보온재 탈착부 흔적</div></div></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-start gap-2 cursor-pointer"><input type="checkbox" checked="" class="accent-secondary mt-0.5"><div><span class="font-bold text-on-surface">IR 열화상 내부 스캔 분포도</span><div class="text-[11px] text-outline font-mono-tag mt-0.5">하부 Shell 온도편차(Δ4.2℃) 영상 데이터 첨부</div></div></label></div></div><div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/20 flex flex-col gap-2"><div class="flex items-center justify-between"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-error">gavel</span>5. NCR 조치 이력 및 손상기구 연계 선택</label><span class="text-[10px] font-mono-tag text-error font-bold bg-error-container/40 px-1.5 py-0.5 rounded">진행 NCR 포함</span></div><div class="space-y-1.5 text-[12px]"><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2"><input type="checkbox" checked="" class="accent-secondary"><span class="font-mono-tag font-bold text-error">NCR-2026-0104</span><span class="text-on-surface font-semibold">N-3 노즐 국부감육 및 Clad 박리 조치계획</span></div><span class="text-[10px] font-mono-tag bg-error-container/40 text-error px-1.5 py-0.5 rounded font-bold">진짜 미결</span></label><label class="p-2 bg-surface-container-lowest rounded border border-outline-variant/30 flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2"><input type="checkbox" checked="" class="accent-secondary"><span class="font-mono-tag font-bold text-secondary">API 571 손상기구</span><span class="text-on-surface">Sulfidation(황화부식) 및 Wet H₂S/HIC 평가결과</span></div><span class="text-[10px] font-mono-tag bg-surface-container text-secondary px-1.5 py-0.5 rounded font-bold">신뢰도 88%</span></label></div></div><div class="flex flex-col gap-1.5"><div class="flex items-center justify-between"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">fact_check</span>6. 최종 종합 판정 및 검사 소견</label><div class="flex items-center gap-1"><button type="button" onclick="selectMapsVerdict(this, '적합 판정')" class="maps-verdict-btn px-2.5 py-0.5 rounded text-[11px] font-bold bg-secondary text-on-secondary shadow-sm">적합 판정</button><button type="button" onclick="selectMapsVerdict(this, '조건부 합격')" class="maps-verdict-btn px-2.5 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface hover:bg-surface-container-high">조건부 합격</button><button type="button" onclick="selectMapsVerdict(this, '보수 후 재검')" class="maps-verdict-btn px-2.5 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface hover:bg-surface-container-high">보수 후 재검</button></div></div><textarea rows="3" class="w-full p-3 bg-surface-container-lowest border border-outline-variant/50 rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary leading-relaxed resize-none overflow-y-auto" placeholder="종합 검사소견 및 조치권고를 기술하세요.">2026년도 T/A 전수 개방검사 결과 Quench Tower 탑체 내외부 전반적 건전성은 양호하나, 하부 N-3 노즐 용접선 인접부 Clad 박리 및 국부 감손(최소두께 11.2mm, t_min 10.8mm 근접)이 확인됨. 해당 구간은 발행된 NCR-2026-0104 Action Plan에 따라 2027 춘계 정기보수 시 노즐 Spool 전면 교체(WPS-502) 및 맞대기용접 100% PAUT 수검을 조건으로 '조건부 합격' 판정함.</textarea></div></div><div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0 relative"><button class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/30 transition-all flex items-center gap-1" onclick="const m=document.getElementById('mapsReportModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); m.style.display='none'; document.body.classList.remove('overflow-hidden'); }" type="button"><span class="material-symbols-outlined text-[15px]">save</span><span class="">임시 저장</span></button><div class="flex items-center gap-2"><button class="px-3.5 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 transition-all" onclick="const m=document.getElementById('mapsReportModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); m.style.display='none'; document.body.classList.remove('overflow-hidden'); }" type="button">취소 / 닫기</button><button class="px-4 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-body-sm font-bold shadow-sm flex items-center gap-1.5 transition-all" onclick="handleMapsReportGenerate()" type="button" id="btnSubmitMapsReport"><span class="material-symbols-outlined text-[16px]">task</span><span class="">MAPS 검사보고서 생성 (PDF/전자결재)</span></button></div><div id="mapsReportToast" class="hidden absolute left-4 flex items-center gap-2 px-3 py-1.5 bg-inverse-surface text-inverse-on-surface rounded-lg shadow-lg border border-outline-variant/30 text-[12px] font-medium z-50"><span class="material-symbols-outlined text-[16px] text-secondary-fixed">task_alt</span><span class="">REP-MAPS-26-E1-DA101M 종합 검사보고서(PDF) 생성 및 전자결재가 상신되었습니다.</span></div></div></div></div><script class="">function openMapsReportModal(){const m=document.getElementById('mapsReportModal');if(m){m.classList.remove('hidden');m.classList.add('flex');document.body.classList.add('overflow-hidden');}}function closeMapsReportModal(){const m=document.getElementById('mapsReportModal');if(m){m.classList.add('hidden');m.classList.remove('flex');document.body.classList.remove('overflow-hidden');}}function selectMapsVerdict(el,text){document.querySelectorAll('.maps-verdict-btn').forEach(b=>{b.className='maps-verdict-btn px-2.5 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface hover:bg-surface-container-high';});el.className='maps-verdict-btn px-2.5 py-0.5 rounded text-[11px] font-bold bg-secondary text-on-secondary shadow-sm';}function handleMapsReportGenerate(){const btn=document.getElementById('btnSubmitMapsReport');const orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="material-symbols-outlined text-[16px] animate-spin">sync</span><span>보고서 생성 및 결재 상신 중...</span>';setTimeout(()=>{const toast=document.getElementById('mapsReportToast');if(toast){toast.classList.remove('hidden');setTimeout(()=>{toast.classList.add('hidden');closeMapsReportModal();btn.disabled=false;btn.innerHTML=orig;},2000);}else{alert('MAPS 종합 검사보고서가 생성되었습니다.');closeMapsReportModal();btn.disabled=false;btn.innerHTML=orig;}},700);}document.getElementById('mapsReportModal')?.addEventListener('click',function(e){if(e.target===this){closeMapsReportModal();}});</script></body></html>

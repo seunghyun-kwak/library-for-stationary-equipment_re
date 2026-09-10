@@ -1,0 +1,689 @@
+# -*- coding: utf-8 -*-
+"""FMS 데이터 어댑터 — 기존 모듈을 **불러 쓰기만** 한다. 복사하지 않는다.
+
+디자인(stitch_ (3)/code.html)의 탭·카드마다 어느 데이터를 붙이는지 여기서 결정한다.
+
+  통합 360° 뷰   equipment()       설비 헤더 + 요약 타일 4개 + 탭 건수
+  EDISON 도면·스펙 edison()          Back_Data/EDISON 도면, 설계·운전조건(정치기계 이력·equipment.json)
+  ECMS 일별일지   ecms_logs()       eCMS 캐시 일일점검(판정·조치·검사자·성적서 소견) + 정치기계 이력
+  NCR 조치현황    ncrs()            업무흐름 DB(실시간 추적) + NCR 아카이브(미결 판정) + 본문(문제점·원인·대책) + 손상기구
+  MAPS 검사보고서 maps()            공유폴더 MAPS SQLite(읽기전용)
+  Damage Mechanism damage()        NCR 판정 색인(확정/추정) + 최근 소견으로 엔진 즉석 판정
+  RBI 위험도      rbi()             **미연동** — API 581 평가 데이터가 없다. 가짜 등급을 만들지 않고 입력 참고값만
+  요약창 3개      summary_*()       eCMS 분류 분포 / 업무흐름 대시보드 / Trouble·취약설비·손상기구
+
+원본이 없는 곳은 available=False 로 돌려주고 화면이 그 사실을 그대로 보인다.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import json
+import os
+import re
+import sqlite3
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).parent
+ROOT = HERE.parent
+WEBAPP = ROOT / "webapp"
+for p in (WEBAPP, ROOT / "API571_KB" / "src", ROOT / "NCR_Audit" / "src"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+os.chdir(str(WEBAPP))          # workflow.db 가 상대경로로 data/ 를 찾는 경우를 대비
+
+CONFIG = HERE / "config.json"
+EDISON_DIR = ROOT / "Back_Data" / "EDISON"
+EQUIPMENT_JSON = WEBAPP / "data" / "equipment.json"
+NCR_BODY_DB = WEBAPP / "data" / "ncr_body.sqlite"
+
+# ---------------------------------------------------------------- 모듈 로드 (없어도 앱은 뜬다)
+MOD = {}
+
+
+def _try(name, loader):
+    try:
+        MOD[name] = loader()
+    except Exception as e:      # noqa: BLE001 — 어느 하나가 없어도 나머지는 살린다
+        MOD[name] = None
+        MOD[name + "_err"] = str(e)
+
+
+_try("ecms_cache", lambda: __import__("ecms_cache"))
+_try("ecms_browse", lambda: __import__("ecms_browse"))
+_try("dm_link", lambda: __import__("dm_link"))
+_try("search_all", lambda: __import__("search_all"))
+_try("ncr_open", lambda: __import__("ncr_open"))
+_try("wf_db", lambda: __import__("workflow.db", fromlist=["db"]))
+_try("wf_service", lambda: __import__("workflow.service", fromlist=["service"]))
+_try("wf_analysis", lambda: __import__("workflow.analysis", fromlist=["analysis"]))
+_try("dm", lambda: __import__("dm_screener"))
+_try("ncr_draft", lambda: __import__("ncr_draft"))      # API571_KB/src/ncr_draft.py (build)
+
+KB = []
+if MOD.get("dm"):
+    try:
+        KB = MOD["dm"].load_kb()
+    except Exception:
+        KB = []
+KB_BY_ID = {d["id"]: d for d in KB}
+
+
+def config():
+    if CONFIG.exists():
+        try:
+            return json.load(open(CONFIG, encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def _dash(v):
+    s = str(v or "").strip()
+    return "" if s in ("", "-", "None") else s
+
+
+def norm_tag(t):
+    if MOD.get("ncr_open"):
+        return MOD["ncr_open"]._norm(t or "").strip()
+    return (t or "").strip().upper()
+
+
+# ncr_open 의 미결 판정 코드. 화면 표기는 프런트에서 한글로 바꾼다.
+OPEN_VERDICTS = ("open", "recur", "repeat")
+
+
+def status_map():
+    return {
+        "ecms": bool(MOD.get("ecms_cache") and MOD["ecms_cache"].available()),
+        "maps": bool(MOD.get("search_all") and MOD["search_all"].maps_available()),
+        "ncr_archive": bool(MOD.get("search_all") and MOD["search_all"].ncr_available()),
+        "ncr_index": bool(MOD.get("dm_link") and MOD["dm_link"].available()),
+        "edison": EDISON_DIR.exists(),
+        "workflow": bool(MOD.get("wf_db")),
+        "engine": bool(KB),
+        "rbi": False,
+    }
+
+
+# ---------------------------------------------------------------- 설비 기본
+def _equipment_json(tag):
+    try:
+        d = json.load(open(EQUIPMENT_JSON, encoding="utf-8"))
+        key = norm_tag(tag)
+        for e in d.get("equipments", []):
+            if norm_tag(e.get("id")) == key or norm_tag(e.get("tag")) == key:
+                return e
+    except Exception:
+        pass
+    return None
+
+
+def _eq_type(tag):
+    eb = MOD.get("ecms_browse")
+    if not eb:
+        return ("", "")
+    cls = eb.T.classify(tag)
+    return (cls[0], cls[1]) if cls else ("", "")
+
+
+def _plant_group(plant):
+    eb = MOD.get("ecms_browse")
+    return eb.T.plant_group(plant) if eb else (plant or "")
+
+
+TYPE_ICON = {"탑": "propane_tank", "열교환기": "device_thermostat", "드럼/용기": "propane_tank",
+             "탱크": "oil_barrel", "가열로": "local_fire_department", "반응기": "science",
+             "배관": "route", "필터/스트레이너": "filter_alt", "Stack": "factory"}
+
+
+def equipment(tag):
+    """설비 헤더 + 요약 타일 + 탭 건수."""
+    ec = MOD.get("ecms_cache")
+    rows = ec.daily_rows(tag) if ec and ec.available() else []
+    st = ec.stationary_rows(tag) if ec and ec.available() else []
+    ej = _equipment_json(tag)
+    if not rows and not ej and not st:
+        return None
+    s = st[0] if st else {}
+    dd = (ej or {}).get("design_data", {}) if ej else {}
+    kind, detail = _eq_type(tag)
+    plant_raw = _dash(rows[0]["plant_nm"]) if rows else _dash((ej or {}).get("plant"))
+    machine = rows[0]["machine_nm"].strip() if rows else tag
+
+    # eCMS 최근측정 타일
+    latest = rows[0] if rows else None
+    bad = [r for r in rows if _dash(r["check_state"]) in ("조치필요", "이상")]
+    ecms_tile = {
+        "date": latest["check_date"] if latest else "",
+        "state": _dash(latest["check_state"]) if latest else "",
+        "item": _dash(latest["pm_check_type"]) if latest else "",
+        "action": _dash(latest["action_result"]) if latest else "",
+        "n": len(rows), "n_bad": len(bad),
+        "last_bad": bad[0]["check_date"] if bad else "",
+    }
+    # NCR 타일
+    n = ncrs(tag)
+    open_live = [x for x in n["live"] if x.get("status") != "조치완료"]
+    open_arch = [x for x in n["archive"] if x.get("verdict") in OPEN_VERDICTS]
+    ncr_tile = {
+        "open": len(open_live) + len(open_arch),
+        "live_open": len(open_live), "archive_open": len(open_arch),
+        "total": len(n["live"]) + len(n["archive"]),
+        "headline": (open_live[0].get("title") if open_live else
+                     (open_arch[0].get("title") if open_arch else
+                      (n["archive"][0]["title"] if n["archive"] else ""))),
+    }
+    # MAPS 타일
+    m = maps(tag)
+    maps_tile = {"available": m["available"], "n": m["total"],
+                 "last": m["rows"][0] if m["rows"] else None}
+    # 도면
+    ed = edison(tag)
+    return {
+        "tag": machine, "key": norm_tag(machine),
+        "name": _dash(s.get("equipment_type")) or _dash((ej or {}).get("name")) or kind,
+        "type": kind, "type_detail": detail, "icon": TYPE_ICON.get(kind, "precision_manufacturing"),
+        "plant": _plant_group(plant_raw), "plant_raw": plant_raw,
+        "unit": _dash(s.get("sub_factory")) or _dash((ej or {}).get("unit")),
+        "material": _dash(s.get("material")) or _dash(dd.get("material")),
+        "fluid": _dash(s.get("fluid")) or _dash(dd.get("fluid")),
+        "op_temp": _dash(s.get("operating_temp_c")) or _dash(dd.get("oper_temp")),
+        "op_press": _dash(s.get("operating_pressure")) or _dash(dd.get("oper_pressure")),
+        "size": _dash(s.get("size_inch")) or _dash(dd.get("capacity")),
+        "tiles": {"ecms": ecms_tile, "ncr": ncr_tile, "maps": maps_tile,
+                  "rbi": {"available": False}},
+        "counts": {"edison": len(ed["drawings"]), "ecms": len(rows) + len(st),
+                   "ncr": ncr_tile["total"], "ncr_open": ncr_tile["open"],
+                   "maps": m["total"]},
+        "synced": _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "from_ecms": bool(rows), "in_equipment_json": bool(ej),
+    }
+
+
+# ---------------------------------------------------------------- EDISON
+def _tag_cores(tag):
+    """도면 파일명 대조용 — 'U1-DA2302A' → {'U1-DA2302A', 'DA2302A', 'DA2302'}"""
+    t = norm_tag(tag)
+    out = {t}
+    m = re.search(r"([A-Z]{2,3}\d{3,5})([A-Z]?\d?)$", t.split("-")[-1] if "-" in t else t)
+    if m:
+        out.add(m.group(1) + m.group(2)); out.add(m.group(1))
+    return {x for x in out if len(x) >= 5}
+
+
+def edison(tag):
+    drawings = []
+    if EDISON_DIR.exists():
+        cores = _tag_cores(tag)
+        for f in sorted(EDISON_DIR.glob("*")):
+            if not f.is_file():
+                continue
+            up = f.name.upper()
+            hit = any(c in up for c in cores)
+            drawings.append({"filename": f.name, "size_kb": f.stat().st_size // 1024,
+                             "matched": hit, "kind": f.suffix.lstrip(".").upper()})
+        matched = [d for d in drawings if d["matched"]]
+        drawings = matched if matched else []          # 설비와 무관한 도면을 그 설비 것처럼 보이지 않게 한다
+    ec = MOD.get("ecms_cache")
+    st = ec.stationary_rows(tag) if ec and ec.available() else []
+    ej = _equipment_json(tag)
+    dd = (ej or {}).get("design_data", {}) if ej else {}
+    s = st[0] if st else {}
+    return {
+        "available": EDISON_DIR.exists(),
+        "drawings": drawings,
+        "design": {"pressure": _dash(dd.get("design_pressure")), "temp": _dash(dd.get("design_temp")),
+                   "thickness": _dash(dd.get("thickness")), "corr_allow": _dash(dd.get("corr_allow"))},
+        "operating": {"pressure": _dash(s.get("operating_pressure")) or _dash(dd.get("oper_pressure")),
+                      "temp": _dash(s.get("operating_temp_c")) or _dash(dd.get("oper_temp")),
+                      "fluid": _dash(s.get("fluid")) or _dash(dd.get("fluid"))},
+        "material": _dash(s.get("material")) or _dash(dd.get("material")),
+        "source": "정치기계 검사이력" if st else ("equipment.json" if ej else ""),
+        "laws": [],       # 법규 적용 여부는 원본에 구조화된 값이 없다 — NCR Design Data 에 문장으로만 있음
+    }
+
+
+# ---------------------------------------------------------------- ECMS
+def ecms_logs(tag, limit=200):
+    ec = MOD.get("ecms_cache")
+    if not (ec and ec.available()):
+        return {"available": False, "rows": [], "stationary": []}
+    rows = ec.daily_rows(tag)[:limit]
+    out = []
+    for r in rows:
+        out.append({
+            "date": r["check_date"], "plant": _dash(r["plant_nm"]), "machine": (r["machine_nm"] or "").strip(),
+            "position": _dash(r["position"]), "item": _dash(r["pm_check_type"]),
+            "check_type": _dash(r["check_type"]), "plan": _dash(r["check_plan"]),
+            "state": _dash(r["check_state"]) or "(판정 없음)", "action": _dash(r["action_result"]),
+            "checker": _dash(r["checker_name"]),
+            "attachments": [x.strip() for x in (r["attached_files"] or "").split(",") if x.strip()]
+                            if _dash(r["attached_files"]) else [],
+            "report_file": _dash(r.get("report_file")), "text": _dash(r.get("report_text")),
+        })
+    st = [{
+        "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
+        "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),
+        "cause": _dash(x.get("cause")), "countermeasure": _dash(x.get("countermeasure")),
+        "action": _dash(x.get("action_taken")), "status": _dash(x.get("completion_status")),
+        "ncr_no": _dash(x.get("ncr_no")), "thickness_loss": _dash(x.get("thickness_loss_percent")),
+    } for x in ec.stationary_rows(tag)]
+    return {"available": True, "rows": out, "stationary": st,
+            "meta": ec.meta()}
+
+
+# ---------------------------------------------------------------- NCR
+def _body_rows_for(tag):
+    """ncr_body 에서 이 설비를 주설비·태그로 가진 문서 (문제점·원인·대책)."""
+    if not NCR_BODY_DB.exists():
+        return {}
+    key = norm_tag(tag)
+    out = {}
+    try:
+        with sqlite3.connect(str(NCR_BODY_DB)) as c:
+            c.row_factory = sqlite3.Row
+            for r in c.execute(
+                    "SELECT document_key, relative_path, ncr_no, item_no, sec_issue, sec_cause, sec_plan, "
+                    "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags "
+                    "FROM ncr_body WHERE (' '||upper(prim_tags)||' ') LIKE ? OR (' '||upper(tags)||' ') LIKE ?",
+                    (f"% {key} %", f"% {key} %")):
+                out[r["document_key"]] = dict(r)
+    except sqlite3.Error:
+        pass
+    return out
+
+
+def ncrs(tag):
+    key = norm_tag(tag)
+    live, archive = [], []
+    # 1) 업무흐름 DB — 이 시스템에서 발행·추적하는 NCR (실시간 상태)
+    sv = MOD.get("wf_service")
+    if sv:
+        try:
+            for n in sv.ncrs(eq_id=tag):
+                sec = n.get("sections")
+                try:
+                    sec = json.loads(sec) if isinstance(sec, str) and sec else (sec or {})
+                except Exception:
+                    sec = {}
+                works = MOD["wf_db"].query("SELECT * FROM work WHERE ncr_id=? ORDER BY log_date DESC", (n["id"],)) \
+                    if MOD.get("wf_db") else []
+                live.append({**n, "sections": sec, "works": works, "source": "workflow"})
+        except Exception:
+            pass
+    # 2) NCR 아카이브 — 미결 판정 (공유폴더가 닿을 때만)
+    no = MOD.get("ncr_open")
+    body = _body_rows_for(tag)
+    dl = MOD.get("dm_link")
+    mech = {}
+    if dl and dl.available():
+        try:
+            for m in dl.for_equipment(tag)["mechanisms"]:
+                for e in m["events"]:
+                    mech.setdefault(e["core"], []).append({"id": m["id"], "title": m["title"],
+                                                           "source": e["source"], "conf": e["conf"]})
+        except Exception:
+            pass
+    seen_cores = set()
+    if no:
+        try:
+            if no.available():
+                for r in no.for_equipment(tag):
+                    b = body.get(r.get("document_key")) or (r.get("body") if isinstance(r.get("body"), dict) else {}) or {}
+                    archive.append({
+                        "core": r.get("core"), "title": r.get("title"), "ncr_no": r.get("ncr_no") or _dash(b.get("ncr_no")),
+                        "date": r.get("date"), "last_date": r.get("last_date"), "year": r.get("year"),
+                        "owner": r.get("owner"), "status": r.get("status"), "verdict": r.get("verdict") or "",
+                        "revisions": r.get("revisions"), "source_path": r.get("source_path"),
+                        "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
+                        "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
+                        "mechanisms": mech.get(r.get("core"), []), "source": "archive",
+                    })
+                    seen_cores.add(r.get("core"))
+        except Exception:
+            pass
+    # 3) 아카이브가 안 닿거나 미결이 아닌 건 — 손상기구 색인의 사건 목록으로 채운다 (완료·과거 건 포함)
+    if dl and dl.available():
+        try:
+            for m in dl.for_equipment(tag)["mechanisms"]:
+                for e in m["events"]:
+                    if e["core"] in seen_cores:
+                        continue
+                    seen_cores.add(e["core"])
+                    # 본문은 제목 코어가 같은 body 행이 있으면 붙인다
+                    b = next((x for x in body.values() if norm_tag(_dash(x.get("sec_title")))[:20] and
+                              norm_tag(_dash(x.get("sec_title")))[:20] in norm_tag(e["title"])), {})
+                    archive.append({
+                        "core": e["core"], "title": e["title"], "ncr_no": _dash(b.get("ncr_no")),
+                        "date": e["date"], "last_date": e["date"], "year": e["date"][:4],
+                        "owner": "", "status": "조치완료" if "조치완료" in e["title"] else "", "verdict": "",
+                        "revisions": e["n_docs"], "source_path": "",
+                        "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
+                        "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
+                        "mechanisms": mech.get(e["core"], []), "source": "index",
+                    })
+        except Exception:
+            pass
+    archive.sort(key=lambda x: x.get("last_date") or x.get("date") or "", reverse=True)
+    return {"live": live, "archive": archive,
+            "archive_available": bool(no and no.available()),
+            "index_available": bool(dl and dl.available())}
+
+
+# ---------------------------------------------------------------- MAPS
+def maps(tag):
+    sa = MOD.get("search_all")
+    if not sa or not sa.maps_available():
+        return {"available": False, "total": 0, "rows": []}
+    r = sa.search_maps(tag)
+    rows = [{
+        "insnr": x.get("insnr"), "equnr": x.get("equnr"), "title": x.get("ktext"), "kind": x.get("eartx"),
+        "date": x.get("insdt"), "group": x.get("insgbtx"), "period": x.get("inspertx"),
+        "status": x.get("actsttx"), "item": x.get("pmitmtx"), "files": x.get("files") or [],
+    } for x in r.get("rows", [])]
+    return {"available": True, "total": r.get("total", len(rows)), "rows": rows}
+
+
+# ---------------------------------------------------------------- Damage Mechanism
+def damage(tag):
+    out = {"linked": [], "live": None, "engine_available": bool(KB)}
+    dl = MOD.get("dm_link")
+    if dl and dl.available():
+        try:
+            out["linked"] = dl.for_equipment(tag)["mechanisms"]
+        except Exception:
+            pass
+    # 최근 소견으로 즉석 판정 — 성적서 본문 > 정치기계 이력 문제점 > NCR 본문 문제점 순으로 있는 것을 쓴다
+    text, src = "", ""
+    ec = MOD.get("ecms_cache")
+    if ec and ec.available():
+        for r in ec.daily_rows(tag):
+            if _dash(r.get("report_text")) and _dash(r["check_state"]) in ("조치필요", "이상", "경향관리", "주의"):
+                text, src = r["report_text"], f"eCMS 성적서 {r['check_date']}"
+                break
+        if not text:
+            for x in ec.stationary_rows(tag):
+                if _dash(x.get("issue")):
+                    text, src = " ".join(_dash(x.get(k)) for k in ("issue", "cause")), f"정치기계 이력 {_dash(x.get('inspection_date'))}"
+                    break
+    if not text:
+        for b in _body_rows_for(tag).values():
+            if _dash(b.get("sec_issue")):
+                text, src = b["sec_issue"], f"NCR 본문 {_dash(b.get('inspection_date')) or _dash(b.get('drafted_at'))}"
+                break
+    if text and KB and MOD.get("dm"):
+        eq = equipment_basic(tag)
+        case = {"tag": tag, "text": text, "equipment": [], "materials": [], "fluids": [],
+                "temp_c": _num(eq.get("op_temp")), "pressure": eq.get("op_press") or None, "year": None, "photos": []}
+        try:
+            res = MOD["dm"].screen(case, kb=KB, top=5)
+            out["live"] = {
+                "source": src, "text": text[:600],
+                "candidates": [{"id": c["id"], "title": c["title_ko"], "score": c["score"], "confidence": c["confidence"],
+                                "summary": c["summary_ko"], "evidence": c["evidence"][:4], "key_points": c["key_points"][:2]}
+                               for c in res["candidates"][:3]],
+                "excluded": [{"id": e["id"], "title": e["title_ko"], "reason": e["reason"]} for e in res["excluded"][:3]],
+                "next_checks": res.get("next_checks", {}),
+            }
+        except Exception as e:
+            out["live"] = {"source": src, "error": str(e)}
+    return out
+
+
+def _num(v):
+    try:
+        return float(str(v).replace("℃", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def equipment_basic(tag):
+    ec = MOD.get("ecms_cache")
+    st = ec.stationary_rows(tag) if ec and ec.available() else []
+    s = st[0] if st else {}
+    ej = _equipment_json(tag)
+    dd = (ej or {}).get("design_data", {}) if ej else {}
+    return {"material": _dash(s.get("material")) or _dash(dd.get("material")),
+            "op_temp": _dash(s.get("operating_temp_c")) or _dash(dd.get("oper_temp")),
+            "op_press": _dash(s.get("operating_pressure")) or _dash(dd.get("oper_pressure")),
+            "fluid": _dash(s.get("fluid")) or _dash(dd.get("fluid"))}
+
+
+# ---------------------------------------------------------------- RBI (미연동)
+def rbi(tag):
+    """API 581 평가는 이 시스템에 없다. 등급을 지어내지 않고 평가에 쓰일 입력 참고값만 모아 준다."""
+    n = ncrs(tag)
+    d = damage(tag)
+    e = ecms_logs(tag)
+    bad = [r for r in e["rows"] if r["state"] in ("조치필요", "이상")]
+    return {
+        "available": False,
+        "reason": "API 581 RBI 평가 데이터(PoF/CoF)가 연동된 원본에 없습니다. 등급은 표시하지 않습니다.",
+        "inputs": {
+            "ncr_events": len(n["archive"]) + len(n["live"]),
+            "ncr_open": sum(1 for x in n["live"] if x.get("status") != "조치완료")
+                        + sum(1 for x in n["archive"] if x.get("verdict") in OPEN_VERDICTS),
+            "mechanisms": [{"id": m["id"], "title": m["title"], "confirmed": m["n_confirmed"], "estimated": m["n_estimated"]}
+                           for m in d["linked"][:5]],
+            "ecms_bad_count": len(bad), "ecms_last_bad": bad[0]["date"] if bad else "",
+            "ecms_total": len(e["rows"]),
+            **equipment_basic(tag),
+        },
+    }
+
+
+# ---------------------------------------------------------------- 검색 / 헤더
+def search(q, limit=15):
+    out, seen = [], set()
+    ec = MOD.get("ecms_cache")
+    if ec and ec.available():
+        for r in ec.find_equipment(q, limit=limit):
+            k = norm_tag(r["id"])
+            if k in seen:
+                continue
+            seen.add(k)
+            kind, _ = _eq_type(r["id"])
+            out.append({"id": r["id"], "plant": _plant_group(r.get("plant")), "n": r.get("n"),
+                        "last": r.get("last_date"), "type": kind, "fixed": bool(r.get("is_fixed"))})
+    sa = MOD.get("search_all")
+    if sa and len(out) < limit:
+        try:
+            for t in sa.suggest(q, limit=limit):
+                k = norm_tag(t)
+                if k not in seen:
+                    seen.add(k)
+                    out.append({"id": t, "plant": "", "n": 0, "last": "", "type": "", "fixed": None})
+        except Exception:
+            pass
+    return out[:limit]
+
+
+def header():
+    cfg = config()
+    plants = []
+    eb = MOD.get("ecms_browse")
+    if eb and eb.available():
+        try:
+            plants = [p["k"] for p in eb.browse(limit=1)["facets"]["plants"]]
+        except Exception:
+            plants = []
+    alarms, open_ncr, urgent = [], 0, 0
+    if MOD.get("wf_service"):
+        try:
+            alarms = MOD["wf_service"].open_alarms()
+            ncr_open = MOD["wf_service"].ncrs(open_only=True)
+            open_ncr = len(ncr_open)
+            urgent = sum(1 for n in ncr_open if n.get("urgency") == "긴급")
+        except Exception:
+            pass
+    ta = None
+    if cfg.get("ta_date"):
+        try:
+            d = _dt.date.fromisoformat(cfg["ta_date"])
+            ta = {"label": cfg.get("ta_label") or f"{d.year} T/A", "date": cfg["ta_date"],
+                  "d_day": (d - _dt.date.today()).days}
+        except ValueError:
+            ta = None
+    return {"plants": plants, "default_plant": cfg.get("default_plant", ""),
+            "user": cfg.get("user", {"name": "곽승현", "title": "프로", "dept": "설비검사팀 · 엔지니어"}),
+            "ta": ta, "alarms": len(alarms), "ncr_open": open_ncr, "ncr_urgent": urgent,
+            "status": status_map(), "version": cfg.get("version", "FMS 1.0")}
+
+
+def default_tag():
+    """처음 열 때 보여줄 설비 — 설정값 > 최근 eCMS 조치필요 설비 > equipment.json 첫 설비."""
+    cfg = config()
+    if cfg.get("default_tag"):
+        return cfg["default_tag"]
+    eb = MOD.get("ecms_browse")
+    if eb and eb.available():
+        try:
+            # 순수 숫자(SAP 설비번호)·배관은 첫 화면으로 어울리지 않는다 — 태그가 있는 설비를 고른다
+            for r in eb.browse(state="조치필요", limit=200)["rows"]:
+                m = r["machine"]
+                if not m.strip().isdigit() and r["type"] not in ("배관", "구조물·기타", "미분류") and "-" in m:
+                    return m
+        except Exception:
+            pass
+    try:
+        d = json.load(open(EQUIPMENT_JSON, encoding="utf-8"))
+        return d["equipments"][0]["id"]
+    except Exception:
+        return ""
+
+
+# ---------------------------------------------------------------- 요약창 3개
+def summary_equipment():
+    eb = MOD.get("ecms_browse")
+    if not (eb and eb.available()):
+        return {"available": False}
+    rows = eb._rows()
+    by_type, by_plant, machines = Counter(), Counter(), {}
+    for r in rows:
+        machines.setdefault(r["machine_key"], r["type"])
+    for k, t in machines.items():
+        by_type[t] += 1
+    for r in rows:
+        by_plant[r["plant"]] += 1
+    types = [{"k": k, "n": n} for k, n in by_type.most_common()]
+    recent_bad = [r for r in rows if r["state"] in ("조치필요", "이상")][:8]
+    return {"available": True, "total_machines": len(machines), "total_rows": len(rows),
+            "by_type": types, "by_plant": [{"k": k, "n": n} for k, n in by_plant.most_common()],
+            "recent_bad": recent_bad,
+            "edison_files": len(list(EDISON_DIR.glob("*"))) if EDISON_DIR.exists() else 0,
+            "cache": eb.meta()}
+
+
+def summary_task():
+    an, sv, db = MOD.get("wf_analysis"), MOD.get("wf_service"), MOD.get("wf_db")
+    if not (an and sv and db):
+        return {"available": False}
+    try:
+        d = an.dashboard()
+        year = _dt.date.today().year
+        plans_year = db.query("SELECT status, count(*) n FROM plan WHERE plan_date LIKE ? GROUP BY status", (f"{year}-%",))
+        pc = {p["status"]: p["n"] for p in plans_year}
+        total = sum(pc.values())
+        open_ncr = sv.ncrs(open_only=True)
+        eb = MOD.get("ecms_browse")
+        today_rows = 0
+        if eb and eb.available():
+            today = _dt.date.today().isoformat()
+            today_rows = sum(1 for r in eb._rows() if r["date"] == today)
+        return {"available": True, "today": d["today"],
+                "plan": {"year": year, "total": total, "done": pc.get("실시", 0), "planned": pc.get("계획", 0),
+                         "rate": round(100 * pc.get("실시", 0) / total, 1) if total else None,
+                         "week": len(d["plan_week"]), "overdue": len(d["plan_overdue"])},
+                "ncr": {"open": d["ncr_open"], "urgent": d["ncr_urgent"], "overdue": d["ncr_overdue"],
+                        "total": d["ncr_total"], "closed": d["ncr_closed"],
+                        "list": [{"ncr_no": n.get("ncr_no"), "eq_id": n.get("eq_id"), "title": n.get("title"),
+                                  "status": n.get("status"), "urgency": n.get("urgency"), "due": n.get("due_date")}
+                                 for n in open_ncr[:8]]},
+                "alarms": [{"kind": a.get("kind"), "eq_id": a.get("eq_id"), "due": a.get("due_date"), "message": a.get("message")}
+                           for a in d["alarms"][:8]],
+                "ecms_today": today_rows,
+                "recent_work": d["recent_work"][:6]}
+    except Exception as e:
+        return {"available": False, "error": str(e)}
+
+
+def summary_ai():
+    out = {"available": True}
+    eb = MOD.get("ecms_browse")
+    if eb and eb.available():
+        rows = eb._rows()
+        cutoff = (_dt.date.today() - _dt.timedelta(days=30)).isoformat()
+        bad = [r for r in rows if r["state"] in ("조치필요", "이상") and r["date"] >= cutoff]
+        by_machine = Counter(r["machine"] for r in bad)
+        out["trouble"] = {"since": cutoff, "n": len(bad), "machines": len(by_machine),
+                          "top": [{"machine": m, "n": n, "plant": next((r["plant"] for r in bad if r["machine"] == m), ""),
+                                   "type": next((r["type"] for r in bad if r["machine"] == m), "")}
+                                  for m, n in by_machine.most_common(8)]}
+    an = MOD.get("wf_analysis")
+    if an:
+        try:
+            out["weak"] = an.weak_equipment()[:8]
+        except Exception:
+            out["weak"] = []
+    dl = MOD.get("dm_link")
+    if dl and dl.available():
+        try:
+            m = dl.mechanisms()
+            out["mechanisms"] = m["mechanisms"][:10]
+            out["mech_totals"] = m["totals"]
+        except Exception:
+            pass
+    out["engine"] = {"available": bool(KB), "kb": len(KB),
+                     "note": "판정 엔진은 규칙 기반(API 571 하드 게이트 + 점수)이며 검사원 판단 대조 1순위 일치 63.6%. 학습 모델이 아니다."}
+    return out
+
+
+# ---------------------------------------------------------------- 쓰기 — 업무흐름 DB 에만 쓴다 (사내 eCMS·MAPS 원본에는 쓰지 않는다)
+def add_field_log(data):
+    sv = MOD.get("wf_service")
+    if not sv:
+        raise RuntimeError("업무흐름 모듈 없음")
+    eq = equipment_basic(data.get("eq_id", ""))
+    rec = {
+        "eq_id": data.get("eq_id"), "eq_name": data.get("eq_name") or "", "plant": data.get("plant") or "",
+        "insp_date": data.get("insp_date") or _dt.date.today().isoformat(),
+        "method": ", ".join(data.get("methods") or []) or data.get("method") or "",
+        "part": data.get("part") or "", "finding": data.get("finding") or "",
+        "judgement": data.get("judgement") or "", "material": eq.get("material"),
+        "temperature": eq.get("op_temp"), "pressure": eq.get("op_press"), "service": eq.get("fluid"),
+        "inspector": data.get("inspector") or "", "source": "FMS 점검일지",
+    }
+    for k in ("t_now", "t_min", "t_nom", "t_prev"):
+        if data.get(k) not in (None, ""):
+            rec[k] = _num(data[k])
+    return sv.add_result(rec)
+
+
+def add_report_record(data):
+    sv = MOD.get("wf_service")
+    if not sv:
+        raise RuntimeError("업무흐름 모듈 없음")
+    rec = {
+        "eq_id": data.get("eq_id"), "eq_name": data.get("eq_name") or "", "plant": data.get("plant") or "",
+        "insp_date": data.get("insp_date") or _dt.date.today().isoformat(),
+        "method": data.get("kind") or "", "part": "종합 검사보고서",
+        "finding": data.get("summary") or "", "judgement": data.get("verdict") or "",
+        "inspector": data.get("inspector") or "", "source": "FMS 보고서 기록",
+    }
+    return sv.add_result(rec)
+
+
+def ncr_draft(inp):
+    nd = MOD.get("ncr_draft")
+    if not nd:
+        raise RuntimeError("NCR 초안 모듈 없음")
+    return nd.build(inp, kb=KB or None)
+
+
+def issue_ncr(data):
+    sv = MOD.get("wf_service")
+    if not sv:
+        raise RuntimeError("업무흐름 모듈 없음")
+    return sv.issue_ncr(data)
