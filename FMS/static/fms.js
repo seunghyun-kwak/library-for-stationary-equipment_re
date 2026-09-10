@@ -14,6 +14,14 @@ function closeModal(id){ $(id).classList.add("hidden"); document.body.classList.
 function openModalEl(id){ $(id).classList.remove("hidden"); document.body.classList.add("overflow-hidden"); }
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if(e.target === m) closeModal(m.id); }));
 
+/* ───── 360 메뉴 (클릭 토글 — hover 만으로는 터치·좁은 창에서 열리지 않는다) ───── */
+function toggleNav360(force){
+  const m = $("nav360Menu"); const open = force !== undefined ? force : m.classList.contains("hidden");
+  m.classList.toggle("hidden", !open); m.classList.toggle("block", open);
+}
+document.addEventListener("click", e => { if(!e.target.closest("#nav360")) toggleNav360(false); });
+document.querySelectorAll("#nav360Menu button, #nav360Menu a").forEach(b => b.addEventListener("click", () => toggleNav360(false)));
+
 /* ───── 검색 ───── */
 let sT;
 $("q").addEventListener("input", e => { clearTimeout(sT); const q = e.target.value.trim(); if(q.length < 2){ $("sugg").classList.add("hidden"); return; } sT = setTimeout(async () => {
