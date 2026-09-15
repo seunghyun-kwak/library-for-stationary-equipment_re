@@ -8,6 +8,25 @@ FMS_server_start.bat   더블클릭  →  "FMS Server" 창 + http://localhost:51
 ```
 끄기: FMS Server 창 닫기. 코드 반영: 그 창에서 Ctrl+C → 5초 뒤 자동 재시작. 로그: `FMS/fms_server.log`.
 
+## 다른 사람 접속 — 공유 링크
+
+서버는 이 PC 의 모든 네트워크 인터페이스(0.0.0.0)에 열려 있고, 방화벽은 `D:\Cowork\System\Python\python.exe`
+인바운드가 이미 허용돼 있어 **같은 사내망(hanwha.com 도메인)의 PC 라면 아래 주소로 바로 열린다.**
+
+```
+http://1108190-PC:5100            ← 이걸 전달 (호스트명은 고정)
+http://1108190-PC.htg.hanwha.com:5100
+http://10.41.82.249:5100          ← IP 는 Wi-Fi DHCP 라 바뀔 수 있음
+```
+
+- `FMS_server_start.bat` 을 실행하면 창 아래에 공유 링크를 찍고, `FMS/FMS_link.url`(더블클릭 바로가기) 을 새로 쓴다.
+  메일·메신저로 링크나 이 .url 파일을 보내면 된다. `/api/status` 의 `share_urls` 로도 확인 가능.
+- **조건**: 이 PC 가 켜져 있고 FMS Server 창이 살아 있어야 한다(노트북 덮으면 끊김). 보안 프로그램·VPN 으로
+  붙은 PC 는 막힐 수 있다 — 상대 PC 에서 `ping 1108190-PC` 가 되면 열린다.
+- **알아둘 것**: ① 헤더의 사용자 이름은 `config.json` 값(곽승현)이 모두에게 그대로 보인다 — 로그인 개념 없음.
+  ② 점검일지·보고서 기록·NCR 발행은 누가 눌러도 이 PC 의 `inspection.db` 에 저장된다.
+  ③ MAPS·NCR 첨부의 "탐색기로 열기"(`/open`) 는 **서버 PC** 에서 탐색기를 띄우므로 남이 누르면 자기 화면엔 아무 일도 없다.
+
 ## 화면 — 설비 하나를 고르면 6개 탭
 
 | 탭 / 카드 | 붙인 데이터 | 출처 모듈 |

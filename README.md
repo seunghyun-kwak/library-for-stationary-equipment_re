@@ -29,6 +29,7 @@ API RP 571 손상기구 지식으로 검사결과를 판정한다.
 | **대시보드** | `/dashboard` | 계획·결과·NCR·알람 요약 수치 | `inspection.db` | — |
 
 **FMS (별도 서버, 포트 5100)** — `FMS/FMS_server_start.bat`. 새 디자인(`stitch_ (3)`)으로 설비 하나를 6개 탭(EDISON·ECMS·NCR·MAPS·손상기구·RBI)에서 보는 "고정장치 360" 화면. 데이터는 아래 모듈을 그대로 불러 쓴다 → [FMS/README.md](FMS/README.md)
+다른 PC 에서는 **http://1108190-PC:5100** (사내망, 이 PC 가 켜져 있을 때) — 배치 실행 시 `FMS/FMS_link.url` 바로가기도 생성. 상세는 FMS/README "공유 링크".
 
 **설비 상세** `/equipment/<설비번호>` — 위 모든 것이 모이는 화면. Design Data, 이력 요약, **NCR 손상기구 카드**,
 EDISON 도면, 검사이력 타임라인(eCMS·NCR·MAPS·검사계획·결과·보수작업이 한 줄로), 보고서 작성(양식 자동 채움)·업로드.

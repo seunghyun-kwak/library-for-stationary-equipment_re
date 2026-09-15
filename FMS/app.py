@@ -166,11 +166,35 @@ def open_file():
     return jsonify({"ok": True})
 
 
+def share_urls(port: int) -> list[str]:
+    """다른 PC 에서 접속할 수 있는 주소들 — 호스트명(고정) 우선, IP(DHCP 라 바뀔 수 있음) 다음."""
+    import socket
+    urls = []
+    host = socket.gethostname()
+    if host:
+        urls.append(f"http://{host}:{port}")
+        try:
+            fqdn = socket.getfqdn()
+            if fqdn and fqdn.lower() != host.lower():
+                urls.append(f"http://{fqdn}:{port}")
+        except Exception:
+            pass
+    try:
+        for ip in sorted({a[4][0] for a in socket.getaddrinfo(host, None, socket.AF_INET)}):
+            if not ip.startswith(("127.", "169.254.")):
+                urls.append(f"http://{ip}:{port}")
+    except Exception:
+        pass
+    return urls
+
+
 @app.route("/api/status")
 def api_status():
+    port = request.host.rsplit(":", 1)[-1] if ":" in request.host else "80"
     return jsonify({"modules": {k: bool(v) for k, v in A.MOD.items() if not k.endswith("_err")},
                     "errors": {k: v for k, v in A.MOD.items() if k.endswith("_err") and v},
-                    "status": A.status_map()})
+                    "status": A.status_map(),
+                    "share_urls": share_urls(int(port))})
 
 
 def _warm_up():
@@ -193,6 +217,10 @@ if __name__ == "__main__":
     try:
         from waitress import serve
         print(f"FMS server: http://localhost:{port}")
+        print("  share links (other PCs on the company network):")
+        for u in share_urls(port):
+            print(f"    {u}")
+        sys.stdout.flush()
         serve(app, host="0.0.0.0", port=port, threads=8)
     except ImportError:
         app.run(host="0.0.0.0", port=port, debug=False)
