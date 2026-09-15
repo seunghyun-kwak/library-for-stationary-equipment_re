@@ -153,6 +153,38 @@ def edison_file(filename):
     return send_file(str(f))
 
 
+# ---- 디자인 원본(stitch) 공유 --------------------------------------------------
+DESIGN_DIR = HERE.parent / "stitch_" / "stitch_ (3)"
+_TW_CDN = '<script src="https://cdn.tailwindcss.com"></script>'
+_TW_LOCAL = """<script src="/static/vendor/tailwind.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s)"></script>"""
+
+
+@app.route("/design")
+@app.route("/design/")
+def design_index():
+    """stitch 디자인 원본 code.html 을 그대로 보여준다(파일은 수정하지 않음).
+    Tailwind 만 FMS 에 받아둔 사본으로 바꿔 넣어 인터넷이 막힌 PC 에서도 레이아웃이 깨지지 않게 한다.
+    폰트(Google Fonts)·예시 이미지(googleusercontent) 는 원본 그대로 외부에서 온다."""
+    f = DESIGN_DIR / "code.html"
+    if not f.exists():
+        abort(404)
+    html = f.read_text(encoding="utf-8").replace(_TW_CDN, _TW_LOCAL, 1)
+    return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/design/<path:filename>")
+def design_file(filename):
+    """DESIGN.md, screen.png 등 같은 폴더의 나머지 파일. code.html 은 Tailwind 치환된 /design 으로."""
+    if filename == "code.html":
+        return design_index()
+    f = (DESIGN_DIR / filename).resolve()
+    if not str(f).startswith(str(DESIGN_DIR.resolve())) or not f.is_file():
+        abort(404)
+    if f.suffix.lower() == ".md":
+        return f.read_text(encoding="utf-8"), 200, {"Content-Type": "text/plain; charset=utf-8"}
+    return send_file(str(f))
+
+
 @app.route("/open")
 def open_file():
     """MAPS·NCR 첨부를 이 PC 의 탐색기로 연다 (서버가 사용자 PC 에서 도는 전제)."""

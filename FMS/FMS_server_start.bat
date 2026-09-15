@@ -11,6 +11,7 @@ set PYTHON=D:\Cowork\System\Python\python.exe
 set PORT=5100
 set SHARE=http://%COMPUTERNAME%:%PORT%
 set LINKFILE=D:\Cowork\library_for_stationary_equipment\FMS\FMS_link.url
+set DESIGNLINK=D:\Cowork\library_for_stationary_equipment\FMS\FMS_design_link.url
 
 if not exist "%PYTHON%" (
     echo [ERROR] Python not found: %PYTHON%
@@ -46,12 +47,16 @@ rem the IP below is DHCP and may change, so hand out the hostname link.
 echo.
 echo ===================================================================
 echo  SHARE LINK (send this to colleagues):  %SHARE%
+echo  Design mockup (stitch code.html):       %SHARE%/design
 for /f "tokens=2 delims=: " %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo  (IP right now: http://%%a:%PORT% - may change)
 echo  Shortcut file written: %LINKFILE%
 echo ===================================================================
 > "%LINKFILE%" echo [InternetShortcut]
 >> "%LINKFILE%" echo URL=%SHARE%
 >> "%LINKFILE%" echo IconIndex=0
+> "%DESIGNLINK%" echo [InternetShortcut]
+>> "%DESIGNLINK%" echo URL=%SHARE%/design
+>> "%DESIGNLINK%" echo IconIndex=0
 goto end
 
 :failed

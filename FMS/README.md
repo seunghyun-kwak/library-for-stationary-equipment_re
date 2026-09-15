@@ -21,6 +21,9 @@ http://10.41.82.249:5100          ← IP 는 Wi-Fi DHCP 라 바뀔 수 있음
 
 - `FMS_server_start.bat` 을 실행하면 창 아래에 공유 링크를 찍고, `FMS/FMS_link.url`(더블클릭 바로가기) 을 새로 쓴다.
   메일·메신저로 링크나 이 .url 파일을 보내면 된다. `/api/status` 의 `share_urls` 로도 확인 가능.
+- **디자인 원본(stitch code.html) 도 같은 서버에서**: `http://1108190-PC:5100/design` (바로가기 `FMS/FMS_design_link.url`).
+  `stitch_/stitch_ (3)/code.html` 을 수정 없이 그대로 내보내며 Tailwind 만 서버 사본으로 바꿔 넣는다. `/design/DESIGN.md` 도 열린다.
+  예시 이미지·Inter 폰트는 원본대로 구글 서버에서 오므로 인터넷이 막힌 PC 에선 그 부분만 비어 보인다.
 - **조건**: 이 PC 가 켜져 있고 FMS Server 창이 살아 있어야 한다(노트북 덮으면 끊김). 보안 프로그램·VPN 으로
   붙은 PC 는 막힐 수 있다 — 상대 PC 에서 `ping 1108190-PC` 가 되면 열린다.
 - **알아둘 것**: ① 헤더의 사용자 이름은 `config.json` 값(곽승현)이 모두에게 그대로 보인다 — 로그인 개념 없음.

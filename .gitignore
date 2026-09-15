@@ -20,3 +20,4 @@ API/*.pdf
 # FMS 서버 로그
 FMS/fms_server.log
 FMS/FMS_link.url
+FMS/FMS_design_link.url
