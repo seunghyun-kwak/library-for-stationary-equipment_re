@@ -30,6 +30,8 @@ API RP 571 손상기구 지식으로 검사결과를 판정한다.
 
 **FMS (별도 서버, 포트 5100)** — `FMS/FMS_server_start.bat`. 새 디자인(`stitch_ (3)`)으로 설비 하나를 6개 탭(EDISON·ECMS·NCR·MAPS·손상기구·RBI)에서 보는 "고정장치 360" 화면. 데이터는 아래 모듈을 그대로 불러 쓴다 → [FMS/README.md](FMS/README.md)
 다른 PC 에서는 **http://1108190-PC:5100** (사내망, 이 PC 가 켜져 있을 때) — 배치 실행 시 `FMS/FMS_link.url` 바로가기도 생성. 상세는 FMS/README "공유 링크". 디자인 원본 code.html 은 **http://1108190-PC:5100/design**.
+**VIBEHub 배포판** — 같은 화면을 사내 플랫폼 앱으로 올렸다: **https://vibe-hub.hanwha-total.net/synth/fixed-equipment-inspection/** (팀 공개, PC 꺼져 있어도 열림).
+앱 저장소는 `Fixed-equipment-inspection/fixed-equipment-inspection/`(별도 git, main push = 자동 배포). 원본 모듈·데이터는 `core/` 에 스냅샷으로 들어가고 쓰기는 앱 전용 PostgreSQL. MAPS·NCR 아카이브 원문(공유폴더)과 검사계획은 미연동 → [앱 README](Fixed-equipment-inspection/fixed-equipment-inspection/README.md).
 
 **설비 상세** `/equipment/<설비번호>` — 위 모든 것이 모이는 화면. Design Data, 이력 요약, **NCR 손상기구 카드**,
 EDISON 도면, 검사이력 타임라인(eCMS·NCR·MAPS·검사계획·결과·보수작업이 한 줄로), 보고서 작성(양식 자동 채움)·업로드.

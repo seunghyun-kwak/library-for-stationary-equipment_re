@@ -21,3 +21,6 @@ API/*.pdf
 FMS/fms_server.log
 FMS/FMS_link.url
 FMS/FMS_design_link.url
+
+# VIBEHub 앱 저장소 — 별도 git(synth-group/fixed-equipment-inspection). 이 저장소에 중첩 커밋하지 않는다
+Fixed-equipment-inspection/
