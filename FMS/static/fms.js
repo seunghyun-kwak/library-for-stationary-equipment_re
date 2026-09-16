@@ -169,15 +169,28 @@ function ncrCard(x){
 async function openPath(source, path){ const r = await fetch(`/open?source=${source}&path=${encodeURIComponent(path)}`); const j = await r.json(); toast(j.ok ? "탐색기에서 열었습니다" : (j.error || "열 수 없습니다")); }
 
 /* ───── ECMS (디자인: 세로 타임라인, 점·배지·인용문·사진칸·푸터) ───── */
-let ECMS_ALL = [], ECMS_ST = [], ECMS_SHOWN = 6;
+let ECMS_ALL = [], ECMS_ST = [], ECMS_META = {}, ECMS_SHOWN = 6;
 async function loadEcms(){
   const d = await api(`/api/equipment/${encodeURIComponent(TAG)}/ecms`);
   if(!d.available){ $("ecmsBody").innerHTML = `<div class="text-on-surface-variant">eCMS 캐시가 없습니다.</div>`; return; }
-  ECMS_ALL = d.rows; ECMS_ST = d.stationary; ECMS_SHOWN = 6; renderEcms();
+  ECMS_ALL = d.rows; ECMS_ST = d.stationary; ECMS_META = d.meta || {}; ECMS_SHOWN = 6; renderEcms();
 }
+/* 데이터 출처 한 줄 — 스냅샷(캐시) 최신일과, 있으면 Databricks 라이브 증분의 최신일·갱신 시각 */
+function ecmsSourceLine(){
+  const m = ECMS_META || {}, lv = m.live;
+  const snap = m.date_max ? `스냅샷 ~${esc(m.date_max)}` : "";
+  if(!lv || !lv.available) return snap ? `<div class="text-[11px] text-on-surface-variant font-mono-tag mb-unit-xs">${snap}${lv && lv.error ? ` · <span class="text-outline">라이브 미연결</span>` : ""}</div>` : "";
+  const ok = !!lv.last_ok, when = lv.last_ok ? String(lv.last_ok).slice(5, 16).replace("T", " ") : "";
+  return `<div class="text-[11px] font-mono-tag mb-unit-xs flex items-center gap-2 flex-wrap"><span class="text-on-surface-variant">${snap}</span>
+    <span class="${ok ? "src-ok" : "src-warn"} px-1.5 py-0.5 rounded font-bold">${ok ? `라이브 ~${esc(lv.latest_date || lv.snapshot_max || "")} · ${fmt(lv.rows)}행 추가` : "라이브 대기"}</span>
+    ${when ? `<span class="text-outline">갱신 ${esc(when)}</span>` : ""}${lv.error ? `<span class="text-error">${esc(String(lv.error).slice(0, 80))}</span>` : ""}
+    <button type="button" onclick="refreshEcmsLive()" class="text-secondary underline">지금 갱신</button></div>`;
+}
+async function refreshEcmsLive(){ toast("Databricks 에서 eCMS 증분을 받는 중…"); const r = await fetch((window.APP_ROOT || "") + "/api/ecms/refresh", {method: "POST"}); const j = await r.json();
+  if(j.error){ toast(j.error, 4000); return; } toast(j.error ? j.error : `갱신 완료 — 라이브 ~${j.latest_date || "-"} (${fmt(j.rows)}행)`); CACHE = {}; loadEquipment(TAG); }
 function renderEcms(){
   const rows = ECMS_ALL.slice(0, ECMS_SHOWN);
-  let h = `<div class="relative pl-6 flex flex-col gap-unit-md mb-unit-base"><div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-container-highest"></div>` +
+  let h = ecmsSourceLine() + `<div class="relative pl-6 flex flex-col gap-unit-md mb-unit-base"><div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-container-highest"></div>` +
     rows.map(r => { const bad = isBad(r.state); return `<div class="ecmsrow group relative flex flex-col p-unit-xs rounded-lg hover:bg-surface-container-low/80 border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer"><div class="absolute -left-[23px] top-2 w-3.5 h-3.5 rounded-full ${bad ? "bg-error ring-4 ring-error-container" : "bg-secondary ring-4 ring-surface-container"}"></div>
       <div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-unit-xs flex-wrap"><span class="font-mono-tag font-bold text-on-surface text-body-sm">${esc(r.date)}</span><span class="${bad ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface"} font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">${esc(r.state)}</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">${esc(r.item)}${r.check_type ? ` <span class="text-outline font-normal">(${esc(r.check_type)})</span>` : ""}</span>${r.text ? `<span class="material-symbols-outlined text-[14px] text-secondary" title="성적서 소견 본문 있음">description</span>` : ""}</div><div class="flex items-center gap-2"><span class="font-mono-tag text-label-sm text-outline">검사원: ${esc(r.checker) || "—"}</span><span class="chev material-symbols-outlined text-outline text-[18px] transition-transform">expand_more</span></div></div>
       <div class="det hidden mt-unit-xs">${r.position ? `<div class="text-[11px] text-on-surface-variant mb-1">위치: ${esc(r.position)}</div>` : ""}<p class="text-body-sm ${r.text ? "text-on-surface" : "text-on-surface-variant"} bg-surface-container-low p-unit-xs rounded leading-relaxed whitespace-pre-line">${r.text ? "“" + esc(r.text) + "”" : "성적서 소견 본문 미추출" + (r.report_file ? " — 성적서 PDF 있음 (Databricks 볼륨)" : " — 성적서 없음")}</p>
