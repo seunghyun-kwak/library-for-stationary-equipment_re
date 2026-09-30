@@ -51,7 +51,7 @@ document.querySelectorAll("#tabs .tabbtn").forEach(b => b.onclick = () => {
 /* ───── 설비 로드 ───── */
 async function loadEquipment(tag){
   TAG = tag; CACHE = {};
-  history.replaceState(null, "", "/?tag=" + encodeURIComponent(tag));
+  history.replaceState(null, "", (window.APP_ROOT || "") + "/?tag=" + encodeURIComponent(tag));
   try { localStorage.setItem("fms.lastTag", tag); } catch(e) {}
   $("empty").classList.add("hidden"); $("eqWrap").style.display = "";
   $("eqTag").textContent = tag; $("eqName").textContent = "불러오는 중…";
