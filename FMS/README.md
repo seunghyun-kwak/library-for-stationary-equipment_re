@@ -34,9 +34,9 @@ http://10.41.82.249:5100          ← IP 는 Wi-Fi DHCP 라 바뀔 수 있음
 
 | 탭 / 카드 | 붙인 데이터 | 출처 모듈 |
 |---|---|---|
-| 요약 스트립 | 태그·이름·공장(팀)·종류·재질·유체·운전조건, 타일 4개 | `ecms_cache`(일일점검·정치기계 이력), `equipment.json`, `ecms_browse.T`(분류·팀 합치기) |
-| EDISON 도면·설계정보 | 설계·운전조건, 재질, 태그와 맞는 도면 파일 | 정치기계 이력 → `equipment.json`, `Back_Data/EDISON` (태그 매칭된 파일만) |
-| ECMS 일별점검 | 판정·점검항목·검사자·조치결과·성적서 소견 본문, 정치기계 이력(문제점·원인·대책) | `ecms_cache.daily_rows / stationary_rows` |
+| 요약 스트립 | 태그·이름·공장(팀)·종류·재질·유체·운전조건, 타일 4개 | `ecms_cache`(일일점검·고정기계 이력), `equipment.json`, `ecms_browse.T`(분류·팀 합치기) |
+| EDISON 도면·설계정보 | 설계·운전조건, 재질, 태그와 맞는 도면 파일 | 고정기계 이력 → `equipment.json`, `Back_Data/EDISON` (태그 매칭된 파일만) |
+| ECMS 일별점검 | 판정·점검항목·검사자·조치결과·성적서 소견 본문, 고정기계 이력(문제점·원인·대책) | `ecms_cache.daily_rows / stationary_rows` |
 | NCR 조치현황 | ① 업무흐름 DB의 NCR(상태·기한·작업현황) ② 아카이브 미결 판정(재발·미결·서류미비) ③ 본문(문제점·원인·대책) ④ 손상기구(확정/추정) | `workflow.service`, `ncr_open.for_equipment`, `ncr_body.sqlite`, `dm_link.for_equipment` |
 | MAPS 검사보고서 | 보고서 목록·상태·첨부(탐색기로 열기) | `search_all.search_maps` (공유폴더 읽기전용) |
 | Damage Mechanism | NCR 이력의 기구(확정/추정) + **최근 소견 원문으로 엔진 즉석 판정**(신뢰도·근거·배제) | `dm_link`, `dm_screener` |
@@ -72,6 +72,9 @@ http://10.41.82.249:5100          ← IP 는 Wi-Fi DHCP 라 바뀔 수 있음
 
 - 첫 요청은 30초쯤 걸릴 수 있다 — NCR 아카이브(공유폴더) 스캔. 서버 기동 시 백그라운드로 미리 돌리므로 보통은 바로 뜬다.
 - 검색은 eCMS 설비 14,984종 + MAPS/NCR 태그. 라인번호(`3"P92109`)도 된다.
-- 손상기구 즉석 판정의 입력은 "성적서 소견 본문 > 정치기계 이력 문제점 > NCR 본문 문제점" 순으로 있는 것을 쓴다. 신뢰도 '낮음' 이하는 참고값이다.
+- **Q&A(헤더 우측 상단)** — 사용자가 불만사항·오류 신고·개선 요청·질문을 남기는 곳(`qna_store.py`, 이 PC 의 `FMS/data/fms_qna.sqlite`,
+  git 제외). 누구나 쓰고 답글을 달며 접수 → 답변완료 → 처리완료. API `/api/qna`(GET·POST), `/api/qna/<id>/reply`, `/api/qna/<id>/status`.
+  VIBEHub 판은 같은 화면·API 가 앱 PostgreSQL(`fms_qna`)에 쓴다.
+- 손상기구 즉석 판정의 입력은 "성적서 소견 본문 > 고정기계 이력 문제점 > NCR 본문 문제점" 순으로 있는 것을 쓴다. 신뢰도 '낮음' 이하는 참고값이다.
 - 디자인의 `회전기계/전기/계장 360`, `RBI Grade`, `EDISON DMS 직접 연동`, `공정안전 심의 승인요청`은 원본 데이터·시스템이 없어 **버튼만 비활성**으로 두었다.
 - 포트 5101 은 개발 미리보기용(`API/.claude/launch.json`).

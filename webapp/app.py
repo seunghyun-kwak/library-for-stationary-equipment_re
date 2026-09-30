@@ -396,7 +396,7 @@ def equipment_detail(eq_id):
         timeline.append({**n, "source_type": "NCR"})
     for r in eq.get("reports", []):
         timeline.append({**r, "source_type": "MAPS"})
-    # eCMS 로컬 캐시(일일점검 + 정치기계 검사이력). equipment.json 의 정적 이력과
+    # eCMS 로컬 캐시(일일점검 + 고정기계 검사이력). equipment.json 의 정적 이력과
     # 겹치는 건은 새로 만들지 않고 빈 판정·조치결과만 채운다. ecms_cache 참고.
     ecms_summary = {"available": False}
     if _ECMS_OK:
@@ -517,7 +517,7 @@ def ncr_open_export():
                 "재발근거수", "동일부위", "근거", "원본폴더"])
     for r in rows:
         ev = [f"{e['date']} {e['src']} {e['text']}" for e in r["recur"]] + \
-             [f"{e['action_date'] or e['date']} 정치기계 조치완료 {e['action']}" for e in r["closed_by"]]
+             [f"{e['action_date'] or e['date']} 고정기계 조치완료 {e['action']}" for e in r["closed_by"]]
         w.writerow([r["verdict_label"], r["ncr_no"], r["date"], r["age_years"],
                     r["status"], r["plant"], r["damage"], r["owner"], " ".join(r["tags"]),
                     r["title"], r["item_no"], r["issue"], r["cause"], r["plan"],

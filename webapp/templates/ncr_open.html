@@ -76,7 +76,7 @@
     NCR 아카이브의 상태값은 <b>제목에 <code>[조치완료]</code>가 붙었는지</b>만 보고 매긴 것이다.
     같은 건이 제기본·완료본으로 두 번 올라오기 때문에 제기본은 영원히 미조치로 남는다.
     여기서는 <b>제목이 같은 문서를 한 건으로 묶고</b>, 완료본이 있는 건을 걷어낸 뒤,
-    남은 것을 <b>정치기계 검사이력·eCMS·후속 NCR</b> 과 대조해 갈랐다.
+    남은 것을 <b>고정기계 검사이력·eCMS·후속 NCR</b> 과 대조해 갈랐다.
     <span id="prov"></span>
   </div>
 
@@ -186,7 +186,7 @@ function card(r){
     esc(e.text) + '</div>').join('');
   const closed = (r.closed_by || []).map(e =>
     '<div><span class="d">' + esc(e.action_date || e.date) + '</span>' +
-    '<span class="src">정치기계</span>' + esc(e.action) + '</div>').join('');
+    '<span class="src">고정기계</span>' + esc(e.action) + '</div>').join('');
   const body = ev + closed;
 
   return '<div class="row v-' + r.verdict + '">' +

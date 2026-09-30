@@ -188,7 +188,7 @@ function render(d) {
   // 건수
   h += `<div class="counts">
     <div class="cbox"><div class="n n-ecms">${(ec.total||0).toLocaleString()}</div><div class="k">eCMS 점검이력</div></div>
-    <div class="cbox"><div class="n n-st">${st.length}</div><div class="k">정치기계 이력</div></div>
+    <div class="cbox"><div class="n n-st">${st.length}</div><div class="k">고정기계 이력</div></div>
     <div class="cbox"><div class="n n-maps">${(mp.total||0).toLocaleString()}</div><div class="k">MAPS 검사보고서</div></div>
     <div class="cbox"><div class="n n-ncr">${(nc.total||0).toLocaleString()}</div><div class="k">NCR 문서</div></div>
   </div>`;
@@ -255,9 +255,9 @@ function render(d) {
   }
   h += '</div>';
 
-  // ── 정치기계 검사이력
+  // ── 고정기계 검사이력
   if (st.length) {
-    h += `<div class="grp"><h3>🔧 정치기계 검사이력 <span class="cnt">문제점 · 원인 · 대책</span></h3>`;
+    h += `<div class="grp"><h3>🔧 고정기계 검사이력 <span class="cnt">문제점 · 원인 · 대책</span></h3>`;
     h += st.map(r => {
       const sec = (t,v) => dash(v) ? `<b>[${t}]</b>\n${esc(dash(v))}\n\n` : '';
       const spec = [dash(r.equipment_type), dash(r.material)&&('재질 '+dash(r.material)),

@@ -109,7 +109,7 @@ def main():
         ["NCR 아카이브 문서 %d건을 제목 기준으로 묶어 %d건으로 만들고," % (stat["documents"], stat["cases"])],
         ["'[조치완료]' 판본이 따로 있는 %d건을 걷어내 미결 %d건을 남겼다."
          % (stat["closed_elsewhere"] + stat["closed_similar"], stat["open_cases"])],
-        ["그 미결을 정치기계 검사이력·eCMS·후속 NCR 과 대조해 재발/서류미비 등으로 갈랐는데,"],
+        ["그 미결을 고정기계 검사이력·eCMS·후속 NCR 과 대조해 재발/서류미비 등으로 갈랐는데,"],
         ["여기 있는 %d건은 **제목에도 본문에도 설비번호가 없어 대조 자체를 못 한 건**이다." % len(ordered)],
         [],
         ["중요"],

@@ -18,7 +18,7 @@ MAPS 검사이력(15,042건) · NCR 문서(9,221건)에 더해 **eCMS 검사데�
 |---|---:|---|---|
 | eCMS 일일점검 | 69,903 | 2021-08-01 ~ 2026-09-08 | `maintenance.inspection_report.ecms_daily_report` |
 | ↳ 그중 고정장치검사 | 32,527 | 〃 | 〃 (그중 조치필요·이상 8,297건) |
-| 정치기계 검사이력 | 2,921 | 2018-01-02 ~ 2025-06-27 | `maintenance.inspection_pm_history.equipment_inspection_stationary_pm` |
+| 고정기계 검사이력 | 2,921 | 2018-01-02 ~ 2025-06-27 | `maintenance.inspection_pm_history.equipment_inspection_stationary_pm` |
 
 **문제는 데이터 접근이 아니라 갱신입니다.** 지금은 사람이 직접 실행해야만 최신화됩니다.
 

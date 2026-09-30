@@ -24,3 +24,6 @@ FMS/FMS_design_link.url
 
 # VIBEHub 앱 저장소 — 별도 git(synth-group/fixed-equipment-inspection). 이 저장소에 중첩 커밋하지 않는다
 Fixed-equipment-inspection/
+
+# FMS Q&A 로컬 저장소(사용자 글)
+FMS/data/

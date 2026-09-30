@@ -17,6 +17,7 @@ from flask import Flask, abort, jsonify, render_template, request, send_file
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import adapter as A  # noqa: E402
+import qna_store as Q  # noqa: E402
 
 app = Flask(__name__, template_folder=str(HERE / "templates"), static_folder=str(HERE / "static"))
 app.config["JSON_AS_ASCII"] = False
@@ -26,6 +27,15 @@ app.config["JSON_AS_ASCII"] = False
 def index():
     return render_template("fms.html", tag=(request.args.get("tag") or "").strip(),
                            header=A.header(), default_tag=A.default_tag())
+
+
+def _qna():
+    return Q
+
+
+def _qna_who(p):
+    """글쓴이 — 로컬 서버는 로그인이 없으니 화면에서 적은 이름을 쓴다(공유 링크로 들어온 다른 PC 포함)."""
+    return ((p.get("author") or "").strip()[:60], "", (p.get("dept") or "").strip()[:60])
 
 
 # ---------------------------------------------------------------- 헤더·검색
@@ -141,6 +151,68 @@ def api_ncr_issue():
                             "issue_date", "owner", "sections", "result_id") if p.get(k) not in (None, "")})
         return jsonify({"ok": True, "id": nid})
     except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ---------------------------------------------------------------- Q&A (헤더 우측 상단 — 질문·불만사항·개선요청, 앱 전용 DB)
+@app.route("/api/qna")
+def api_qna_list():
+    try:
+        q = _qna()
+        return jsonify({"items": q.qna_list(status=request.args.get("status") or None, limit=int(request.args.get("limit") or 300)),
+                        **q.qna_counts()})
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"items": [], "total": 0, "open": 0, "error": str(e)}), 500
+
+
+@app.route("/api/qna/counts")
+def api_qna_counts():
+    try:
+        return jsonify(_qna().qna_counts())
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"total": 0, "open": 0, "error": str(e)}), 500
+
+
+@app.route("/api/qna", methods=["POST"])
+def api_qna_add():
+    p = request.get_json(silent=True) or {}
+    title, body = (p.get("title") or "").strip(), (p.get("body") or "").strip()
+    if not title or not body:
+        return jsonify({"error": "제목과 내용은 필수입니다."}), 400
+    author, author_id, dept = _qna_who(p)
+    if not author:
+        return jsonify({"error": "작성자를 입력하세요."}), 400
+    try:
+        qid = _qna().qna_add({"category": p.get("category"), "title": title[:200], "body": body[:5000],
+                              "eq_id": (p.get("eq_id") or "").strip().upper()[:60] or None,
+                              "author": author, "author_id": author_id, "dept": dept})
+        return jsonify({"ok": True, "id": qid})
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/qna/<int:qid>/reply", methods=["POST"])
+def api_qna_reply(qid):
+    p = request.get_json(silent=True) or {}
+    body = (p.get("body") or "").strip()
+    if not body:
+        return jsonify({"error": "답글 내용을 입력하세요."}), 400
+    author, author_id, _ = _qna_who(p)
+    try:
+        return jsonify({"ok": True, "id": _qna().qna_reply(qid, body[:5000], author=author, author_id=author_id)})
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/qna/<int:qid>/status", methods=["POST"])
+def api_qna_status(qid):
+    p = request.get_json(silent=True) or {}
+    try:
+        _qna().qna_set_status(qid, (p.get("status") or "").strip())
+        return jsonify({"ok": True})
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:  # noqa: BLE001
         return jsonify({"error": str(e)}), 500
 
 

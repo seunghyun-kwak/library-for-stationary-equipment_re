@@ -2,7 +2,7 @@
 
 원본은 사내 Databricks 다.
   - 일일점검      maintenance.inspection_report.ecms_daily_report
-  - 정치기계이력  maintenance.inspection_pm_history.equipment_inspection_stationary_pm
+  - 고정기계이력  maintenance.inspection_pm_history.equipment_inspection_stationary_pm
 
 웹앱이 Databricks 에 직접 붙을 수단이 없어(자격증명 미설치, 사내 MCP 는 대화형 OAuth)
 로컬 SQLite 캐시를 읽는다. 캐시 만들기·갱신은 ecms/README.md 참고.
@@ -89,7 +89,7 @@ def daily_rows(eq_id):
 
 
 def stationary_rows(eq_id):
-    """정치기계 검사이력 — 문제점·원인·대책·NCR번호가 들어 있는 이력."""
+    """고정기계 검사이력 — 문제점·원인·대책·NCR번호가 들어 있는 이력."""
     if not available():
         return []
     k = _key(eq_id)
@@ -173,13 +173,13 @@ def _stationary_to_item(r):
         parts.insert(0, "두께감소율 %s%%" % _dash(r["thickness_loss_percent"]))
 
     head = _dash(r.get("phenomenon_code")) or _dash(r.get("inspection_item")) or "검사"
-    title = "정치기계 검사이력 — %s" % head
+    title = "고정기계 검사이력 — %s" % head
     if _dash(r.get("ncr_no")):
         title += " (%s)" % _dash(r["ncr_no"])
 
     return {
         "source_type": "ECMS",
-        "source": "정치기계이력",
+        "source": "고정기계이력",
         "date": r.get("inspection_date"),
         "type": _dash(r.get("inspection_item")),
         "result": _dash(r.get("completion_status")),
@@ -269,7 +269,7 @@ def exists(eq_id):
 def equipment_stub(eq_id):
     """equipment.json 에 없는 설비를 상세화면에 띄우기 위한 최소 설비정보.
 
-    설계제원은 정치기계 검사이력에 재질·유체·운전조건이 있으면 그것으로 채운다.
+    설계제원은 고정기계 검사이력에 재질·유체·운전조건이 있으면 그것으로 채운다.
     없으면 공란으로 둔다 — 지어내지 않는다."""
     rows = daily_rows(eq_id)
     if not rows:

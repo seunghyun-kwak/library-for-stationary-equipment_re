@@ -55,6 +55,7 @@
         <span class="inline-flex items-center gap-1 text-[11px] font-semibold {{ 'text-error bg-error-container/30' if header.alarms else 'text-on-surface-variant bg-surface-container' }} px-2 py-1 rounded-full" title="업무 현황판 대기 알람"><span class="w-1.5 h-1.5 rounded-full {{ 'bg-error' if header.alarms else 'bg-outline' }}"></span>알람 {{ header.alarms }}</span>
         <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-on-tertiary-fixed-variant bg-tertiary-fixed/60 px-2 py-1 rounded-full" title="업무흐름 미조치 NCR"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-fixed-variant"></span>NCR {{ header.ncr_open }}건{% if header.ncr_urgent %} · 긴급 {{ header.ncr_urgent }}{% endif %}</span>
       </div>
+      <button type="button" onclick="openQna()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[12px] font-semibold text-on-surface hover:bg-surface-container-high/60 whitespace-nowrap" title="Q&amp;A — 질문·불만사항·개선요청을 남기는 곳"><span class="material-symbols-outlined text-[16px] text-secondary">forum</span>Q&amp;A<span id="qnaBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono-tag font-bold bg-error-container/40 text-error" title="미처리 글"></span></button>
       <div class="h-5 w-[1px] bg-outline-variant/40 mx-1"></div>
       <div class="flex items-center gap-unit-xs cursor-default pl-1"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-semibold text-label-md border border-outline-variant/40">{{ header.user.name[:1] }}</div><div class="hidden md:flex flex-col text-left"><span class="text-[12px] font-semibold text-on-surface leading-tight">{{ header.user.name }} {{ header.user.title }}</span><span class="text-[10px] text-on-surface-variant">{{ header.user.dept }}</span></div></div>
     </div>
@@ -279,6 +280,22 @@
   <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant/30 flex items-center justify-between shrink-0 relative"><a id="m1oldLink" href="http://localhost:5000/" target="_blank" class="text-[11px] text-secondary underline font-mono-tag">보고서 파일(docx)은 기존 시스템의 양식 채우기에서 생성 ↗</a><div class="flex items-center gap-2"><button type="button" onclick="closeModal('mapsModal')" class="px-3.5 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg text-body-sm font-medium border border-outline-variant/40 transition-all">취소 / 닫기</button><button type="button" id="btnMaps" onclick="submitMapsReport()" class="px-4 py-1.5 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-body-sm font-bold shadow-sm flex items-center gap-1.5 transition-all"><span class="material-symbols-outlined text-[16px]">task</span><span>검사보고서 기록 등록</span></button></div></div>
 </div></div>
 
+<div id="qnaModal" class="modal hidden"><div class="relative w-full max-w-3xl bg-surface-container-lowest rounded-xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col my-auto max-h-[92vh]">
+  <div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold shadow-sm"><span class="material-symbols-outlined text-[20px]">forum</span></div><div><div class="flex items-center gap-2"><h3 class="font-headline-sm text-[16px] font-bold text-on-surface">Q&amp;A · 불만사항 / 개선요청</h3><span class="px-2 py-0.5 rounded text-[11px] font-mono-tag font-bold bg-secondary text-on-secondary">누구나 작성</span></div><p class="text-[11px] text-on-surface-variant font-mono-tag">불편한 점, 틀린 데이터, 바라는 기능을 남겨 주세요. 답글로 처리 상황을 알립니다 — 앱 전용 DB 저장</p></div></div><button type="button" onclick="closeModal('qnaModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-all"><span class="material-symbols-outlined text-[20px]">close</span></button></div>
+  <div class="p-4 overflow-y-auto flex flex-col gap-3 max-h-[calc(92vh-70px)] text-[12px]">
+    <div class="p-3 bg-surface-container-low rounded-lg border border-secondary/30 flex flex-col gap-2 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap"><label class="text-label-sm font-label-sm text-on-surface font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-secondary">edit_note</span>새 글</label>
+        <select id="q1cat" class="px-2 py-1 border border-outline-variant/40 rounded-lg text-[11px] bg-surface-container-lowest"><option>불만사항</option><option>오류 신고</option><option>개선 요청</option><option>질문</option><option>기타</option></select>
+        <input id="q1eq" class="px-2 py-1 border border-outline-variant/40 rounded-lg text-[11px] font-mono-tag w-40 bg-surface-container-lowest" placeholder="관련 설비 TAG (선택)">
+        <span class="ml-auto text-[11px] font-mono-tag text-outline">작성자 <input id="q1writer" class="bg-transparent border-b border-outline-variant/50 w-24 text-[11px] outline-none text-on-surface" placeholder="이름"></span></div>
+      <input id="q1title" class="fld" placeholder="제목 — 예: ECMS 탭에서 최근 점검이 안 보임">
+      <textarea id="q1body" rows="3" class="fld leading-relaxed" placeholder="무엇이 불편했는지, 어느 화면·어느 설비에서 그랬는지 적어 주시면 빨리 고칠 수 있습니다."></textarea>
+      <div class="flex items-center justify-between"><span class="text-[10px] text-outline">상태: 접수 → 답글이 달리면 답변완료 → 담당자가 처리완료</span><button type="button" onclick="submitQna(this)" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">send</span>등록</button></div>
+    </div>
+    <div class="flex items-center gap-1 flex-wrap" id="qnaFilters"></div>
+    <div id="qnaList" class="flex flex-col gap-2"></div>
+  </div>
+</div></div>
 <div id="toast" class="toast hidden"></div>
 <script src="/static/fms.js"></script>
 </body></html>

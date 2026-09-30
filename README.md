@@ -43,7 +43,7 @@ EDISON 도면, 검사이력 타임라인(eCMS·NCR·MAPS·검사계획·결과·
 
 | 층 | 무엇 | 규모 | 어디에 | 갱신 |
 |---|---|---:|---|---|
-| **eCMS 점검기록** | 일일점검(판정·조치결과·검사자·성적서 PDF 파일명) + 정치기계 검사이력 | 69,903 / 2,921건, 2021-08~2026-09-08 | `webapp/data/ecms_daily.sqlite` (캐시, 생성물) | `webapp/ecms/refresh_prompt.md` 절차 — Databricks 원본을 MCP 로 받아 `refresh_ecms.py apply` |
+| **eCMS 점검기록** | 일일점검(판정·조치결과·검사자·성적서 PDF 파일명) + 고정기계 검사이력 | 69,903 / 2,921건, 2021-08~2026-09-08 | `webapp/data/ecms_daily.sqlite` (캐시, 생성물) | `webapp/ecms/refresh_prompt.md` 절차 — Databricks 원본을 MCP 로 받아 `refresh_ecms.py apply` |
 | **eCMS 성적서 소견** | 검사자가 쓴 검사결과·원인·대책 본문 (PDF 안에만 있음) | 13건 적재 / 32,766건 | `ecms_daily.sqlite` `report_text` | 소수 건은 SQL(`read_files`+`ai_parse_document`) 로 즉시, 전량은 IT 요청(배치) |
 | **NCR 문서** | 보수작업 요청서 원본(DRM docx) → 전량 추출본 | 9,221건 아카이브 / 9,116건 추출 | 원본 공유폴더 `\\daesan\…\mydrive_NCR`, 추출본 `NCR_Audit/data/full/*.jsonl` (50 MB) | 신규분은 `NCR_Audit/run_extract.ps1` (Word COM, 약 20건/분) |
 | **NCR 본문 태그** | .mht 본문에서 뽑은 설비태그·문제점·원인·대책 | 9,059건 | `webapp/data/ncr_body.sqlite` | `webapp/ncr/extract_mht.py` |

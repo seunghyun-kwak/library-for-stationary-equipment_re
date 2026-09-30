@@ -12,18 +12,18 @@ NCR 아카이브(\\daesan ... mydrive_NCR)의 status 는 **제목 표기에서 �
 그래서 여기서는
 
   ① 제목 본문(코어)으로 문서를 묶어 한 건으로 만든다. 그룹 안에 조치완료본이 있으면 종결.
-  ② 남은 건을 정치기계 이력·eCMS·후속 NCR 로 교차검증해 네 갈래로 가른다.
+  ② 남은 건을 고정기계 이력·eCMS·후속 NCR 로 교차검증해 네 갈래로 가른다.
 
      재발     미결로 둔 뒤 같은 설비에서 **같은 손상유형**이 또 나온 건. 조치가 안 먹혔다.
      후속이상 같은 설비에 후속 이상은 있으나 손상유형이 다른 건. 참고용.
-     서류미비 정치기계 이력에는 조치완료로 찍혔는데 NCR 쪽만 안 닫힌 건.
+     서류미비 고정기계 이력에는 조치완료로 찍혔는데 NCR 쪽만 안 닫힌 건.
      미결     아무 흔적도 없는 건. 진짜 추적 대상.
 
 손상유형까지 맞추는 이유: 가열로(E1-BA101 등)는 원래 NCR 이 수십 건이라
 '같은 설비 후속 NCR' 만 보면 전부 재발로 잡힌다. 그건 재발이 아니라 큰 설비일 뿐이다.
 
 설비 대조는 **실재하는 태그 사전**으로만 한다. 제목에서 태그처럼 생긴 걸 아무거나
-줍지 않는다 — eCMS 설비 14,984종 + 정치기계 이력 + NCR 설비언급에 있는 것만 인정한다.
+줍지 않는다 — eCMS 설비 14,984종 + 고정기계 이력 + NCR 설비언급에 있는 것만 인정한다.
 """
 import os
 import re
@@ -146,7 +146,7 @@ DAMAGE = [
     ("용접결함", 2, ("용접결함", "용접불량", "기공", "UNDERCUT")),
 ]
 
-# 정치기계 이력의 현상코드 → 위 손상유형
+# 고정기계 이력의 현상코드 → 위 손상유형
 PHENO_MAP = {
     "균열": "균열·파단", "파단/파손": "균열·파단", "터짐": "균열·파단",
     "내부부식": "부식·감육", "CUI": "부식·감육", "CUP": "부식·감육",
@@ -168,7 +168,7 @@ def damage_of(title):
 
 
 def _pm_damage(row):
-    """정치기계 이력 한 행의 손상유형. 누출이면 누출이 우선이다."""
+    """고정기계 이력 한 행의 손상유형. 누출이면 누출이 우선이다."""
     if (row.get("leak_status") or "").strip().upper() == "O":
         return "누출"
     return PHENO_MAP.get((row.get("phenomenon_code") or "").strip(), "")
@@ -241,7 +241,7 @@ def tags_in(text, vocab, sfx=None):
 
 
 # 공장·팀 — 설비번호가 없는 건을 사람이 나눠 볼 때 이게 유일한 실마리다.
-# eCMS plant_nm / 정치기계 factory 에 실제로 쓰이는 이름을 기준으로 삼되,
+# eCMS plant_nm / 고정기계 factory 에 실제로 쓰이는 이름을 기준으로 삼되,
 # NCR 제목은 표기가 제각각이라(NCC팀·NCC공장·NCC과) 앞부분만 맞춰 본다.
 PLANTS = [
     ("NCC", ("NCC",)),
@@ -494,7 +494,7 @@ def scan(today=None):
                                    "action_date": p["action_date"],
                                    "action": (p["action_taken"] or "").strip()[:140]})
                 elif gap > RECUR_GAP_DAYS:
-                    ev = {"tag": t, "src": "정치기계", "date": p["inspection_date"],
+                    ev = {"tag": t, "src": "고정기계", "date": p["inspection_date"],
                           "dmg": p["dmg"],
                           "text": (p["issue"] or "").strip().splitlines()[0][:80]}
                     (recur if (dmg and p["dmg"] == dmg) else followup).append(ev)

@@ -4,8 +4,8 @@
 디자인(stitch_ (3)/code.html)의 탭·카드마다 어느 데이터를 붙이는지 여기서 결정한다.
 
   통합 360° 뷰   equipment()       설비 헤더 + 요약 타일 4개 + 탭 건수
-  EDISON 도면·스펙 edison()          Back_Data/EDISON 도면, 설계·운전조건(정치기계 이력·equipment.json)
-  ECMS 일별일지   ecms_logs()       eCMS 캐시 일일점검(판정·조치·검사자·성적서 소견) + 정치기계 이력
+  EDISON 도면·스펙 edison()          Back_Data/EDISON 도면, 설계·운전조건(고정기계 이력·equipment.json)
+  ECMS 일별일지   ecms_logs()       eCMS 캐시 일일점검(판정·조치·검사자·성적서 소견) + 고정기계 이력
   NCR 조치현황    ncrs()            업무흐름 DB(실시간 추적) + NCR 아카이브(미결 판정) + 본문(문제점·원인·대책) + 손상기구
   MAPS 검사보고서 maps()            공유폴더 MAPS SQLite(읽기전용)
   Damage Mechanism damage()        NCR 판정 색인(확정/추정) + 최근 소견으로 엔진 즉석 판정
@@ -240,7 +240,7 @@ def edison(tag):
                       "temp": _dash(s.get("operating_temp_c")) or _dash(dd.get("oper_temp")),
                       "fluid": _dash(s.get("fluid")) or _dash(dd.get("fluid"))},
         "material": _dash(s.get("material")) or _dash(dd.get("material")),
-        "source": "정치기계 검사이력" if st else ("equipment.json" if ej else ""),
+        "source": "고정기계 검사이력" if st else ("equipment.json" if ej else ""),
         "laws": [],       # 법규 적용 여부는 원본에 구조화된 값이 없다 — NCR Design Data 에 문장으로만 있음
     }
 
@@ -395,7 +395,7 @@ def damage(tag):
             out["linked"] = dl.for_equipment(tag)["mechanisms"]
         except Exception:
             pass
-    # 최근 소견으로 즉석 판정 — 성적서 본문 > 정치기계 이력 문제점 > NCR 본문 문제점 순으로 있는 것을 쓴다
+    # 최근 소견으로 즉석 판정 — 성적서 본문 > 고정기계 이력 문제점 > NCR 본문 문제점 순으로 있는 것을 쓴다
     text, src = "", ""
     ec = MOD.get("ecms_cache")
     if ec and ec.available():
@@ -406,7 +406,7 @@ def damage(tag):
         if not text:
             for x in ec.stationary_rows(tag):
                 if _dash(x.get("issue")):
-                    text, src = " ".join(_dash(x.get(k)) for k in ("issue", "cause")), f"정치기계 이력 {_dash(x.get('inspection_date'))}"
+                    text, src = " ".join(_dash(x.get(k)) for k in ("issue", "cause")), f"고정기계 이력 {_dash(x.get('inspection_date'))}"
                     break
     if not text:
         for b in _body_rows_for(tag).values():

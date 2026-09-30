@@ -2,7 +2,7 @@
 
 입력 (tools/extract/ 디렉토리)
   daily.json       eCMS 일일점검      {rn: [12개 필드]}
-  stationary.json  정치기계 검사이력  {rn: [25개 필드]}
+  stationary.json  고정기계 검사이력  {rn: [25개 필드]}
   report.json      성적서 파일명      {rn: [파일명]}   ← daily 의 rn 과 같은 키
 
 출력
@@ -186,7 +186,7 @@ def main():
     print(out)
     print(f"  일일점검      {len(daily_rows):>7,}건   {dmin} ~ {dmax}   설비 {machines:,}종")
     print(f"    고정장치검사 {fixed:>7,}건 (성적서 파일명 보유)")
-    print(f"  정치기계이력  {len(stat_rows):>7,}건")
+    print(f"  고정기계이력  {len(stat_rows):>7,}건")
     if skipped:
         print(f"  ! 필드수 불일치로 건너뜀: {skipped}건")
     print("\n  검사결과별:")
