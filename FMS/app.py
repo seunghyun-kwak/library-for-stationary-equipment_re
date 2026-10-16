@@ -104,6 +104,23 @@ def api_summary(kind):
     return jsonify(fn())
 
 
+@app.route("/api/ecms/report_text", methods=["POST"])
+def api_ecms_report_text():
+    """eCMS 성적서 본문 — 수집 파이프라인이 로컬에 받아둔 텍스트만 돌려준다.
+
+    사내 eCMS 에서 직접 받아오지는 않는다(쿠키·SSO 필요). 없는 건은
+    webapp/ecms/fetch_pm_reports.py 로 먼저 내려받아야 한다."""
+    rf = (request.get_json(silent=True) or {}).get("report_file", "")
+    f = A.report_text_path(rf)
+    if not f:
+        return jsonify({"ok": False, "error": "이 성적서는 아직 로컬에 없습니다 — ecms/fetch_pm_reports.py 로 먼저 내려받으세요"}), 404
+    try:
+        return jsonify({"ok": True, "body": f.read_text(encoding="utf-8", errors="replace"),
+                        "source": "로컬 캐시 " + f.name})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+
 # ---------------------------------------------------------------- 쓰기 (업무흐름 DB)
 @app.route("/api/ecms/log", methods=["POST"])
 def api_ecms_log():

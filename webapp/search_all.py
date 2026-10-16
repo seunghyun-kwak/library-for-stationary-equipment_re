@@ -126,3 +126,27 @@ def open_path(source, rel):
     if not full.startswith(os.path.normpath(base)):
         return None
     return full if os.path.exists(full) else None
+
+
+def ncr_files_many(document_keys):
+    """NCR 문서키 여러 개의 첨부 목록을 한 번에. {document_key: [{id, original_name, relative_path}]}
+
+    공유폴더 SQLite 라 키마다 질의하면 느리다 — IN 한 번으로 받는다."""
+    keys = [k for k in dict.fromkeys(document_keys or []) if k]
+    if not keys or not ncr_available():
+        return {}
+    out = {}
+    try:
+        with _ro(NCR_DB) as c:
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                ph = ",".join("?" * len(chunk))
+                for r in c.execute(
+                        "SELECT document_key, id, original_name, relative_path FROM attachments "
+                        "WHERE document_key IN (%s) ORDER BY relative_path" % ph, chunk):
+                    out.setdefault(r["document_key"], []).append(
+                        {"id": r["id"], "original_name": r["original_name"],
+                         "relative_path": r["relative_path"]})
+    except sqlite3.Error:
+        return out
+    return out

@@ -246,6 +246,24 @@ def edison(tag):
 
 
 # ---------------------------------------------------------------- ECMS
+ECMS_TEXT_DIR = WEBAPP / "ecms" / "report_text"
+
+
+def report_text_path(report_file):
+    """성적서 PDF 이름에 대응하는 로컬 텍스트 파일. 없으면 None.
+
+    eCMS 수집 파이프라인(webapp/ecms/fetch_pm_reports.py)이 PDF 본문을
+    `<팀>_<설비>_<해시>.txt` 로 떨군다 — PDF 이름에서 '고정장치검사_' 접두어와
+    확장자만 떼면 같은 이름이다."""
+    name = (report_file or "").strip()
+    if not name or "/" in name or "\\" in name:
+        return None
+    stem = re.sub(r"^고정장치검사_", "", name)
+    stem = re.sub(r"\.pdf$", "", stem, flags=re.I)
+    f = ECMS_TEXT_DIR / (stem + ".txt")
+    return f if f.is_file() else None
+
+
 def ecms_logs(tag, limit=200):
     ec = MOD.get("ecms_cache")
     if not (ec and ec.available()):
@@ -263,6 +281,9 @@ def ecms_logs(tag, limit=200):
                             if _dash(r["attached_files"]) else [],
             "report_file": _dash(r.get("report_file")), "text": _dash(r.get("report_text")),
         })
+        # 소견 본문이 비었어도 로컬에 받아둔 성적서 텍스트가 있으면 "본문 보기" 를 걸어준다
+        if not out[-1]["text"] and out[-1]["report_file"]:
+            out[-1]["can_fetch"] = bool(report_text_path(out[-1]["report_file"]))
     st = [{
         "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
         "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),
@@ -337,6 +358,7 @@ def ncrs(tag):
                         "date": r.get("date"), "last_date": r.get("last_date"), "year": r.get("year"),
                         "owner": r.get("owner"), "status": r.get("status"), "verdict": r.get("verdict") or "",
                         "revisions": r.get("revisions"), "source_path": r.get("source_path"),
+                        "document_key": r.get("document_key"), "files": [],
                         "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
                         "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
                         "mechanisms": mech.get(r.get("core"), []), "source": "archive",
@@ -359,11 +381,20 @@ def ncrs(tag):
                         "core": e["core"], "title": e["title"], "ncr_no": _dash(b.get("ncr_no")),
                         "date": e["date"], "last_date": e["date"], "year": e["date"][:4],
                         "owner": "", "status": "조치완료" if "조치완료" in e["title"] else "", "verdict": "",
-                        "revisions": e["n_docs"], "source_path": "",
+                        "revisions": e["n_docs"], "source_path": "", "document_key": "", "files": [],
                         "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
                         "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
                         "mechanisms": mech.get(e["core"], []), "source": "index",
                     })
+        except Exception:
+            pass
+    # 원문 첨부 — 문서키로 한 번에 받아 붙인다 (공유폴더라 건별 질의는 느리다)
+    sa = MOD.get("search_all")
+    if sa and hasattr(sa, "ncr_files_many"):
+        try:
+            files = sa.ncr_files_many([a.get("document_key") for a in archive])
+            for a in archive:
+                a["files"] = files.get(a.get("document_key")) or []
         except Exception:
             pass
     archive.sort(key=lambda x: x.get("last_date") or x.get("date") or "", reverse=True)
