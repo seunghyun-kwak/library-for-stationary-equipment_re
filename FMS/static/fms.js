@@ -172,18 +172,33 @@ function ncrCard(x){
    접힌 칸 안의 이미지는 브라우저가 lazy 로 영영 안 받으므로 펼칠 때 src 를 채운다 */
 function loadPhotos(scope){ (scope || document).querySelectorAll("img[data-ph]").forEach(i => { i.src = i.dataset.ph; delete i.dataset.ph; });
   (scope || document).querySelectorAll("[data-photodir]").forEach(async box => { const dir = box.dataset.photodir; delete box.dataset.photodir;
-    try { const j = await (await fetch((window.APP_ROOT || "") + "/api/ecms/photos?dir=" + encodeURIComponent(dir))).json();
-      box.innerHTML = (j.photos || []).length ? photoGrid(j.photos) + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${j.photos.length}장 — 클릭하면 원본 (부서 공유폴더)</div>`
-        : `<div class="text-[10px] text-outline">수집 폴더에 사진이 없습니다</div>`;
+    const body = box.closest(".det")?.querySelector(".ecmsbody");
+    try { const j = await (await fetch((window.APP_ROOT || "") + "/api/ecms/collected?dir=" + encodeURIComponent(dir))).json();
+      box.innerHTML = ((j.photos || []).length ? photoGrid(j.photos) + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${j.photos.length}장 — 클릭하면 원본 (부서 공유폴더)</div>` : "")
+        + fileBtns(j.files || [])
+        + (!(j.photos || []).length && !(j.files || []).length ? `<div class="text-[10px] text-outline">수집 폴더에 사진·첨부가 없습니다</div>` : "");
+      if(body && body.dataset.filled !== "1"){ body.dataset.filled = "1";
+        if(j.body){ body.textContent = "“" + j.body + "”"; body.classList.remove("text-on-surface-variant"); body.classList.add("text-on-surface");
+          body.insertAdjacentHTML("afterend", `<div class="text-[10px] text-outline mt-0.5">본문 출처: eCMS 성적서 수집본(상세분석내용)</div>`); }
+        else { body.textContent = "성적서 소견 본문 미추출 — 수집본에 상세분석내용이 없습니다"; } }
       loadPhotos(box);
-    } catch(e){ box.innerHTML = `<div class="text-[10px] text-error">사진 목록을 못 읽었습니다 — ${esc(e)}</div>`; } }); }
+    } catch(e){ box.innerHTML = `<div class="text-[10px] text-error">수집본을 못 읽었습니다 — ${esc(e)}</div>`;
+      if(body && body.dataset.filled !== "1"){ body.dataset.filled = "1"; body.textContent = "성적서 소견 본문을 못 읽었습니다"; } } }); }
+/* 건별 첨부 — 성적서 PDF·점검 기록표 등. 누르면 내려받는다 */
+function fileIcon(e){ return e === "pdf" ? "picture_as_pdf" : /^(xls|xlsx|csv)$/.test(e) ? "table" : /^(doc|docx|hwp|hwpx)$/.test(e) ? "description" : /^(html|mht|md|txt)$/.test(e) ? "article" : e === "zip" ? "folder_zip" : "attach_file";
+}
+function fileBtns(list){
+  if(!list.length) return "";
+  return `<div class="flex flex-wrap items-center gap-unit-xs mt-unit-xs">${list.map(f => `<a href="${(window.APP_ROOT || "") + "/ecms/file?p=" + encodeURIComponent(f.p) + "&name=" + encodeURIComponent(f.file)}" download="${esc(f.file)}" title="${esc(f.file)} · ${f.kb}KB" class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-on-surface rounded text-[11px] font-medium inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px] ${f.ext === "pdf" ? "text-error" : "text-secondary"}">${fileIcon(f.ext)}</span>${esc(f.name.length > 28 ? f.name.slice(0, 28) + "…" : f.name)}<span class="text-outline">${f.kb}KB</span></a>`).join("")}</div>`;
+}
 function photoGrid(list){ return `<div class="grid grid-cols-3 gap-unit-xs mt-unit-xs">${list.slice(0, 9).map(f => `<a href="${photoUrl(f.p)}" target="_blank" rel="noopener" title="${esc(f.name)}" class="relative block rounded overflow-hidden bg-surface-container-high h-24 group/ph"><img data-ph="${photoUrl(f.p)}" alt="${esc(f.name)}" class="w-full h-full object-cover bg-surface-container-highest transition-transform group-hover/ph:scale-105"><span class="absolute inset-x-0 bottom-0 bg-surface-container-highest/80 text-on-surface text-[10px] font-mono-tag px-1 py-0.5 truncate">${esc(f.name)}</span></a>`).join("")}</div>`; }
 /* eCMS 점검 사진 — 수집해둔 건은 실제 썸네일, 아닌 건은 이름 타일만 */
 function photoUrl(p){ return (window.APP_ROOT || "") + "/ecms/photo?p=" + encodeURIComponent(p); }
 function photoTiles(r){
   const ph = r.photos || [];
+  /* 공유폴더 수집본이 있으면 그쪽이 본진 — 사진과 소견 원문을 함께 받아온다 */
+  if(r.photo_dir) return `<div data-photodir="${esc(r.photo_dir)}" class="mt-unit-xs text-[10px] text-outline">수집본을 불러오는 중…</div>`;
   if(ph.length) return photoGrid(ph) + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${ph.length}장${ph.length > 9 ? " (9장 표시)" : ""} — 클릭하면 원본</div>`;
-  if(r.photo_dir) return `<div data-photodir="${esc(r.photo_dir)}" class="mt-unit-xs text-[10px] text-outline">사진 ${r.photo_n || ""}건 — 공유폴더에서 불러오는 중…</div>`;
   if(!r.attachments.length) return "";
   return `<div class="grid grid-cols-3 gap-unit-xs mt-unit-xs">${r.attachments.slice(0, 3).map(a => `<div class="relative rounded overflow-hidden bg-surface-container-high h-16 flex flex-col items-center justify-center text-[10px] text-on-surface-variant font-mono-tag p-1 text-center"><span class="material-symbols-outlined text-[22px] text-outline">image</span><span class="truncate w-full" title="${esc(a)}">${esc(a)}</span></div>`).join("")}</div><div class="text-[10px] text-outline mt-1">사진 ${r.attachments.length}장 — 실물은 아직 안 받았습니다 (이름만 표시)</div>`;
 }
@@ -230,7 +245,7 @@ function renderEcms(){
   let h = ecmsSourceLine() + `<div class="relative pl-6 flex flex-col gap-unit-md mb-unit-base"><div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-container-highest"></div>` +
     rows.map(r => { const bad = isBad(r.state); return `<div class="ecmsrow group relative flex flex-col p-unit-xs rounded-lg hover:bg-surface-container-low/80 border border-transparent hover:border-outline-variant/30 transition-all cursor-pointer"><div class="absolute -left-[23px] top-2 w-3.5 h-3.5 rounded-full ${bad ? "bg-error ring-4 ring-error-container" : "bg-secondary ring-4 ring-surface-container"}"></div>
       <div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-unit-xs flex-wrap"><span class="font-mono-tag font-bold text-on-surface text-body-sm">${esc(r.date)}</span><span class="${bad ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface"} font-label-sm text-label-sm px-unit-xs py-unit-2xs rounded font-bold">${esc(r.state)}</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">${esc(r.item)}${r.check_type ? ` <span class="text-outline font-normal">(${esc(r.check_type)})</span>` : ""}</span>${r.text ? `<span class="material-symbols-outlined text-[14px] text-secondary" title="성적서 소견 본문 있음">description</span>` : ""}</div><div class="flex items-center gap-2"><span class="font-mono-tag text-label-sm text-outline">검사원: ${esc(r.checker) || "—"}</span><span class="chev material-symbols-outlined text-outline text-[18px] transition-transform">expand_more</span></div></div>
-      <div class="det hidden mt-unit-xs">${r.position ? `<div class="text-[11px] text-on-surface-variant mb-1">위치: ${esc(r.position)}</div>` : ""}<p class="text-body-sm ${r.text ? "text-on-surface" : "text-on-surface-variant"} bg-surface-container-low p-unit-xs rounded leading-relaxed whitespace-pre-line">${r.text ? "“" + esc(r.text) + "”" : "성적서 소견 본문 미추출" + (r.report_file ? " — 성적서 PDF 있음 (Databricks 볼륨)" : " — 성적서 없음")}</p>
+      <div class="det hidden mt-unit-xs">${r.position ? `<div class="text-[11px] text-on-surface-variant mb-1">위치: ${esc(r.position)}</div>` : ""}<p class="ecmsbody text-body-sm ${r.text ? "text-on-surface" : "text-on-surface-variant"} bg-surface-container-low p-unit-xs rounded leading-relaxed whitespace-pre-line">${r.text ? "“" + esc(r.text) + "”" : r.photo_dir ? "성적서 소견 원문을 불러오는 중…" : "성적서 소견 본문 미추출" + (r.report_file ? " — 성적서 PDF 있음 (수집 전)" : " — 성적서 없음")}</p>
         ${r.can_fetch ? `<button type="button" class="mt-1 text-[11px] text-secondary underline" data-rf="${esc(r.report_file)}" onclick="fetchReportText(this)">성적서 본문 보기 (로컬 수집본)</button>` : ""}${r.text && r.text_source === "local" ? `<div class="text-[10px] text-outline mt-0.5">본문 출처: eCMS 성적서 로컬 수집본</div>` : ""}
         ${photoTiles(r)}
         <div class="flex items-center justify-between pt-unit-xs mt-unit-xs border-t border-outline-variant/20 text-[11px] font-mono-tag"><span class="text-on-surface-variant">조치결과: ${esc(r.action) || "—"} · ${esc(r.plan)} · ${esc(r.plant)}</span><div class="flex items-center gap-unit-xs">${r.report_file ? `<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded text-[11px] font-medium flex items-center gap-1" title="${esc(r.report_file)}"><span class="material-symbols-outlined text-[13px]">picture_as_pdf</span>성적서 PDF (볼륨)</span>` : ""}<a class="px-2 py-0.5 bg-surface-container-high hover:bg-surface-container text-secondary rounded text-[11px] font-bold flex items-center gap-1" href="http://localhost:5000/equipment/${encodeURIComponent(TAG)}" target="_blank"><span class="material-symbols-outlined text-[13px]">visibility</span>점검 기록표</a></div></div></div></div>`; }).join("") + `</div>`;

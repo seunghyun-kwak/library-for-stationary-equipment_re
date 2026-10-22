@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import html as _html
 import json
 import os
 import re
@@ -372,6 +373,74 @@ def share_photos(folder):
         return []
 
 
+_BODY_CACHE = {}
+
+
+DOC_EXT = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".hwp", ".hwpx",
+           ".csv", ".txt", ".zip", ".dwg", ".mht", ".html", ".md"}
+# 수집기가 만든 내부 파일 — 목록에 내보내지 않는다(report.html 만 '점검 기록표'로 보여준다)
+SKIP_FILES = {"record.json", "body.html"}
+
+
+def share_files(folder):
+    """그 점검 1건의 첨부 — 성적서 PDF·점검 기록표·문서. 사진은 share_photos 가 따로 준다."""
+    root = _share_root()
+    if not root or not folder:
+        return []
+    d = (root / folder).resolve()
+    out = []
+    try:
+        if root.resolve() not in d.parents or not d.is_dir():
+            return []
+        for f in sorted(d.iterdir()):
+            if not f.is_file() or f.name in SKIP_FILES or f.suffix.lower() not in DOC_EXT:
+                continue
+            label = {"report.html": "점검 기록표 (원형)", "report.md": "점검 기록표 (텍스트)"}.get(f.name, f.name)
+            out.append({"name": label,
+                        "file": f.name, "ext": f.suffix.lower().lstrip("."),
+                        "kb": max(1, f.stat().st_size // 1024),
+                        "p": "share/" + folder.replace("\\", "/") + "/" + f.name})
+    except OSError:
+        return out
+    return out
+
+
+def share_body(folder):
+    """공유폴더 수집본의 성적서 소견 원문.
+
+    body.html(상세분석내용 원본, <br> 로 줄이 나뉨)이 1순위, 없으면 record.json 의
+    row.check_spec(같은 글이지만 줄바꿈이 없다). 공유폴더 왕복을 줄이려 캐시한다."""
+    if not folder:
+        return ""
+    if folder in _BODY_CACHE:
+        return _BODY_CACHE[folder]
+    root = _share_root()
+    text = ""
+    if root:
+        d = root / folder
+        try:
+            f = d / "body.html"
+            if f.is_file():
+                h = f.read_text(encoding="utf-8", errors="replace")
+                h = re.sub(r"(?i)<br\s*/?>", "\n", h)
+                h = re.sub(r"(?i)</(p|div|li|tr)>", "\n", h)
+                h = re.sub(r"<[^>]+>", "", h)
+                text = _html.unescape(h).replace("\xa0", " ")
+            if not text.strip():
+                rec = d / "record.json"
+                if rec.is_file():
+                    row = (json.loads(rec.read_text(encoding="utf-8")) or {}).get("row") or {}
+                    text = str(row.get("check_spec") or "")
+        except (OSError, ValueError):
+            text = ""
+    text = re.sub(r"[ \t]+\n", "\n", text).strip()
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    if len(_BODY_CACHE) > 2000:
+        _BODY_CACHE.clear()
+    _BODY_CACHE[folder] = text
+    return text
+
+
 def photos_for(tag, date):
     """그 설비·그 날짜 점검의 수집 사진 — 화면에 쓸 {name, p} 목록."""
     out = []
@@ -383,8 +452,8 @@ def photos_for(tag, date):
     return out
 
 
-def photo_path(rel):
-    """/ecms/photo 가 넘긴 상대경로를 실제 파일로. 수집 폴더 밖이면 None."""
+def photo_path(rel, images_only=True):
+    """/ecms/photo·/ecms/file 이 넘긴 상대경로를 실제 파일로. 수집 폴더 밖이면 None."""
     rel = (rel or "").strip().replace("\\", "/")
     if not rel or rel.startswith("/"):
         return None
@@ -395,7 +464,9 @@ def photo_path(rel):
             return None
     f = (base / rel).resolve()
     root = base.resolve()
-    if root not in f.parents or f.suffix.lower() not in IMG_EXT or not f.is_file():
+    if root not in f.parents or not f.is_file():
+        return None
+    if f.suffix.lower() not in (IMG_EXT if images_only else (IMG_EXT | DOC_EXT)):
         return None
     return f
 
@@ -431,16 +502,18 @@ def ecms_logs(tag, limit=200):
             "attachments": [x.strip() for x in (r["attached_files"] or "").split(",") if x.strip()]
                             if _dash(r["attached_files"]) else [],
             "report_file": _dash(r.get("report_file")), "text": _dash(r.get("report_text")),
+            "photos": [],
         })
         # 소견 본문이 비었어도 로컬에 받아둔 성적서 텍스트가 있으면 "본문 보기" 를 걸어준다
         if not out[-1]["text"] and out[-1]["report_file"]:
             out[-1]["can_fetch"] = bool(report_text_path(out[-1]["report_file"]))
-        out[-1]["photos"] = photos_for(out[-1]["machine"] or tag, out[-1]["date"])
-        if not out[-1]["photos"]:
-            d, n = share_dir_for(out[-1]["machine"] or tag, out[-1]["date"],
-                                 r["position"], r["pm_check_type"])
-            if d:
-                out[-1]["photo_dir"], out[-1]["photo_n"] = d, n
+        # 사진·소견 원문은 수집본에서 — 공유폴더(월간 수집)가 본진, 로컬은 예전 일회성 수집분
+        d, n = share_dir_for(out[-1]["machine"] or tag, out[-1]["date"],
+                             r["position"], r["pm_check_type"])
+        if d:
+            out[-1]["photo_dir"], out[-1]["photo_n"] = d, n
+        else:
+            out[-1]["photos"] = photos_for(out[-1]["machine"] or tag, out[-1]["date"])
     st = [{
         "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
         "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),
