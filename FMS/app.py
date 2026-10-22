@@ -104,6 +104,12 @@ def api_summary(kind):
     return jsonify(fn())
 
 
+@app.route("/api/ecms/photos")
+def api_ecms_photos():
+    """공유폴더에 수집된 점검 1건의 사진 목록. 행을 펼칠 때만 부른다."""
+    return jsonify({"photos": A.share_photos(request.args.get("dir", ""))})
+
+
 @app.route("/ecms/photo")
 def ecms_photo():
     """수집해둔 eCMS 점검 사진 한 장. p 는 webapp/ecms/reports 아래 상대경로."""

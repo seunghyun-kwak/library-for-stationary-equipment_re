@@ -170,16 +170,20 @@ function ncrCard(x){
 }
 /* eCMS 점검 사진 — 수집해둔 건은 실제 썸네일, 아닌 건은 이름 타일만.
    접힌 칸 안의 이미지는 브라우저가 lazy 로 영영 안 받으므로 펼칠 때 src 를 채운다 */
-function loadPhotos(scope){ (scope || document).querySelectorAll("img[data-ph]").forEach(i => { i.src = i.dataset.ph; delete i.dataset.ph; }); }
+function loadPhotos(scope){ (scope || document).querySelectorAll("img[data-ph]").forEach(i => { i.src = i.dataset.ph; delete i.dataset.ph; });
+  (scope || document).querySelectorAll("[data-photodir]").forEach(async box => { const dir = box.dataset.photodir; delete box.dataset.photodir;
+    try { const j = await (await fetch((window.APP_ROOT || "") + "/api/ecms/photos?dir=" + encodeURIComponent(dir))).json();
+      box.innerHTML = (j.photos || []).length ? photoGrid(j.photos) + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${j.photos.length}장 — 클릭하면 원본 (부서 공유폴더)</div>`
+        : `<div class="text-[10px] text-outline">수집 폴더에 사진이 없습니다</div>`;
+      loadPhotos(box);
+    } catch(e){ box.innerHTML = `<div class="text-[10px] text-error">사진 목록을 못 읽었습니다 — ${esc(e)}</div>`; } }); }
+function photoGrid(list){ return `<div class="grid grid-cols-3 gap-unit-xs mt-unit-xs">${list.slice(0, 9).map(f => `<a href="${photoUrl(f.p)}" target="_blank" rel="noopener" title="${esc(f.name)}" class="relative block rounded overflow-hidden bg-surface-container-high h-24 group/ph"><img data-ph="${photoUrl(f.p)}" alt="${esc(f.name)}" class="w-full h-full object-cover bg-surface-container-highest transition-transform group-hover/ph:scale-105"><span class="absolute inset-x-0 bottom-0 bg-surface-container-highest/80 text-on-surface text-[10px] font-mono-tag px-1 py-0.5 truncate">${esc(f.name)}</span></a>`).join("")}</div>`; }
 /* eCMS 점검 사진 — 수집해둔 건은 실제 썸네일, 아닌 건은 이름 타일만 */
 function photoUrl(p){ return (window.APP_ROOT || "") + "/ecms/photo?p=" + encodeURIComponent(p); }
 function photoTiles(r){
   const ph = r.photos || [];
-  if(ph.length){
-    const show = ph.slice(0, 6);
-    return `<div class="grid grid-cols-3 gap-unit-xs mt-unit-xs">${show.map(f => `<a href="${photoUrl(f.p)}" target="_blank" rel="noopener" title="${esc(f.name)}" class="relative block rounded overflow-hidden bg-surface-container-high h-24 group/ph"><img data-ph="${photoUrl(f.p)}" alt="${esc(f.name)}" class="w-full h-full object-cover bg-surface-container-highest transition-transform group-hover/ph:scale-105"><span class="absolute inset-x-0 bottom-0 bg-surface-container-highest/80 text-on-surface text-[10px] font-mono-tag px-1 py-0.5 truncate">${esc(f.name)}</span></a>`).join("")}</div>`
-      + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${ph.length}장${ph.length > show.length ? ` (${show.length}장 표시)` : ""} — 클릭하면 원본</div>`;
-  }
+  if(ph.length) return photoGrid(ph) + `<div class="text-[10px] text-outline mt-1">수집본 사진 ${ph.length}장${ph.length > 9 ? " (9장 표시)" : ""} — 클릭하면 원본</div>`;
+  if(r.photo_dir) return `<div data-photodir="${esc(r.photo_dir)}" class="mt-unit-xs text-[10px] text-outline">사진 ${r.photo_n || ""}건 — 공유폴더에서 불러오는 중…</div>`;
   if(!r.attachments.length) return "";
   return `<div class="grid grid-cols-3 gap-unit-xs mt-unit-xs">${r.attachments.slice(0, 3).map(a => `<div class="relative rounded overflow-hidden bg-surface-container-high h-16 flex flex-col items-center justify-center text-[10px] text-on-surface-variant font-mono-tag p-1 text-center"><span class="material-symbols-outlined text-[22px] text-outline">image</span><span class="truncate w-full" title="${esc(a)}">${esc(a)}</span></div>`).join("")}</div><div class="text-[10px] text-outline mt-1">사진 ${r.attachments.length}장 — 실물은 아직 안 받았습니다 (이름만 표시)</div>`;
 }

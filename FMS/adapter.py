@@ -284,6 +284,94 @@ def _photo_index():
     return idx
 
 
+# 월간 수집(RoutineRunner)의 본진 — 부서 공유폴더. 로컬 webapp/ecms/reports 는 예전 일회성 수집분.
+ECMS_SHARE_SUB = ("ecms", "고정장치검사")
+_SHARE_IDX = None
+_SHARE_IDX_AT = 0.0
+SHARE_IDX_TTL = 1800
+
+
+def _share_root():
+    sa = MOD.get("search_all")
+    if not sa:
+        return None
+    try:
+        r = Path(sa.BASE).joinpath(*ECMS_SHARE_SUB)
+        return r if r.is_dir() else None
+    except OSError:
+        return None
+
+
+def _slug(s):
+    return re.sub(r"[\s_]+", " ", str(s or "")).strip().casefold()
+
+
+def _share_index():
+    """공유폴더 수집본 색인 — _index/*.jsonl 이 점검 1건당 한 줄(설비·점검일·위치·폴더).
+
+    폴더를 직접 훑지 않는다(공유폴더라 느리다). 7만여 건을 2초 안에 읽어
+    {(설비, 점검일): [{folder, position, item, n}]} 로 들고 있는다."""
+    global _SHARE_IDX, _SHARE_IDX_AT
+    import time
+    if _SHARE_IDX is not None and (time.time() - _SHARE_IDX_AT) < SHARE_IDX_TTL:
+        return _SHARE_IDX
+    idx = {}
+    root = _share_root()
+    if root:
+        try:
+            for f in sorted((root / "_index").glob("*.jsonl")):
+                with f.open(encoding="utf-8") as fh:
+                    for ln in fh:
+                        try:
+                            d = json.loads(ln)
+                        except Exception:
+                            continue
+                        date, folder = str(d.get("check_date") or "")[:10], d.get("folder")
+                        if not (date and folder):
+                            continue
+                        ent = {"folder": folder, "position": d.get("position") or "",
+                               "item": d.get("check_item") or "",
+                               "n": (d.get("n_images") or 0) + (d.get("n_files") or 0)}
+                        for k in {norm_tag(d.get("machine") or ""), norm_tag(d.get("machine_desc") or "")}:
+                            if k:
+                                idx.setdefault((k, date), []).append(ent)
+        except OSError:
+            pass
+    _SHARE_IDX, _SHARE_IDX_AT = idx, time.time()
+    return idx
+
+
+def share_dir_for(tag, date, position="", item=""):
+    """그 점검 1건의 공유폴더 경로. 같은 날 같은 설비가 여러 건이면 위치·점검항목으로 고른다."""
+    cand = [c for c in _share_index().get((norm_tag(tag), str(date)[:10]), []) if c["n"]]
+    if not cand:
+        return None, 0
+    if len(cand) > 1:
+        pos, it = _slug(position), _slug(item)
+        scored = sorted(cand, key=lambda c: -((2 if pos and _slug(c["position"]) == pos else 0)
+                                              + (1 if it and _slug(c["item"]) == it else 0)))
+        if pos and _slug(scored[0]["position"]) != pos:
+            return None, 0          # 어느 건인지 못 가리면 남의 사진을 붙이지 않는다
+        cand = scored
+    return cand[0]["folder"], cand[0]["n"]
+
+
+def share_photos(folder):
+    """공유폴더 점검 1건의 사진 목록 — 펼칠 때만 부른다(디렉터리 조회 ~0.1초)."""
+    root = _share_root()
+    if not root or not folder:
+        return []
+    d = (root / folder).resolve()
+    try:
+        if root.resolve() not in d.parents or not d.is_dir():
+            return []
+        return [{"name": f.name, "p": "share/" + folder.replace("\\", "/") + "/" + f.name}
+                for f in sorted(d.iterdir())
+                if f.is_file() and f.suffix.lower() in IMG_EXT]
+    except OSError:
+        return []
+
+
 def photos_for(tag, date):
     """그 설비·그 날짜 점검의 수집 사진 — 화면에 쓸 {name, p} 목록."""
     out = []
@@ -300,8 +388,13 @@ def photo_path(rel):
     rel = (rel or "").strip().replace("\\", "/")
     if not rel or rel.startswith("/"):
         return None
-    f = (ECMS_PHOTO_ROOT / rel).resolve()
-    root = ECMS_PHOTO_ROOT.resolve()
+    base = ECMS_PHOTO_ROOT
+    if rel.startswith("share/"):
+        base, rel = _share_root(), rel[len("share/"):]
+        if not base or not rel:
+            return None
+    f = (base / rel).resolve()
+    root = base.resolve()
     if root not in f.parents or f.suffix.lower() not in IMG_EXT or not f.is_file():
         return None
     return f
@@ -343,6 +436,11 @@ def ecms_logs(tag, limit=200):
         if not out[-1]["text"] and out[-1]["report_file"]:
             out[-1]["can_fetch"] = bool(report_text_path(out[-1]["report_file"]))
         out[-1]["photos"] = photos_for(out[-1]["machine"] or tag, out[-1]["date"])
+        if not out[-1]["photos"]:
+            d, n = share_dir_for(out[-1]["machine"] or tag, out[-1]["date"],
+                                 r["position"], r["pm_check_type"])
+            if d:
+                out[-1]["photo_dir"], out[-1]["photo_n"] = d, n
     st = [{
         "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
         "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),
