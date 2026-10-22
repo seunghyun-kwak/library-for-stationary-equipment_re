@@ -374,6 +374,27 @@ def share_photos(folder):
 
 
 _BODY_CACHE = {}
+BODY_DB = HERE / "data" / "fms_report_body.sqlite"   # collect_body.py 가 적재한 소견 원문
+
+
+def bodies_for(folders):
+    """적재해둔 소견 본문을 폴더 여러 개로 한 번에. 적재 전이면 빈 dict."""
+    keys = [f for f in dict.fromkeys(folders or []) if f]
+    if not keys or not BODY_DB.is_file():
+        return {}
+    out = {}
+    try:
+        with sqlite3.connect(BODY_DB.as_uri() + "?mode=ro", uri=True, timeout=5) as c:
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                ph = ",".join("?" * len(chunk))
+                for folder, body in c.execute(
+                        "SELECT folder, body FROM body WHERE folder IN (%s)" % ph, chunk):
+                    if body:
+                        out[folder] = body
+    except sqlite3.Error:
+        return out
+    return out
 
 
 DOC_EXT = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".hwp", ".hwpx",
@@ -414,6 +435,10 @@ def share_body(folder):
         return ""
     if folder in _BODY_CACHE:
         return _BODY_CACHE[folder]
+    hit = bodies_for([folder]).get(folder)
+    if hit:
+        _BODY_CACHE[folder] = hit
+        return hit
     root = _share_root()
     text = ""
     if root:
@@ -514,6 +539,11 @@ def ecms_logs(tag, limit=200):
             out[-1]["photo_dir"], out[-1]["photo_n"] = d, n
         else:
             out[-1]["photos"] = photos_for(out[-1]["machine"] or tag, out[-1]["date"])
+    need = {o["photo_dir"]: o for o in out if o.get("photo_dir") and not o["text"]}
+    if need:
+        for folder, body in bodies_for(list(need)).items():
+            need[folder]["text"] = body
+            need[folder]["text_source"] = "collected"
     st = [{
         "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
         "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),
