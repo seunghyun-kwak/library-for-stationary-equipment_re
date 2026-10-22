@@ -247,6 +247,64 @@ def edison(tag):
 
 # ---------------------------------------------------------------- ECMS
 ECMS_TEXT_DIR = WEBAPP / "ecms" / "report_text"
+ECMS_PHOTO_ROOT = WEBAPP / "ecms" / "reports"
+IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
+_PHOTO_IDX = None          # {(설비, 점검일): [Path, …]}
+_PHOTO_IDX_AT = 0.0
+PHOTO_IDX_TTL = 600        # 수집이 돌아 새 사진이 떨어지면 10분 안에 잡힌다
+
+
+def _photo_index():
+    """수집해둔 eCMS 점검 사진 색인.
+
+    fetch_pm_reports.py 가 점검 1건당 폴더 하나를 만들고 그 안에 record.json 과
+    첨부(사진·PDF)를 떨군다. record.json 의 설비·점검일로 키를 만들면 캐시의
+    일일점검 행과 그대로 맞는다 — 캐시의 attached_files 문자열은 이름에 쉼표가
+    섞여 끊기므로 이름 매칭은 쓰지 않는다."""
+    global _PHOTO_IDX, _PHOTO_IDX_AT
+    import time
+    if _PHOTO_IDX is not None and (time.time() - _PHOTO_IDX_AT) < PHOTO_IDX_TTL:
+        return _PHOTO_IDX
+    idx = {}
+    if ECMS_PHOTO_ROOT.is_dir():
+        for rec in ECMS_PHOTO_ROOT.rglob("record.json"):
+            try:
+                row = (json.loads(rec.read_text(encoding="utf-8")) or {}).get("row") or {}
+            except Exception:
+                continue
+            tag = norm_tag(row.get("machine_nm") or "")
+            date = str(row.get("check_date") or "")[:10]
+            if not tag or not date:
+                continue
+            imgs = sorted(f for f in rec.parent.iterdir()
+                          if f.is_file() and f.suffix.lower() in IMG_EXT)
+            if imgs:
+                idx.setdefault((tag, date), []).extend(imgs)
+    _PHOTO_IDX, _PHOTO_IDX_AT = idx, time.time()
+    return idx
+
+
+def photos_for(tag, date):
+    """그 설비·그 날짜 점검의 수집 사진 — 화면에 쓸 {name, p} 목록."""
+    out = []
+    for f in _photo_index().get((norm_tag(tag), str(date)[:10]), []):
+        try:
+            out.append({"name": f.name, "p": f.relative_to(ECMS_PHOTO_ROOT).as_posix()})
+        except ValueError:
+            continue
+    return out
+
+
+def photo_path(rel):
+    """/ecms/photo 가 넘긴 상대경로를 실제 파일로. 수집 폴더 밖이면 None."""
+    rel = (rel or "").strip().replace("\\", "/")
+    if not rel or rel.startswith("/"):
+        return None
+    f = (ECMS_PHOTO_ROOT / rel).resolve()
+    root = ECMS_PHOTO_ROOT.resolve()
+    if root not in f.parents or f.suffix.lower() not in IMG_EXT or not f.is_file():
+        return None
+    return f
 
 
 def report_text_path(report_file):
@@ -284,6 +342,7 @@ def ecms_logs(tag, limit=200):
         # 소견 본문이 비었어도 로컬에 받아둔 성적서 텍스트가 있으면 "본문 보기" 를 걸어준다
         if not out[-1]["text"] and out[-1]["report_file"]:
             out[-1]["can_fetch"] = bool(report_text_path(out[-1]["report_file"]))
+        out[-1]["photos"] = photos_for(out[-1]["machine"] or tag, out[-1]["date"])
     st = [{
         "date": _dash(x.get("inspection_date")), "item": _dash(x.get("inspection_item")),
         "phenomenon": _dash(x.get("phenomenon_code")), "issue": _dash(x.get("issue")),

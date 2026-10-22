@@ -104,6 +104,15 @@ def api_summary(kind):
     return jsonify(fn())
 
 
+@app.route("/ecms/photo")
+def ecms_photo():
+    """수집해둔 eCMS 점검 사진 한 장. p 는 webapp/ecms/reports 아래 상대경로."""
+    f = A.photo_path(request.args.get("p", ""))
+    if not f:
+        abort(404)
+    return send_file(str(f), max_age=86400)
+
+
 @app.route("/api/ecms/report_text", methods=["POST"])
 def api_ecms_report_text():
     """eCMS 성적서 본문 — 수집 파이프라인이 로컬에 받아둔 텍스트만 돌려준다.
