@@ -145,12 +145,16 @@ def equipment(tag):
     rows = ec.daily_rows(tag) if ec and ec.available() else []
     st = ec.stationary_rows(tag) if ec and ec.available() else []
     ej = _equipment_json(tag)
-    if not rows and not ej and not st:
+    # eCMS 일일점검·설비 마스터에 없어도 MAPS 보고서나 NCR 이 있으면 연다 —
+    # 검색 제안에는 MAPS·NCR 설비도 뜨는데 여기서 404 를 내면 클릭해도 안 열린다.
+    m = maps(tag)
+    n = ncrs(tag)
+    if not rows and not ej and not st and not (m["total"] or n["live"] or n["archive"]):
         return None
     s = st[0] if st else {}
     dd = (ej or {}).get("design_data", {}) if ej else {}
     kind, detail = _eq_type(tag)
-    plant_raw = _dash(rows[0]["plant_nm"]) if rows else _dash((ej or {}).get("plant"))
+    plant_raw = (_dash(rows[0]["plant_nm"]) if rows else _dash((ej or {}).get("plant")))         or (_dash(m["rows"][0].get("title")) if m["rows"] else "")     # MAPS 만 있는 설비는 보고서의 부서명
     machine = rows[0]["machine_nm"].strip() if rows else tag
 
     # eCMS 최근측정 타일
@@ -165,7 +169,6 @@ def equipment(tag):
         "last_bad": bad[0]["check_date"] if bad else "",
     }
     # NCR 타일
-    n = ncrs(tag)
     open_live = [x for x in n["live"] if x.get("status") != "조치완료"]
     open_arch = [x for x in n["archive"] if x.get("verdict") in OPEN_VERDICTS]
     ncr_tile = {
@@ -177,7 +180,6 @@ def equipment(tag):
                       (n["archive"][0]["title"] if n["archive"] else ""))),
     }
     # MAPS 타일
-    m = maps(tag)
     maps_tile = {"available": m["available"], "n": m["total"],
                  "last": m["rows"][0] if m["rows"] else None}
     # 도면
