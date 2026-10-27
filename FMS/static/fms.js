@@ -184,6 +184,7 @@ function splitItems(v){ let s = String(v || "").replace(/\r/g, "").replace(/[ \t
 function fmtBody(items){ if(typeof items === "string") items = splitItems(items); if(!items.length) return "";
   return `<div class="space-y-0.5">` + items.map(x => {
     if(/^\[[^\]]+\]$/.test(x)) return `<div class="font-bold text-on-surface mt-1">${esc(x.slice(1, -1))}</div>`;
+    const h = x.match(/^\[([^\]]{1,20})\]\s*(.+)$/); if(h) return `<div class="mt-1"><span class="font-bold text-on-surface">${esc(h[1])}</span> <span class="font-semibold text-on-surface">${esc(h[2])}</span></div>`;   // '[문제점2] Arch Sec. 내화물 손상' — 조치결과 안의 문제점별 소제목
     if(/^[□■○●◎◇◆※]/.test(x)) return `<div class="flex gap-1"><span class="text-secondary shrink-0">▪</span><span>${esc(x.replace(/^[□■○●◎◇◆※]\)?\s*/, ""))}</span></div>`;
     if(/^[-–•▪·ㆍ]/.test(x)) return `<div class="flex gap-1 pl-3"><span class="text-outline shrink-0">–</span><span>${esc(x.replace(/^[-–•▪·ㆍ]\s*/, ""))}</span></div>`;
     const m = x.match(/^(\(?\d{1,2}[.)]|[가-하][.)])\s*(.*)$/); if(m) return `<div class="flex gap-1"><span class="text-on-surface-variant shrink-0 font-mono-tag">${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
