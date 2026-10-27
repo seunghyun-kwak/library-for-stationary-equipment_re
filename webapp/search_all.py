@@ -53,6 +53,7 @@ def search_maps(q):
             rows = [dict(r) for r in c.execute(
                 """SELECT r.insnr, r.equnr, r.ktext, r.eartx, r.insdt,
                           r.insgbtx, r.inspertx, r.actsttx, r.pmitmtx,
+                          r.inspur, r.proyntx, r.insmedtx, r.nexpertx, r.pmgbtx,
                           count(a.id) AS file_count
                    FROM inspection_reports r
                    LEFT JOIN attachments a ON r.insnr = a.insnr

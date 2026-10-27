@@ -161,6 +161,29 @@ def api_ecms_log():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/api/maps/extract", methods=["POST"])
+def api_maps_extract():
+    """이 설비의 MAPS 보고서(.docx) 본문을 지금 뽑는다 — Word COM 이라 pywin32 있는 py -3 로 따로 띄운다.
+
+    DRM 복호화가 직렬이라 건당 수 초~수십 초. 설비 하나 분량만 받는 용도."""
+    tag = ((request.get_json(silent=True) or {}).get("tag") or "").strip()
+    if not tag:
+        return jsonify({"error": "설비는 필수입니다."}), 400
+    script = str(HERE / "extract_maps_text.py")
+    try:
+        r = subprocess.run(["py", "-3", "-X", "utf8", script, "--tag", tag], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=900,
+                           cwd=str(HERE.parent))
+    except subprocess.TimeoutExpired:
+        return jsonify({"error": "15분 안에 끝나지 않았습니다 — 나머지는 다음에 이어서"}), 504
+    except FileNotFoundError:
+        return jsonify({"error": "py 런처(pywin32 파이썬)를 찾지 못했습니다"}), 500
+    tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    if r.returncode != 0:
+        return jsonify({"error": (r.stderr or tail[0] or "추출 실패")[-400:]}), 500
+    return jsonify({"ok": True, "log": tail[0]})
+
+
 @app.route("/api/maps/report", methods=["POST"])
 def api_maps_report():
     p = request.get_json(silent=True) or {}

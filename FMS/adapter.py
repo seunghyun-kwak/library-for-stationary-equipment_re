@@ -278,7 +278,7 @@ def equipment(tag):
         "size": _dash(s.get("size_inch")) or _dash(dd.get("capacity")),
         "tiles": {"ecms": ecms_tile, "ncr": ncr_tile, "maps": maps_tile,
                   "rbi": {"available": False}},
-        "counts": {"edison": len(ed["drawings"]), "ecms": len(rows) + len(st),
+        "counts": {"edison": len(ed["drawings"]), "ecms": len(rows),
                    "ncr": ncr_tile["total"], "ncr_open": ncr_tile["open"],
                    "maps": m["total"]},
         "synced": _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -785,6 +785,32 @@ def ncrs(tag):
                     })
         except Exception:
             pass
+    # 4) eCMS '고정기계 검사이력' — 문제점·원인·대책이 적힌 별도 대장. NCR 번호가 붙은 건은
+    #    위 카드와 같은 사건이라 빼고, 번호 없는 건(NCR 없이 처리한 지적)만 카드로 더한다.
+    ec = MOD.get("ecms_cache")
+    if ec and ec.available():
+        try:
+            have_no = {norm_tag(x.get("ncr_no")) for x in live + archive if _dash(x.get("ncr_no"))}
+            have_issue = {norm_tag(_dash(x.get("issue")))[:40] for x in archive if _dash(x.get("issue"))}
+            for x in ec.stationary_rows(tag):
+                no = norm_tag(_dash(x.get("ncr_no")))
+                issue = _dash(x.get("issue"))
+                if (no and no in have_no) or (issue and norm_tag(issue)[:40] in have_issue):
+                    continue
+                d = _dash(x.get("inspection_date"))
+                first = issue.splitlines()[0][:80] if issue else f"{_dash(x.get('inspection_item'))} 지적사항"
+                archive.append({
+                    "core": "", "title": first, "ncr_no": _dash(x.get("ncr_no")),
+                    "date": d, "last_date": _dash(x.get("action_date")) or d,
+                    "year": d[:4], "owner": "", "status": _dash(x.get("completion_status")), "verdict": "",
+                    "revisions": 1, "source_path": "", "document_key": "", "files": [],
+                    "issue": issue, "cause": _dash(x.get("cause")), "plan": _dash(x.get("countermeasure")),
+                    "action": _dash(x.get("action_taken")), "phenomenon": _dash(x.get("phenomenon_code")),
+                    "leak": _dash(x.get("leak_status")) == "O", "item": _dash(x.get("inspection_item")),
+                    "drafter": "", "drafted_at": "", "mechanisms": [], "source": "ecms_hist",
+                })
+        except Exception:
+            pass
     # 원문 첨부 — 문서키로 한 번에 받아 붙인다 (공유폴더라 건별 질의는 느리다)
     sa = MOD.get("search_all")
     if sa and hasattr(sa, "ncr_files_many"):
@@ -807,11 +833,49 @@ def maps(tag):
         return {"available": False, "total": 0, "rows": []}
     r = sa.search_maps(tag)
     rows = [{
-        "insnr": x.get("insnr"), "equnr": x.get("equnr"), "title": x.get("ktext"), "kind": x.get("eartx"),
+        "insnr": x.get("insnr"), "equnr": x.get("equnr"), "team": x.get("ktext"), "kind": x.get("eartx"),
+        "purpose": x.get("inspur"),                     # 보고서 제목(검사 목적) — 종전에 팀명을 제목 자리에 넣고 있었다
         "date": x.get("insdt"), "group": x.get("insgbtx"), "period": x.get("inspertx"),
-        "status": x.get("actsttx"), "item": x.get("pmitmtx"), "files": x.get("files") or [],
+        "item": x.get("pmitmtx"), "method": x.get("insmedtx"),
+        "finding": x.get("proyntx"),                    # 문제있음/문제없음
+        "status": x.get("actsttx"),                     # 완료/임시조치/경향관리
+        "next": x.get("nexpertx"), "repair": x.get("pmgbtx"),
+        "files": x.get("files") or [],
     } for x in r.get("rows", [])]
-    return {"available": True, "total": r.get("total", len(rows)), "rows": rows}
+    # 본문 요약 — extract_maps_text.py 가 Word 로 뽑아 둔 것
+    texts = maps_texts([f["id"] for row in rows for f in row["files"]])
+    for row in rows:
+        for f in row["files"]:
+            f["summary"] = texts.get(f["id"])
+    pending = sum(1 for row in rows for f in row["files"]
+                  if f["summary"] is None and str(f.get("original_name") or "").lower().endswith((".docx", ".doc")))
+    return {"available": True, "total": r.get("total", len(rows)), "rows": rows, "pending": pending}
+
+
+MAPS_TEXT_DB = HERE / "data" / "fms_maps_text.sqlite"
+
+
+def maps_texts(att_ids):
+    """추출해 둔 MAPS 보고서 요약 {att_id: {title, head, rows, chars, err}}."""
+    ids = [i for i in dict.fromkeys(att_ids or []) if i is not None]
+    if not ids or not MAPS_TEXT_DB.is_file():
+        return {}
+    out = {}
+    try:
+        with sqlite3.connect(MAPS_TEXT_DB.as_uri() + "?mode=ro", uri=True, timeout=5) as c:
+            for i in range(0, len(ids), 500):
+                chunk = ids[i:i + 500]
+                for att_id, title, head, summary, chars, err in c.execute(
+                        "SELECT att_id, title, head, summary, chars, err FROM maps_text WHERE att_id IN (%s)"
+                        % ",".join("?" * len(chunk)), chunk):
+                    try:
+                        out[att_id] = {"title": title, "head": json.loads(head or "{}"),
+                                       "rows": json.loads(summary or "[]"), "chars": chars, "err": err or ""}
+                    except ValueError:
+                        out[att_id] = {"title": title, "head": {}, "rows": [], "chars": chars, "err": err or ""}
+    except sqlite3.Error:
+        return out
+    return out
 
 
 # ---------------------------------------------------------------- Damage Mechanism
