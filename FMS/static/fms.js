@@ -172,16 +172,32 @@ function renderNcrCards(){
   $("ncrBody").innerHTML = bar + cards.slice(0, shown).map(ncrCard).join("") + (shown < n ? bar : "") + NCR_NOTE;
   $("ncrBody").querySelectorAll(".ncrcard").forEach(c => c.querySelector(".ncrhead").onclick = () => { c.querySelectorAll(".ncrdet").forEach(x => x.classList.toggle("hidden")); c.querySelector(".chev").classList.toggle("rotate-180"); });
 }
-/* 본문 요약 — 머리말('[문제점]', '1.', '-' 등)을 걷어낸 첫 문장, 최대 110자 */
-function brief(v){ const lines = String(v || "").split(/\n+/).map(s => s.replace(/^\s*(\[[^\]]*\]|[-–•▪·※]|\d+[.)]|\(\d+\))\s*/, "").trim()).filter(s => s.length > 3);
-  if(!lines.length) return ""; let s = lines.find(x => x.length >= 15) || lines[0];   // '제목건 첨부와 같이' 같은 머리말보다 실제 문장을 const m = s.match(/^(.{20,}?[.。])\s/); if(m) s = m[1];
+/* NCR 본문은 줄바꿈 없이 한 덩어리로 들어오는 경우가 많다(.mht 추출분 44%). 결재 문서의 관행대로
+   □·■·※(대항목), -·•··(세부), 1. 1) (1) 가.(번호), [소제목] 앞에서 끊어 항목으로 만든다. */
+function splitItems(v){ let s = String(v || "").replace(/\r/g, "").replace(/[ \t\u00a0]+/g, " ");
+  s = s.replace(/\s*(?=\[[^\]\n]{2,40}\])/g, "\n")                       // [북쪽 수직구간 점검 및 보수대책]
+       .replace(/\s+(?=[□■○●◎◇◆※]\)?\s*\S)/g, "\n")                    // □ ■ ※ ('□)' 오타 포함)
+       .replace(/\s+(?=[-–•▪·ㆍ]\s*\S)/g, "\n")                           // - • ·
+       .replace(/(?<![\d.])\s+(?=\(?\d{1,2}[.)]\s)/g, "\n")              // 1. 1) (1) — '2025. 08.' 같은 날짜는 제외
+       .replace(/\s+(?=[가나다라마바사아자차카타파하][.)]\s)/g, "\n");        // 가. 나)
+  return s.split(/\n+/).map(x => x.trim()).filter(x => x.length > 1); }
+function fmtBody(items){ if(typeof items === "string") items = splitItems(items); if(!items.length) return "";
+  return `<div class="space-y-0.5">` + items.map(x => {
+    if(/^\[[^\]]+\]$/.test(x)) return `<div class="font-bold text-on-surface mt-1">${esc(x.slice(1, -1))}</div>`;
+    if(/^[□■○●◎◇◆※]/.test(x)) return `<div class="flex gap-1"><span class="text-secondary shrink-0">▪</span><span>${esc(x.replace(/^[□■○●◎◇◆※]\)?\s*/, ""))}</span></div>`;
+    if(/^[-–•▪·ㆍ]/.test(x)) return `<div class="flex gap-1 pl-3"><span class="text-outline shrink-0">–</span><span>${esc(x.replace(/^[-–•▪·ㆍ]\s*/, ""))}</span></div>`;
+    const m = x.match(/^(\(?\d{1,2}[.)]|[가-하][.)])\s*(.*)$/); if(m) return `<div class="flex gap-1"><span class="text-on-surface-variant shrink-0 font-mono-tag">${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+    return `<div>${esc(x)}</div>`; }).join("") + `</div>`; }
+/* 한 줄 요약 — 머리말·글머리표를 걷어낸 첫 실제 문장, 최대 110자 */
+function brief(v){ const lines = splitItems(v).map(s => s.replace(/^\s*(\[[^\]]*\]|[□■○●◎◇◆※]\)?|[-–•▪·ㆍ]|\(?\d{1,2}[.)]|[가-하][.)])\s*/, "").trim()).filter(s => s.length > 3);
+  if(!lines.length) return ""; let s = lines.find(x => x.length >= 15) || lines[0];   // '제목건 첨부와 같이' 같은 머리말보다 실제 문장을
   return s.length > 110 ? s.slice(0, 108) + "…" : s; }
-function toggleCell(b){ const box = b.closest("div.p-unit-xs"); const full = box.querySelector(".cellfull"), br = box.querySelector(".cellbrief"); const open = full.classList.toggle("hidden"); br.classList.toggle("hidden", !open); b.textContent = open ? "펼치기" : "접기"; }
+function toggleCell(b){ const box = b.closest("div.p-unit-xs"); const full = box.querySelector(".cellfull"), br = box.querySelector(".cellbrief"); const open = full.classList.toggle("hidden"); br.classList.toggle("hidden", !open); b.textContent = open ? b.textContent.replace("접기", "펼치기") : b.textContent.replace("펼치기", "접기"); }
 function ncrCard(x){
   const step = stepOf(x), open = step < 6, st = x.verdict || x.status || (x.closed ? "조치완료" : "");
   const noCls = open && x.src !== "index" ? "text-error bg-error-container/40" : "text-secondary bg-surface-container-high";
-  const cell = (k, v, sub, c, ic) => { const s = brief(v), long = (v || "").trim().length > s.length;
-    return `<div class="p-unit-xs bg-surface-container-lowest rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] ${c} font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">${ic}</span>${k}${long ? `<button class="ml-auto text-[10px] font-normal text-secondary underline" onclick="toggleCell(this)">펼치기</button>` : ""}</div><p class="text-[12px] text-on-surface leading-snug whitespace-pre-line cellbrief">${esc(s) || '<span class="text-outline">본문 없음</span>'}</p>${long ? `<p class="text-[12px] text-on-surface leading-snug whitespace-pre-line cellfull hidden">${esc(v)}</p>` : ""}${sub ? `<div class="mt-1 font-mono-tag text-[11px] text-outline truncate">${esc(sub)}</div>` : ""}</div>`; };
+  const cell = (k, v, sub, c, ic) => { const items = splitItems(v), s = brief(v), long = items.length > 1 || (v || "").trim().length > s.length;
+    return `<div class="p-unit-xs bg-surface-container-lowest rounded border border-outline-variant/20"><div class="flex items-center gap-1 text-[11px] ${c} font-bold mb-0.5"><span class="material-symbols-outlined text-[14px]">${ic}</span>${k}${long ? `<button class="ml-auto text-[10px] font-normal text-secondary underline" onclick="toggleCell(this)">펼치기 (${items.length}항목)</button>` : ""}</div><p class="text-[12px] text-on-surface leading-snug cellbrief">${esc(s) || '<span class="text-outline">본문 없음</span>'}</p>${long ? `<div class="text-[12px] text-on-surface leading-snug cellfull hidden">${fmtBody(items)}</div>` : ""}${sub ? `<div class="mt-1 font-mono-tag text-[11px] text-outline truncate">${esc(sub)}</div>` : ""}</div>`; };
   return `<div class="ncrcard group bg-surface-container-low/70 hover:bg-surface-container-low rounded-lg border border-outline-variant/40 p-unit-sm transition-all">
     <div class="ncrhead flex items-center justify-between gap-2 flex-wrap mb-unit-xs cursor-pointer"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono-tag text-[13px] font-bold ${noCls} px-2 py-0.5 rounded">${esc(x.no || "NCR")}</span><span class="font-semibold text-on-surface text-body-sm">${esc(x.title)}</span>${st ? pill(st) : ""}${x.urgency ? pill(x.urgency, "bg-surface-container text-on-surface") : ""}</div><div class="flex items-center gap-2 font-mono-tag text-[11px] text-on-surface-variant"><span>발행: ${esc(x.date || "—")}${x.last && x.last !== x.date ? " ~ " + esc(x.last) : ""}</span>${x.due ? `<span class="${x.due < today() && open ? "text-error font-bold" : "text-secondary font-semibold"}">기한 ${esc(x.due)}</span>` : ""}${x.revisions > 1 ? `<span class="text-outline">문서 ${x.revisions}</span>` : ""}<span class="chev material-symbols-outlined text-outline text-[18px] transition-transform">expand_more</span></div></div>
     <div class="ncrdet hidden">${progress(step)}</div>
