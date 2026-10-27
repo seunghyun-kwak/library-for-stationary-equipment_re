@@ -661,6 +661,27 @@ def _body_rows_for(tag):
     return out
 
 
+def _body_rows_by_folders(folders):
+    """ncr_body 에서 '연도/폴더' 키로 직접 — 설비 태그가 안 붙은 문서(라인명·옛 번호)도 찾는다."""
+    keys = [k for k in dict.fromkeys(folders or []) if k and "/" in k]
+    if not keys or not NCR_BODY_DB.exists():
+        return {}
+    out = {}
+    try:
+        with sqlite3.connect(str(NCR_BODY_DB)) as c:
+            c.row_factory = sqlite3.Row
+            for k in keys:
+                y, f = k.split("/", 1)
+                for r in c.execute(
+                        "SELECT document_key, relative_path, ncr_no, item_no, sec_issue, sec_cause, sec_plan, "
+                        "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags "
+                        "FROM ncr_body WHERE relative_path LIKE ? LIMIT 3", ("originals" + chr(92) + y + chr(92) + f + chr(92) + "%",)):
+                    out[r["document_key"]] = dict(r)
+    except sqlite3.Error:
+        pass
+    return out
+
+
 def ncrs(tag):
     key = norm_tag(tag)
     live, archive = [], []
@@ -712,21 +733,52 @@ def ncrs(tag):
         except Exception:
             pass
     # 3) 아카이브가 안 닿거나 미결이 아닌 건 — 손상기구 색인의 사건 목록으로 채운다 (완료·과거 건 포함)
+    #    색인 사건은 문서키가 없어 본문·첨부가 비던 것 — ncr_body 의 relative_path
+    #    ('originals\2025\0131_f76b0730\01_….mht') 에서 '연도/폴더' → 문서키를 되찾는다.
+    #    제목 코어는 아카이브와 색인의 정규화가 달라('…외 2건' vs '…외 2건(251020)') 같은 문서가
+    #    두 장 뜨므로 문서키로 겹침을 지운다.
+    sa_mod = MOD.get("search_all")
+    seen_dk = {a["document_key"] for a in archive if a.get("document_key")}
+    folder2dk = {}
+    for dk, x in body.items():
+        parts = str(x.get("relative_path") or "").replace("/", "\\").split("\\")
+        if len(parts) >= 3:
+            folder2dk[f"{parts[1]}/{parts[2]}"] = dk
     if dl and dl.available():
         try:
             for m in dl.for_equipment(tag)["mechanisms"]:
                 for e in m["events"]:
                     if e["core"] in seen_cores:
                         continue
+                    missing = [k for k in e.get("folders", []) if k not in folder2dk]
+                    if missing:                       # 태그 색인에 없는 문서는 폴더로 직접 찾는다
+                        for dk, x in _body_rows_by_folders(missing).items():
+                            body[dk] = x
+                            parts = str(x.get("relative_path") or "").replace("/", "\\").split("\\")
+                            if len(parts) >= 3:
+                                folder2dk[f"{parts[1]}/{parts[2]}"] = dk
+                    still = [k for k in e.get("folders", []) if k not in folder2dk]
+                    if still and sa_mod and hasattr(sa_mod, "ncr_docs_by_folders"):
+                        # ncr_body 에도 없는 문서(본문 추출이 아카이브보다 뒤처진 분) — 아카이브에서
+                        # 문서키만 되찾아 첨부라도 연다
+                        for k, dk in sa_mod.ncr_docs_by_folders(still).items():
+                            folder2dk[k] = dk
+                    dks = [folder2dk[k] for k in e.get("folders", []) if k in folder2dk]
+                    if any(dk in seen_dk for dk in dks):
+                        seen_cores.add(e["core"])
+                        continue                      # 아카이브 카드가 이미 있는 문서
                     seen_cores.add(e["core"])
-                    # 본문은 제목 코어가 같은 body 행이 있으면 붙인다
-                    b = next((x for x in body.values() if norm_tag(_dash(x.get("sec_title")))[:20] and
+                    seen_dk.update(dks)
+                    # 본문 — 되찾은 문서키의 행(가장 긴 것), 없으면 제목 코어 대조(옛 방식)
+                    b = max((body[dk] for dk in dks), default=None,
+                            key=lambda x: len(_dash(x.get("sec_issue"))) + len(_dash(x.get("sec_plan")))) or                         next((x for x in body.values() if norm_tag(_dash(x.get("sec_title")))[:20] and
                               norm_tag(_dash(x.get("sec_title")))[:20] in norm_tag(e["title"])), {})
                     archive.append({
                         "core": e["core"], "title": e["title"], "ncr_no": _dash(b.get("ncr_no")),
                         "date": e["date"], "last_date": e["date"], "year": e["date"][:4],
                         "owner": "", "status": "조치완료" if "조치완료" in e["title"] else "", "verdict": "",
-                        "revisions": e["n_docs"], "source_path": "", "document_key": "", "files": [],
+                        "revisions": e["n_docs"], "source_path": "",
+                        "document_key": dks[0] if dks else b.get("document_key") or "", "files": [],
                         "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
                         "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
                         "mechanisms": mech.get(e["core"], []), "source": "index",

@@ -150,3 +150,24 @@ def ncr_files_many(document_keys):
     except sqlite3.Error:
         return out
     return out
+
+
+def ncr_docs_by_folders(folders):
+    """'연도/폴더' 키 → 아카이브 document_key. {key: document_key}
+
+    source_path 가 'originals' + 연도 + 폴더 꼴이라 앞부분 일치로 찾는다."""
+    keys = [k for k in dict.fromkeys(folders or []) if k and "/" in k]
+    if not keys or not ncr_available():
+        return {}
+    out = {}
+    try:
+        with _ro(NCR_DB) as c:
+            for k in keys:
+                y, f = k.split("/", 1)
+                r = c.execute("SELECT document_key FROM ncr_documents WHERE source_path LIKE ? LIMIT 1",
+                              ("originals" + chr(92) + y + chr(92) + f + "%",)).fetchone()
+                if r:
+                    out[k] = r[0]
+    except sqlite3.Error:
+        return out
+    return out

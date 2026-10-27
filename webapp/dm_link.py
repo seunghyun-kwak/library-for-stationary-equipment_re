@@ -323,6 +323,10 @@ def _events(docs):
             "source": "확정" if conf_docs else "추정",
             "conf": "" if conf_docs else ds[0].get("conf", ""),
             "units": sorted({x["unit"] for x in ds if x["unit"]}),
+            # 아카이브 폴더 키 '연도/폴더' — rel 이 '2025\0131_f76b0730\02_….docx' 꼴.
+            # 화면에서 ncr_body·첨부 목록의 document_key 로 되돌리는 데 쓴다
+            "folders": sorted({f"{x['year']}/{x['rel'].replace('/', chr(92)).split(chr(92))[1]}"
+                               for x in ds if x.get("rel") and chr(92) in x["rel"].replace("/", chr(92))}),
         })
     out.sort(key=lambda e: e["date"], reverse=True)
     return out
