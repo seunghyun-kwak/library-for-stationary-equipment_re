@@ -27,3 +27,7 @@ Fixed-equipment-inspection/
 
 # FMS Q&A 로컬 저장소(사용자 글)
 FMS/data/
+# FMS 커버리지 대조표 — SAP 마스터에서 다시 뽑을 수 있는 산출물(FMS/coverage_report.py)
+FMS/reports/
+# FMS 적재 로그
+FMS/*.log

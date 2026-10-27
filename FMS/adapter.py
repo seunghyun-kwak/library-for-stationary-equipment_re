@@ -134,6 +134,82 @@ def _plant_group(plant):
     return eb.T.plant_group(plant) if eb else (plant or "")
 
 
+# ---------------------------------------------------------------- SAP 설비 마스터 (HTC Tags.xlsx)
+MASTER_DB = HERE / "data" / "fms_master.sqlite"     # load_master.py 가 만든다
+# 마스터의 설비유형(중) → 화면 종류. 태그 접두어 분류(ecms_browse)가 모를 때만 쓴다
+MASTER_KIND = {"heat exchanger": "열교환기", "tank & vessel": "드럼/용기", "piping and pipeline equipment": "배관",
+               "pressure relief device": "안전밸브", "filters": "필터/스트레이너", "pump": "펌프",
+               "fan": "송풍기", "furnace": "가열로", "column": "탑", "reactor": "반응기"}
+
+
+def _mkey(t):
+    return re.sub(r"\s+", "", str(t or "")).upper()
+
+
+def _mconn():
+    return sqlite3.connect(MASTER_DB.as_uri() + "?mode=ro", uri=True, timeout=5)
+
+
+def master(tag):
+    """SAP 설비 마스터 한 건. 마스터를 아직 안 만들었거나 없는 설비면 None."""
+    if not MASTER_DB.is_file() or not tag:
+        return None
+    try:
+        with _mconn() as c:
+            c.row_factory = sqlite3.Row
+            r = c.execute("SELECT * FROM equipment WHERE tag_key=? LIMIT 1", (_mkey(tag),)).fetchone()
+            return dict(r) if r else None
+    except sqlite3.Error:
+        return None
+
+
+def master_search(q, limit=15):
+    """설비코드 앞부분 일치 → 포함 → 설비내역 포함 순."""
+    if not MASTER_DB.is_file():
+        return []
+    k = _mkey(q)
+    out, seen = [], set()
+    try:
+        with _mconn() as c:
+            c.row_factory = sqlite3.Row
+            for sql, arg in (("tag_key >= ? AND tag_key < ?", (k, k + "\uffff")),
+                             ("tag_key LIKE ?", ("%" + k + "%",)),
+                             ("description LIKE ?", ("%" + q.strip() + "%",))):
+                for r in c.execute("SELECT tag, tag_key, plant, description, type_m, type_s FROM equipment "
+                                   "WHERE " + sql + " ORDER BY tag_key LIMIT ?", (*arg, limit)):
+                    if r["tag_key"] not in seen:
+                        seen.add(r["tag_key"]); out.append(dict(r))
+                if len(out) >= limit:
+                    break
+    except sqlite3.Error:
+        return out
+    return out[:limit]
+
+
+def ecms_rows(tag):
+    """eCMS 일일점검 행 — 태그로 찾고, 마스터의 SAP 번호로 들어간 행도 합친다.
+
+    eCMS 에는 설비가 태그 대신 SAP 번호(예: 300065102)로 등록된 행이 5천여 개 섞여 있다.
+    태그로만 찾으면 그 점검들이 설비 화면에서 빠진다."""
+    ec = MOD.get("ecms_cache")
+    if not (ec and ec.available()):
+        return []
+    rows = ec.daily_rows(tag)
+    sap = str((master(tag) or {}).get("sap_no") or "").lstrip("0")
+    if sap and sap.isdigit() and _mkey(sap) != _mkey(tag):
+        extra = ec.daily_rows(sap)
+        if extra:
+            seen = {(r["check_date"], r["position"], r["pm_check_type"], r["report_file"]) for r in rows}
+            rows = rows + [r for r in extra
+                           if (r["check_date"], r["position"], r["pm_check_type"], r["report_file"]) not in seen]
+            rows.sort(key=lambda r: r["check_date"] or "", reverse=True)
+    return rows
+
+
+def master_kind(m):
+    return MASTER_KIND.get(str((m or {}).get("type_m") or "").strip().lower(), "")
+
+
 TYPE_ICON = {"탑": "propane_tank", "열교환기": "device_thermostat", "드럼/용기": "propane_tank",
              "탱크": "oil_barrel", "가열로": "local_fire_department", "반응기": "science",
              "배관": "route", "필터/스트레이너": "filter_alt", "Stack": "factory"}
@@ -142,20 +218,25 @@ TYPE_ICON = {"탑": "propane_tank", "열교환기": "device_thermostat", "드럼
 def equipment(tag):
     """설비 헤더 + 요약 타일 + 탭 건수."""
     ec = MOD.get("ecms_cache")
-    rows = ec.daily_rows(tag) if ec and ec.available() else []
+    rows = ecms_rows(tag)
     st = ec.stationary_rows(tag) if ec and ec.available() else []
     ej = _equipment_json(tag)
     # eCMS 일일점검·설비 마스터에 없어도 MAPS 보고서나 NCR 이 있으면 연다 —
     # 검색 제안에는 MAPS·NCR 설비도 뜨는데 여기서 404 를 내면 클릭해도 안 열린다.
     m = maps(tag)
     n = ncrs(tag)
-    if not rows and not ej and not st and not (m["total"] or n["live"] or n["archive"]):
+    ms = master(tag)
+    if not rows and not ej and not st and not ms and not (m["total"] or n["live"] or n["archive"]):
         return None
+    ms = ms or {}
     s = st[0] if st else {}
     dd = (ej or {}).get("design_data", {}) if ej else {}
     kind, detail = _eq_type(tag)
-    plant_raw = (_dash(rows[0]["plant_nm"]) if rows else _dash((ej or {}).get("plant")))         or (_dash(m["rows"][0].get("title")) if m["rows"] else "")     # MAPS 만 있는 설비는 보고서의 부서명
-    machine = rows[0]["machine_nm"].strip() if rows else tag
+    if not kind:
+        kind, detail = master_kind(ms), _dash(ms.get("type_s"))
+    plant_raw = (_dash(rows[0]["plant_nm"]) if rows else _dash((ej or {}).get("plant")))         or _dash(ms.get("plant"))         or (_dash(m["rows"][0].get("title")) if m["rows"] else "")     # 그래도 없으면 MAPS 보고서의 부서명
+    # 마스터 태그가 정본 — eCMS 최신 행이 SAP 번호로 들어가 있으면 머리에 번호가 뜨기 때문
+    machine = ms.get("tag") or (rows[0]["machine_nm"].strip() if rows else tag)
 
     # eCMS 최근측정 타일
     latest = rows[0] if rows else None
@@ -186,7 +267,7 @@ def equipment(tag):
     ed = edison(tag)
     return {
         "tag": machine, "key": norm_tag(machine),
-        "name": _dash(s.get("equipment_type")) or _dash((ej or {}).get("name")) or kind,
+        "name": _dash(s.get("equipment_type")) or _dash((ej or {}).get("name")) or _dash(ms.get("description")) or kind,
         "type": kind, "type_detail": detail, "icon": TYPE_ICON.get(kind, "precision_manufacturing"),
         "plant": _plant_group(plant_raw), "plant_raw": plant_raw,
         "unit": _dash(s.get("sub_factory")) or _dash((ej or {}).get("unit")),
@@ -201,7 +282,9 @@ def equipment(tag):
                    "ncr": ncr_tile["total"], "ncr_open": ncr_tile["open"],
                    "maps": m["total"]},
         "synced": _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "from_ecms": bool(rows), "in_equipment_json": bool(ej),
+        "from_ecms": bool(rows), "in_equipment_json": bool(ej), "in_master": bool(ms),
+        "master": {k: _dash(ms.get(k)) for k in ("description", "plant", "grade", "func_loc", "maker",
+                                                  "type_m", "type_s", "sap_no", "workcenter", "created")} if ms else None,
     }
 
 
@@ -517,7 +600,7 @@ def ecms_logs(tag, limit=200):
     ec = MOD.get("ecms_cache")
     if not (ec and ec.available()):
         return {"available": False, "rows": [], "stationary": []}
-    rows = ec.daily_rows(tag)[:limit]
+    rows = ecms_rows(tag)[:limit]
     out = []
     for r in rows:
         out.append({
@@ -692,7 +775,7 @@ def damage(tag):
     text, src = "", ""
     ec = MOD.get("ecms_cache")
     if ec and ec.available():
-        for r in ec.daily_rows(tag):
+        for r in ecms_rows(tag):
             if _dash(r.get("report_text")) and _dash(r["check_state"]) in ("조치필요", "이상", "경향관리", "주의"):
                 text, src = r["report_text"], f"eCMS 성적서 {r['check_date']}"
                 break
@@ -780,6 +863,15 @@ def search(q, limit=15):
             kind, _ = _eq_type(r["id"])
             out.append({"id": r["id"], "plant": _plant_group(r.get("plant")), "n": r.get("n"),
                         "last": r.get("last_date"), "type": kind, "fixed": bool(r.get("is_fixed"))})
+    if len(out) < limit:
+        for r in master_search(q, limit=limit):
+            k = norm_tag(r["tag"])
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append({"id": r["tag"], "plant": _plant_group(r.get("plant")) or r.get("plant") or "", "n": 0,
+                        "last": "", "type": _eq_type(r["tag"])[0] or master_kind(r), "fixed": None,
+                        "desc": r.get("description") or ""})
     sa = MOD.get("search_all")
     if sa and len(out) < limit:
         try:
