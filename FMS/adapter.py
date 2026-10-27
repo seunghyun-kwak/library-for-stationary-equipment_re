@@ -641,6 +641,32 @@ def ecms_logs(tag, limit=200):
 
 
 # ---------------------------------------------------------------- NCR
+_SEC_HDR = re.compile(r"^\[\s*([^\]\n]{1,40}?)\s*\]\s*$", re.M)
+_SEC_RESULT = re.compile(r"^(임시\s*조치|부분\s*조치|조치)\s*(결과|내용|사항|완료)?$")
+
+
+def _result_sections(body):
+    """NCR 전문에서 [조치결과]·[임시조치결과]·[부분조치결과]·[조치사항] 절만 모은다.
+
+    ncr_body 의 sec_* 는 문제점·원인·대책까지라 조치결과는 전문(body)에서 다시 자른다.
+    절 안의 '/' 만 있는 줄(서식의 빈 줄 표시)은 버린다. 여러 절이면 절 이름을 머리에 둔다."""
+    text = str(body or "")
+    if not text:
+        return ""
+    heads = list(_SEC_HDR.finditer(text))
+    out = []
+    for i, m in enumerate(heads):
+        name = re.sub(r"\s+", "", m.group(1))
+        if not _SEC_RESULT.match(m.group(1).strip()):
+            continue
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+        lines = [ln.strip() for ln in text[m.end():end].splitlines()]
+        lines = [ln for ln in lines if ln and not re.fullmatch(r"[/\-–—·.]+", ln)]
+        if lines:
+            out.append(("" if name in ("조치결과", "조치사항", "조치내용", "조치완료") else f"[{name}]\n") + "\n".join(lines))
+    return "\n".join(out).strip()
+
+
 def _body_rows_for(tag):
     """ncr_body 에서 이 설비를 주설비·태그로 가진 문서 (문제점·원인·대책)."""
     if not NCR_BODY_DB.exists():
@@ -652,7 +678,7 @@ def _body_rows_for(tag):
             c.row_factory = sqlite3.Row
             for r in c.execute(
                     "SELECT document_key, relative_path, ncr_no, item_no, sec_issue, sec_cause, sec_plan, "
-                    "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags "
+                    "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags, body "
                     "FROM ncr_body WHERE (' '||upper(prim_tags)||' ') LIKE ? OR (' '||upper(tags)||' ') LIKE ?",
                     (f"% {key} %", f"% {key} %")):
                 out[r["document_key"]] = dict(r)
@@ -674,7 +700,7 @@ def _body_rows_by_folders(folders):
                 y, f = k.split("/", 1)
                 for r in c.execute(
                         "SELECT document_key, relative_path, ncr_no, item_no, sec_issue, sec_cause, sec_plan, "
-                        "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags "
+                        "       sec_title, drafter, drafted_at, inspection_date, prim_tags, tags, body "
                         "FROM ncr_body WHERE relative_path LIKE ? LIMIT 3", ("originals" + chr(92) + y + chr(92) + f + chr(92) + "%",)):
                     out[r["document_key"]] = dict(r)
     except sqlite3.Error:
@@ -726,6 +752,8 @@ def ncrs(tag):
                         "revisions": r.get("revisions"), "source_path": r.get("source_path"),
                         "document_key": r.get("document_key"), "files": [],
                         "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
+                        "result": _result_sections(b.get("body")),
+                        "closed_by": _dash(r.get("closed_by")), "followup_n": r.get("followup_n") or 0,
                         "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
                         "mechanisms": mech.get(r.get("core"), []), "source": "archive",
                     })
@@ -780,6 +808,7 @@ def ncrs(tag):
                         "revisions": e["n_docs"], "source_path": "",
                         "document_key": dks[0] if dks else b.get("document_key") or "", "files": [],
                         "issue": _dash(b.get("sec_issue")), "cause": _dash(b.get("sec_cause")), "plan": _dash(b.get("sec_plan")),
+                        "result": _result_sections(b.get("body")), "closed_by": "", "followup_n": 0,
                         "drafter": _dash(b.get("drafter")), "drafted_at": _dash(b.get("drafted_at")),
                         "mechanisms": mech.get(e["core"], []), "source": "index",
                     })
@@ -805,7 +834,8 @@ def ncrs(tag):
                     "year": d[:4], "owner": "", "status": _dash(x.get("completion_status")), "verdict": "",
                     "revisions": 1, "source_path": "", "document_key": "", "files": [],
                     "issue": issue, "cause": _dash(x.get("cause")), "plan": _dash(x.get("countermeasure")),
-                    "action": _dash(x.get("action_taken")), "phenomenon": _dash(x.get("phenomenon_code")),
+                    "action": _dash(x.get("action_taken")), "result": _dash(x.get("action_taken")),
+                    "closed_by": "", "followup_n": 0, "phenomenon": _dash(x.get("phenomenon_code")),
                     "leak": _dash(x.get("leak_status")) == "O", "item": _dash(x.get("inspection_item")),
                     "drafter": "", "drafted_at": "", "mechanisms": [], "source": "ecms_hist",
                 })
