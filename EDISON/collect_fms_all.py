@@ -384,10 +384,11 @@ def main():
                 done_docs += 1
                 # 앱에 이미 있고 폭이 지금 기준(WIDTH 의 95%)에 닿으면 건너뛴다 - 예전 1800·2600px 본은 다시 그려 덮어쓴다
                 hv = have.get(docno) or {}
-                if (hv.get("n", 0) > 0 and (hv.get("w") or 0) >= WIDTH * 0.95) or (state.get(docno) or {}).get("ok"):
+                sr = state.get(docno) or {}
+                if (hv.get("n", 0) > 0 and (hv.get("w") or 0) >= WIDTH * 0.95) or (sr.get("ok") and (sr.get("w") or 0) >= WIDTH * 0.95):
                     n_skip += 1
                     continue
-                rec = {"tag": tag, "docno": docno, "file": d["file"], "ok": False, "t": time.strftime("%Y-%m-%d %H:%M")}
+                rec = {"tag": tag, "docno": docno, "file": d["file"], "ok": False, "t": time.strftime("%Y-%m-%d %H:%M"), "w": WIDTH}
                 try:
                     name, body = S.download(docno, d["file"])
                     if KEEP:
