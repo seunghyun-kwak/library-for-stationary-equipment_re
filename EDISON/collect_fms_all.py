@@ -144,19 +144,35 @@ class Session:
                 time.sleep(5)
                 if page.title().strip().lower() != "login":
                     break
-            time.sleep(5)
-        np_ = None
-        for attempt in range(3):
+            time.sleep(8)
+        # 로그인 직후 포털이 설문(sulmun) 팝업 창을 따로 띄운다 - 그 창을 MySystem 으로 잘못 잡지 않게 먼저 닫는다(2026-11-17)
+        for pg in list(ctx.pages):
+            if pg is not page:
+                try:
+                    pg.close()
+                except Exception:  # noqa: BLE001
+                    pass
+        ms = None
+        for attempt in range(4):
             try:
                 with ctx.expect_page(timeout=60000) as np_:
                     page.evaluate("""()=>{const a=[...document.querySelectorAll('a')].find(x=>/MySystem|My System/i.test(x.textContent)||/irj\\/portal/.test(x.href)); if(a){a.click(); return a.href}; return null}""")
+                cand = np_.value
+                cand.wait_for_load_state()
+                time.sleep(4)
+                if "sulmun" in cand.url or "Popup" in (cand.title() or ""):
+                    log("설문 팝업이 잡힘 - 닫고 다시", cand.url[:80])
+                    cand.close()
+                    time.sleep(3)
+                    continue
+                ms = cand
                 break
             except Exception as e:  # noqa: BLE001
                 log("MySystem click retry", attempt, str(e)[:80])
                 page.goto("https://htg.circle.hanwha.com/neo/services/portal/main.mvc")
                 time.sleep(8)
-        ms = np_.value
-        ms.wait_for_load_state()
+        if ms is None:
+            raise RuntimeError("MySystem 창을 열지 못함")
         time.sleep(6)
         found = None
         for _ in range(60):   # MySystem 이 느리게 뜨면 2분까지 기다린다(2026-11-17 40초 만에 포기한 적 있음)
