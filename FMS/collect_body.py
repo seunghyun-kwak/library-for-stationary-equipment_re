@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sqlite3
 import sys
 import time
@@ -57,10 +58,17 @@ def has_fts(c):
 
 def targets():
     """색인에 있는 점검 전체 — (폴더, 설비, 점검일, 위치, 점검항목)."""
-    out = {}
+    # 색인은 (설비 태그, 점검일)·(설비명, 점검일) 두 키로 같은 폴더를 가리킨다. 태그 키를 우선해 설비 칸에 태그가 들어가게 한다
+    # (예전엔 set 순서에 따라 설비명이 들어간 행이 절반쯤 있었다. 2026-11-17. 앱 동봉본은 build_app_body_db.py 가 색인으로 다시 맞춘다)
+    out, by_desc = {}, {}
     for (tag, date), ents in A._share_index().items():
         for e in ents:
-            out.setdefault(e["folder"], (e["folder"], tag, date, e.get("position", ""), e.get("item", "")))
+            if re.match(r"^[A-Z]\d-[A-Z]{2}", tag or ""):
+                out[e["folder"]] = (e["folder"], tag, date, e.get("position", ""), e.get("item", ""))
+            else:
+                by_desc.setdefault(e["folder"], (e["folder"], tag, date, e.get("position", ""), e.get("item", "")))
+    for f, t in by_desc.items():
+        out.setdefault(f, t)
     return list(out.values())
 
 

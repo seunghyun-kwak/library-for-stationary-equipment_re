@@ -85,6 +85,7 @@ def acrobat_copy(src, dst):
 
 
 def render_pdf(path, width=1800, max_pages=6):
+    """쪽마다 (seq, png, w, h, scan). scan=True 는 벡터 선이 없는 스캔본(회색 단계를 더 남겨야 한다)."""
     import fitz
     src = path
     tmp = None
@@ -98,9 +99,18 @@ def render_pdf(path, width=1800, max_pages=6):
         for i, page in enumerate(doc):
             if i >= max_pages:
                 break
-            z = width / max(page.rect.width, 1)
+            w = width
+            scan = bool(page.get_images())
+            if scan and not page.get_drawings():
+                # 스캔본(그림만 있는 쪽)은 원본 그림 폭보다 크게 그려도 선명해지지 않는다 - 원본 폭까지만
+                try:
+                    iw = max(doc.extract_image(x[0])["width"] for x in page.get_images())
+                    w = min(width, max(iw, 1800))
+                except Exception:  # noqa: BLE001
+                    pass
+            z = w / max(page.rect.width, 1)
             pix = page.get_pixmap(matrix=fitz.Matrix(z, z), alpha=False)
-            out.append((i + 1, pix.tobytes("png"), pix.width, pix.height))
+            out.append((i + 1, pix.tobytes("png"), pix.width, pix.height, scan))
         doc.close()
     finally:
         if tmp and tmp.exists():
@@ -125,14 +135,14 @@ def render_tif(path, width=1800, max_pages=6):
         if fr.width > width:
             fr = fr.resize((width, int(fr.height * width / fr.width)))
         b = io.BytesIO(); fr.save(b, "PNG", optimize=True)
-        out.append((i + 1, b.getvalue(), fr.width, fr.height))
+        out.append((i + 1, b.getvalue(), fr.width, fr.height, True))
     return out
 
 
-def shrink_png(data):
-    """선화라 16색 팔레트로 줄이면 크기가 1/4~1/6 로 준다."""
+def shrink_png(data, colors=16):
+    """선화라 회색 팔레트로 줄이면 크기가 1/4~1/6 로 준다. 벡터 도면은 4단계면 충분하고(5200px 기준 약 330KB), 스캔본은 16단계."""
     from PIL import Image
-    im = Image.open(io.BytesIO(data)).convert("L").quantize(colors=16)
+    im = Image.open(io.BytesIO(data)).convert("L").quantize(colors=colors)
     b = io.BytesIO(); im.save(b, "PNG", optimize=True)
     return b.getvalue()
 
@@ -178,7 +188,7 @@ def main():
                 print("  skip (file missing):", src); continue
             try:
                 ext = src.suffix.upper()
-                pages = render_pdf(src) if ext == ".PDF" else render_tif(src) if ext in (".TIF", ".TIFF") else []
+                pages = [pg[:4] for pg in (render_pdf(src) if ext == ".PDF" else render_tif(src) if ext in (".TIF", ".TIFF") else [])]
             except Exception as e:  # noqa: BLE001
                 print("  render fail:", src.name, str(e)[:120]); continue
             if not pages:
