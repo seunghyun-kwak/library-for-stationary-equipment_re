@@ -424,10 +424,75 @@ def _join(lines):
     return "\n".join(l.strip() for l in (lines or []) if l and l.strip()).strip()
 
 
+# ── 표 접기 ────────────────────────────────────────────────────────────
+# Word 의 doc.Paragraphs 는 표 셀도 문단으로 내놓아, 'RT Point No.' / '공칭두께(mm)' / 'P1' / '5.49' … 처럼
+# 셀 하나가 한 줄씩 흩어진다(앱 카드에서 표가 줄글로 보이던 원인, 2026-11-24). 같은 표가 doc.Tables 격자에도
+# 있으므로 격자와 맞는 문단 구간을 행 단위 '| a | b | c |' 문단으로 바꾼다. 앱(fms.js fmtBody)이 이 줄을 표로 그린다.
+# 대상은 자료표(2행 이상, 3열 이상, 머리행 채워짐)만 — 라벨|값 2열표(Design Data)와 사진 설명표는 그대로 둔다.
+
+def _tnorm(s):
+    return re.sub(r"\s+", " ", (s or "")).strip()
+
+
+def _data_table(t):
+    if not t or len(t) < 2 or len(t[0]) < 3:
+        return None
+    rows = [list(r) for r in t]
+    w = max(len(r) for r in rows)
+    # _table_grid 는 Range.Text 를 행 끝 표시로 나누는데, 마지막 칸이 빈 행은 그 행 끝 표시가 다음 행 맨 앞에
+    # 빈 셀로 남는다(Bulging 측정표·침탄 비교표가 한 칸 밀리거나 머리행보다 길어져 접히지 않던 원인, 2026-11-24).
+    # 앞 행이 모자라고 이번 행이 빈 셀로 시작하면 그 빈 셀을 앞 행 꼬리로 돌려보낸다.
+    for i in range(1, len(rows)):
+        while rows[i] and rows[i][0] == "" and len(rows[i - 1]) < w:
+            rows[i].pop(0)
+            rows[i - 1].append("")
+    w = max(len(r) for r in rows)
+    if sum(1 for c in rows[0] if _tnorm(c)) < 2:
+        return None
+    return [r + [""] * (w - len(r)) for r in rows]           # 뒤쪽 빈 셀은 _table_grid 가 지웠으니 채운다
+
+
+def _find_run(paras, cells):
+    """셀 목록이 문단 열에서 차례로 나오는 구간 [i, j). 셀 하나가 문단 여러 개로 쪼개진 경우도 이어 붙여 맞춘다."""
+    first = cells[0]
+    for i, p in enumerate(paras):
+        np_ = _tnorm(p)
+        if np_ != first and not (np_ and first.startswith(np_)):
+            continue
+        k, ok = i, True
+        for c in cells:
+            acc = ""
+            while k < len(paras) and len(acc) < len(c):
+                acc = (acc + " " + _tnorm(paras[k])).strip()
+                k += 1
+            if acc != c:
+                ok = False
+                break
+        if ok:
+            return i, k
+    return None
+
+
+def fold_tables(paras, tables):
+    """표 셀이 한 문단씩 흩어진 구간을 행 단위 '| … |' 문단으로 접는다. 맞는 구간이 없으면 그대로 둔다."""
+    paras = list(paras or [])
+    for t in tables or []:
+        grid = _data_table(t)
+        if not grid:
+            continue
+        cells = [_tnorm(c) for row in grid for c in row if _tnorm(c)]
+        span = _find_run(paras, cells) if cells else None
+        if not span:
+            continue
+        rows = ["| " + " | ".join(_tnorm(c).replace("|", "/") or " " for c in row) + " |" for row in grid]
+        paras[span[0]:span[1]] = rows
+    return paras
+
+
 def parse_record(rec):
     """Word 추출 기록(paragraphs, tables) → ncr_body 열 dict. 절을 하나도 못 가르면
     sec_* 가 전부 빈 문자열이고 why 에 사유가 든다."""
-    paras = rec.get("paragraphs") or []
+    paras = fold_tables(rec.get("paragraphs") or [], rec.get("tables") or [])
     r = P.parse(paras, rec.get("tables") or [])
     secs = r.get("sections") or {}
     issue = [_join(secs.get("문제점"))]
