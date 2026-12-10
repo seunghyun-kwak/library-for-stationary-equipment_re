@@ -1112,7 +1112,9 @@ META = {
     eq=["REACTOR", "EXCHANGER", "PIPING", "HEATER", "BOILER", "VESSEL"],
     fluid=["H2"],
     temp=(204, None), temp_note="약 400°F(204℃) 이상 + 수소분압. Nelson 곡선(API RP 941)으로 판정",
-    morph=["EMBRITTLE", "CRACK_IG", "BLISTER", "GENERAL_THIN"],
+    # CRACK: API 571 5.1.3.1 'fissures that may combine to form cracks' / 'continuous cracks'.
+    # 소견의 '균열'은 일반 CRACK 으로 읽히므로 CRACK_IG 만 두면 형상 불일치(×0.75)를 받는다.
+    morph=["EMBRITTLE", "CRACK", "CRACK_IG", "BLISTER", "GENERAL_THIN"],
     kw=["htha", "고온 수소침식", "hydrogen attack", "nelson", "api 941", "수소분압", "탈탄",
         "메탄 기포", "c-0.5mo", "수소화처리", "리포머", "psa"],
     nde=["AUT_HTHA", "TOFD", "PAUT", "FMR", "WFMT", "SAMPLE", "UT"],
