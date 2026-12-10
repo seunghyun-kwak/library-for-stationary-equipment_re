@@ -69,17 +69,34 @@ def _moc_session(ctx, page, log=print, timeout=900):
         time.sleep(1)
     else:
         raise TimeoutError("포털 로그인 대기 시간 초과")
-    log("포털 로그인 확인. MySystem → MOC 연결 중...")
+    log("포털 로그인 확인. MySystem(EP) 연결 중...")
     page.goto(MYSYSTEM, wait_until="domcontentloaded", timeout=90000)
-    time.sleep(3)
-    page.goto(MOC_ENTRY, wait_until="domcontentloaded", timeout=90000)
-    for _ in range(60):
-        if page.url.startswith(MOC_HOME):
+    for _ in range(45):                       # EP 포털까지 SLO 가 끝나길 기다린다
+        if "ep.hanwha-total.net" in page.url:
             break
         time.sleep(2)
     else:
-        raise RuntimeError("MOC 세션을 만들지 못함(주소가 moc.hanwha-total.net 으로 바뀌지 않음)")
-    log("MOC 세션 확보: " + page.url[:80])
+        raise RuntimeError("EP(MySystem) 에 닿지 못함: " + page.url[:120])
+    time.sleep(3)
+    log("EP 확인. MOC 연결 중...")
+    page.goto(MOC_ENTRY, wait_until="domcontentloaded", timeout=90000)
+    seen = set()
+    for _ in range(60):
+        urls = []
+        for pg in ctx.pages:                  # 새 창(window.open)·프레임 어디에 열려도 잡는다
+            for fr in pg.frames:
+                urls.append(fr.url)
+        for u in urls:
+            if u.startswith(MOC_HOME):
+                log("MOC 세션 확보: " + u[:80])
+                return
+        for u in urls:
+            if u not in seen:
+                seen.add(u)
+                log("  ... " + u[:120])
+        time.sleep(2)
+    raise RuntimeError("MOC 세션을 만들지 못함(어느 창·프레임도 moc.hanwha-total.net 이 아님). 거친 주소: "
+                       + " | ".join(sorted(seen))[:600])
 
 
 def _download(ctx, attach_id: str, seq: str, out_dir: Path, hint_name: str = "") -> Path:
@@ -87,6 +104,9 @@ def _download(ctx, attach_id: str, seq: str, out_dir: Path, hint_name: str = "")
     if r.status != 200:
         raise RuntimeError(f"{attach_id}/{seq}: HTTP {r.status}")
     cd = r.headers.get("content-disposition", "")
+    if not cd:                                # 파일이 아니라 로그인/오류 페이지가 온 것
+        raise RuntimeError(f"{attach_id}/{seq}: 파일 응답이 아님(content-disposition 없음, "
+                           f"{r.headers.get('content-type', '')}, {len(r.body())} bytes) — MOC 세션 없음")
     m = re.search(r"filename\*=UTF-8''([^;]+)", cd)
     name = urllib.parse.unquote(m.group(1)) if m else (hint_name or f"attach_{attach_id}_{seq}")
     body = r.body()
