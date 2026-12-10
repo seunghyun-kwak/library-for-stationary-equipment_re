@@ -14,6 +14,7 @@ webapp/data/ecms_daily.sqlite
 webapp/data/ncr_body.sqlite
 # 표준 원문 PDF — 우리 산출물이 아니다
 API/*.pdf
+API/spec/
 # 인코딩 변환 전 백업
 *.utf8.bak
 

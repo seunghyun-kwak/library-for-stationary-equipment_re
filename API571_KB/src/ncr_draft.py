@@ -281,11 +281,13 @@ def build(inp, kb=None, top=3):
 
     a.append("3. 수리 방안")
     if urgency == "긴급":
-        a.append("  - 임시조치 : ASME PCC-2 Art. 3.5 보강 슬리브 또는 Art. 4.1 복합재 수리 검토")
+        a.append("  - 임시조치 : ASME PCC-2 Art. 2.6 전둘레 보강 슬리브(누설부는 Type B) "
+                 "또는 Art. 4.1 복합재 수리 검토")
         a.append("  - 영구조치 : ASME PCC-2 Art. 2.1 삽입판 용접 또는 해당부 교체")
     else:
         a.append("  - ASME PCC-2 에 따른 수리 공법 선정 "
-                 "(감육부 육성 Art. 2.10 / 삽입판 Art. 2.1 / 교체)")
+                 "(감육부 육성 Art. 2.11·외면 덧살 Art. 2.2 / 삽입판 Art. 2.1 / "
+                 "균열 제거 Art. 3.4 / 교체)")
     a.append("  - 수리 용접 시 ASME Sec. IX 자격 절차서 적용, 수리 후 %s 로 확인"
              % (re.sub(r"\s+", " ", str(inp.get("nde") or "")).strip() or "적정 비파괴검사"))
 
