@@ -70,7 +70,7 @@ def pick_docs(tag, per_tag):
 
 def is_drm(p):
     with open(p, "rb") as f:
-        return f.read(8) == b"SCDSA002"
+        return f.read(5) == b"SCDSA"   # SoftCamp DRM 판형 SCDSA002·SCDSA004(2026-12 신규) 모두 Acrobat 으로 푼다
 
 
 def acrobat_copy(src, dst):
@@ -123,6 +123,7 @@ def render_pdf(path, width=1800, max_pages=6):
 
 def render_tif(path, width=1800, max_pages=6):
     from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None  # 고해상도 스캔 TIF(2억 화소 이상)가 압축 폭탄 한도에 걸려 실패하던 것을 푼다
     if is_drm(path):
         raise RuntimeError("DRM TIF — Acrobat 으로 못 연다 (htc-drm 해제 필요)")
     im = Image.open(str(path))

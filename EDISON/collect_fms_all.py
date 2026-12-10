@@ -48,10 +48,15 @@ PER_TAG = int(ARGS[ARGS.index("--per-tag") + 1]) if "--per-tag" in ARGS else 8
 MAX_PAGES = int(ARGS[ARGS.index("--max-pages") + 1]) if "--max-pages" in ARGS else 4
 WIDTH = int(ARGS[ARGS.index("--width") + 1]) if "--width" in ARGS else 5200   # 가로 px. 1800→2600→5200 (2026-11-17 화질 개선 요청, A1 도면 글자가 읽히는 폭). 벡터 4단계 회색 약 330KB/장, 스캔 16단계 약 600KB/장
 KEEP, REDO, PLAN_ONLY = "--keep" in ARGS, "--redo" in ARGS, "--plan-only" in ARGS
-TAGS = [a.upper() for a in ARGS if not a.startswith("--") and not a.isdigit()]
+_OPT_VALS = {ARGS[ARGS.index(o) + 1] for o in ("--per-tag", "--max-pages", "--width", "--tags-file") if o in ARGS}
+TAGS = [a.upper() for a in ARGS if not a.startswith("--") and not a.isdigit() and a not in _OPT_VALS]
+if "--tags-file" in ARGS:   # 태그가 수백 개면 명령줄 대신 파일(한 줄에 하나, 2026-12-07)
+    TAGS += [t.strip().upper() for t in pathlib.Path(ARGS[ARGS.index("--tags-file") + 1]).read_text(encoding="utf-8").split() if t.strip()]
 
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace", line_buffering=True)
+import faulthandler  # noqa: E402
+faulthandler.dump_traceback_later(900, repeat=True)   # 15분마다 stderr 에 스택 - 로그 없이 멈추면 어디인지 보려고(2026-12-10)
 
 
 def log(*a):
@@ -117,6 +122,27 @@ def press_login(page):
         if(b){b.click(); return true} return false}""")
 
 
+PORTAL = "https://htg.circle.hanwha.com/neo/services/portal/main.mvc"
+
+
+def goto_portal(page):
+    """포털 메인으로. 포틀릿 자원이 늦어 load 가 90초를 넘기고(12-09), 세션이 끊기면 JS 가 로그인 화면으로 바꿔 원래 이동이
+    ERR_ABORTED 로 취소되며(12-10), PC 부하가 크면 DOM 도 90초를 넘긴다 - commit 까지만 기다린 뒤 DOM 준비를 따로 기다린다."""
+    for k in range(3):
+        try:
+            page.goto(PORTAL, wait_until="commit", timeout=240000)
+            break
+        except Exception as e:  # noqa: BLE001
+            if "ERR_ABORTED" not in str(e) or k == 2:
+                raise
+            log("포털 이동이 취소됨(리다이렉트) - 잠시 뒤 다시", k)
+            time.sleep(5)
+    try:
+        page.wait_for_load_state("domcontentloaded", timeout=240000)
+    except Exception as e:  # noqa: BLE001
+        log("포털 DOM 대기 초과 - 그대로 진행", str(e)[:60])
+
+
 class Session:
     """브라우저 하나: Circle 로그인 → EDISON 창(토큰) + 앱 창(업로드 세션)."""
 
@@ -131,7 +157,7 @@ class Session:
         ctx = self.ctx
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.set_default_navigation_timeout(90000)
-        page.goto("https://htg.circle.hanwha.com/neo/services/portal/main.mvc")
+        goto_portal(page)
         time.sleep(6)
         if page.title().strip().lower() == "login":
             log("Circle 로그인 화면 - 로그인 버튼을 누른다(자동완성), 최대 30분 대기")
@@ -169,7 +195,7 @@ class Session:
                 break
             except Exception as e:  # noqa: BLE001
                 log("MySystem click retry", attempt, str(e)[:80])
-                page.goto("https://htg.circle.hanwha.com/neo/services/portal/main.mvc")
+                goto_portal(page)
                 time.sleep(8)
         if ms is None:
             raise RuntimeError("MySystem 창을 열지 못함")
@@ -339,10 +365,16 @@ def render(name, body):
     """임시 파일로 쓰고 쪽마다 (seq, png, w, h). DRM PDF 는 collect_fms_drawings.render_pdf 가 Acrobat 으로 푼다."""
     ext = pathlib.PurePath(name).suffix.upper()
     tmp = pathlib.Path(tempfile.gettempdir()) / ("fmsall_" + hashlib.sha1(name.encode()).hexdigest()[:10] + ext)
+    if ext == ".PDF" and not body.startswith((b"%PDF", b"SCDSA")):
+        # EDISON 에 .PDF 로 등록됐지만 실제는 DWG(AC1015 등)인 파일 - 렌더 불가, 구조적 오류로 분류(2026-12-10, B1-EA624A)
+        raise RuntimeError(f"렌더 불가 형식 .PDF(실제 {body[:6]!r})")
     tmp.write_bytes(body)
     try:
         if ext == ".PDF":
-            pages = C.render_pdf(tmp, width=WIDTH, max_pages=MAX_PAGES)
+            try:
+                pages = C.render_pdf(tmp, width=WIDTH, max_pages=MAX_PAGES)
+            except Exception as e:  # noqa: BLE001  - 어떤 파일인지(DRM 판형·HTML 오류 쪽) 머리 바이트를 남긴다(2026-12-10)
+                raise RuntimeError(f"{str(e)[:160]} head={body[:12]!r}") from None
         elif ext in (".TIF", ".TIFF"):
             pages = C.render_tif(tmp, width=WIDTH, max_pages=MAX_PAGES)
         else:
@@ -373,7 +405,16 @@ def main():
     t0 = time.time()
     with sync_playwright() as p:
         S = Session(p)
-        S.open()
+        for k in range(6):   # 첫 접속도 포털이 느리면 90초 안에 못 열린다(2026-12-09) - 2분 간격 6회
+            try:
+                S.open()
+                break
+            except Exception as e:  # noqa: BLE001
+                log("첫 접속 실패", k, str(e)[:100])
+                S.close()
+                if k == 5:
+                    raise
+                time.sleep(120)
         have = {} if REDO else S.app_docnos()
         log(f"앱에 이미 있는 도면 {len(have)}건, 상태 파일 ok {sum(1 for r in state.values() if r.get('ok'))}건")
         bad_streak = 0
@@ -386,6 +427,10 @@ def main():
                 hv = have.get(docno) or {}
                 sr = state.get(docno) or {}
                 if (hv.get("n", 0) > 0 and (hv.get("w") or 0) >= WIDTH * 0.95) or (sr.get("ok") and (sr.get("w") or 0) >= WIDTH * 0.95):
+                    n_skip += 1
+                    continue
+                # 구조적 오류(DGN·렌디션 없는 DWG·EDISON 에 없는 문서)는 다시 돌려도 같으니 건너뛴다(--redo 면 다시 시도, 2026-12-09)
+                if not REDO and re.search(r"렌더 불가 형식|NOTFOUND", sr.get("err") or ""):
                     n_skip += 1
                     continue
                 rec = {"tag": tag, "docno": docno, "file": d["file"], "ok": False, "t": time.strftime("%Y-%m-%d %H:%M"), "w": WIDTH}
@@ -416,13 +461,15 @@ def main():
                     log("연속 오류 8건 - 브라우저를 다시 열어 로그인한다")
                     S.close()
                     time.sleep(30)
-                    for k in range(3):
+                    k = 0
+                    while True:  # 인터넷이 끊긴 동안은 연결될 때까지 5분마다 다시 시도(문서를 오류로 버리지 않도록)
                         try:
                             S.open()
                             break
                         except Exception as e:  # noqa: BLE001
                             log("재접속 실패", k, str(e)[:100])
                             S.close()
+                            k += 1
                             time.sleep(300)
                     bad_streak = 0
                 time.sleep(0.3)

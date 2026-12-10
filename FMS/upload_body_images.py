@@ -11,7 +11,11 @@ collect_body.py 가 eCMS 웹에서 받아 둔 수집본(공유폴더 ecms/고정
   로그인: EDISON 수집기와 같은 Playwright 프로필의 사본(_pw_profile_ecms)으로 Circle SSO 를 지난다(두 수집기가 동시에 돌 수 있게 사본).
   이어하기: data/upload_images_state.jsonl 의 ok 폴더와 앱의 /api/ecms/collected_images/have 를 건너뛴다.
 
-사용:  py -3.12 FMS\\upload_body_images.py [--limit N] [--plant 이름] [--redo]
+  첨부 원본(--attach, 2026-11-18): 같은 폴더의 '사진첨부' 파일(휴대폰 촬영 jpg 등, 1440~4000px)을 kind=attach, idx 1001~ 로 올린다.
+    본문 그림은 eCMS 가 758px 로 줄여 흐려서 화면이 첨부 원본을 먼저 보여 준다. 폴더당 12장까지, 가로 1600px JPEG(품질 80, 장당 약 300KB).
+    상태는 data/upload_attach_state.jsonl, 건너뛰기는 /have?kind=attach.
+
+사용:  py -3.12 FMS\\upload_body_images.py [--attach] [--limit N] [--plant 이름] [--redo]
 """
 from __future__ import annotations
 
@@ -43,6 +47,14 @@ ARGS = sys.argv[1:]
 LIMIT = int(ARGS[ARGS.index("--limit") + 1]) if "--limit" in ARGS else 0
 PLANT = ARGS[ARGS.index("--plant") + 1] if "--plant" in ARGS else ""
 REDO = "--redo" in ARGS
+# --attach: 본문 합성 그림(img*.png) 대신 '사진첨부' 칸의 촬영 원본(jpg 등)을 kind=attach, idx 1001~ 로 올린다.
+#   본문 그림은 eCMS 가 758px 로 줄여 흐리고, 첨부 원본은 1440~4000px 라 화면이 이것을 먼저 보여 준다. 상태·로그 파일은 따로 둔다.
+ATTACH = "--attach" in ARGS
+KIND = "attach" if ATTACH else "body"
+ATTACH_MAX = 12          # 폴더당 첨부 사진 상한(이름순)
+ATTACH_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff", ".webp")
+if ATTACH:
+    STATE_P, LOG_P, PROG_P = HERE / "data" / "upload_attach_state.jsonl", HERE / "data" / "upload_attach.log", HERE / "data" / "upload_attach_progress.json"
 
 
 def log(*a):
@@ -126,10 +138,27 @@ def load_state():
     return st
 
 
+def attach_files(folder):
+    """첨부 사진 파일(본문 그림 img*.png·report 산출물 제외), 이름순 상한 ATTACH_MAX."""
+    out = []
+    for f in sorted(folder.iterdir(), key=lambda x: x.name.lower()):
+        if not f.is_file() or f.suffix.lower() not in ATTACH_EXT:
+            continue
+        if re.fullmatch(r"img\d+\.png", f.name, re.I):
+            continue
+        out.append(f)
+    return out[:ATTACH_MAX]
+
+
 def to_jpeg(path):
-    from PIL import Image
+    from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = None
     im = Image.open(str(path))
     im.load()
+    try:
+        im = ImageOps.exif_transpose(im) or im   # 휴대폰 사진의 회전 정보(EXIF)를 적용해 바로 세운다
+    except Exception:  # noqa: BLE001
+        pass
     if im.mode in ("RGBA", "LA", "P"):
         bg = Image.new("RGB", im.size, (255, 255, 255))
         bg.paste(im.convert("RGBA"), mask=im.convert("RGBA").split()[-1])
@@ -139,7 +168,7 @@ def to_jpeg(path):
     if im.width > MAX_W:
         im = im.resize((MAX_W, max(1, int(im.height * MAX_W / im.width))))
     b = io.BytesIO()
-    im.save(b, "JPEG", quality=85, optimize=True)
+    im.save(b, "JPEG", quality=80 if ATTACH else 85, optimize=True)
     return b.getvalue(), im.width, im.height
 
 
@@ -186,7 +215,13 @@ class App:
                     press_login(self.page)
                 except Exception:  # noqa: BLE001
                     pass
-        r = self.ctx.request.get(APP_URL + "api/header", timeout=60000)
+        r = None
+        for k in range(30):   # 앱 배포 재시작 순간(502·503)이면 30초씩 기다렸다 다시 확인한다
+            r = self.ctx.request.get(APP_URL + "api/header", timeout=60000)
+            if r.ok or r.status < 500:
+                break
+            log("앱 응답", r.status, "- 배포 중이면 기다린다")
+            time.sleep(30)
         if not r.ok:
             raise RuntimeError(f"앱 로그인 실패 HTTP {r.status}")
         log("앱 로그인 확인", (r.json().get("user") or {}).get("userId", "") if r.headers.get("content-type", "").startswith("application/json") else "")
@@ -194,7 +229,7 @@ class App:
     def have(self):
         for _ in range(40):
             try:
-                r = self.ctx.request.get(APP_URL + "api/ecms/collected_images/have", timeout=120000)
+                r = self.ctx.request.get(APP_URL + "api/ecms/collected_images/have?kind=" + KIND, timeout=120000)
                 if r.ok:
                     return r.json().get("have", {})
                 log("have HTTP", r.status, "- 배포 중이면 기다린다")
@@ -203,8 +238,8 @@ class App:
             time.sleep(30)
         raise RuntimeError("앱 /have 응답 없음")
 
-    def upload(self, rf, idx, folder, data, w, h):
-        form = {"report_file": rf, "idx": str(idx), "folder": folder, "w": str(w), "h": str(h),
+    def upload(self, rf, idx, folder, data, w, h, name=""):
+        form = {"report_file": rf, "idx": str(idx), "folder": folder, "w": str(w), "h": str(h), "kind": KIND, "name": name or f"img{idx:02d}.jpg",
                 "file": {"name": f"img{idx:02d}.jpg", "mimeType": "image/jpeg", "buffer": data}}
         for attempt in range(3):
             r = self.ctx.request.post(APP_URL + "api/ecms/collected_images", multipart=form, timeout=120000)
@@ -239,7 +274,7 @@ def main():
     folders = sorted(idx)
     if PLANT:
         folders = [f for f in folders if f.startswith(PLANT + "/")]
-    log(f"색인 폴더 {len(folders)}개, 스냅샷 성적서 키 {len(snap)}개")
+    log(f"{'첨부 원본' if ATTACH else '본문 합성 그림'} 올리기 — 색인 폴더 {len(folders)}개, 스냅샷 성적서 키 {len(snap)}개")
     n_ok = n_err = n_skip = n_img = n_nomap = n_noimg = n_old = 0
     snap_min = min((k[1] for k in snap), default="")
     log("스냅샷 첫 점검일", snap_min)
@@ -264,7 +299,7 @@ def main():
                 n_old += 1
                 continue
             try:
-                imgs = sorted((root / folder).glob("img*.png"), key=lambda x: x.name)
+                imgs = attach_files(root / folder) if ATTACH else sorted((root / folder).glob("img*.png"), key=lambda x: x.name)
                 if not imgs:
                     rec.update(ok=True, images=0)
                     n_noimg += 1
@@ -279,14 +314,50 @@ def main():
                             n_skip += 1
                         else:
                             ids = []
+                            bad = []
                             for i, ip in enumerate(imgs, 1):
-                                data, w, h = to_jpeg(ip)
+                                try:
+                                    data, w, h = to_jpeg(ip)
+                                except Exception as e:  # noqa: BLE001   # 깨진 파일·사진 아닌 파일은 그 장만 건너뛴다
+                                    bad.append(f"{ip.name}: {str(e)[:60]}")
+                                    continue
                                 for rf in rfs:
-                                    ids.append(app.upload(rf, i, folder, data, w, h))
-                            rec.update(ok=True, images=len(imgs), report_files=len(rfs), ids=len(ids))
-                            n_img += len(imgs)
+                                    ids.append(app.upload(rf, (1000 + i) if ATTACH else i, folder, data, w, h, ip.name if ATTACH else ""))
+                            rec.update(ok=True, images=len(imgs) - len(bad), report_files=len(rfs), ids=len(ids))
+                            if bad:
+                                rec["bad"] = bad
+                            n_img += len(imgs) - len(bad)
                             n_ok += 1
             except Exception as e:  # noqa: BLE001
+                if "browser has been closed" in str(e) or "Expecting value" in str(e) or "Target page" in str(e):
+                    # 브라우저가 죽었거나(네트워크 끊김 여파) 앱 세션이 만료돼 로그인 HTML 이 온 것 - 브라우저를 다시 열어 로그인하고 같은 폴더를 다시 한다
+                    log("브라우저·세션 이상 - 다시 열어 로그인한다", str(e)[:80])
+                    app.close()
+                    time.sleep(30)
+                    while True:
+                        try:
+                            app.open()
+                            break
+                        except Exception as e2:  # noqa: BLE001
+                            log("재접속 실패 - 5분 뒤 다시", str(e2)[:80])
+                            app.close()
+                            time.sleep(300)
+                    folders.insert(done, folder)
+                    done -= 1
+                    continue
+                if "WinError 53" in str(e) or "WinError 64" in str(e) or "WinError 1231" in str(e):
+                    # 공유폴더(네트워크)가 끊긴 것 — 오류로 적지 않고 돌아올 때까지 1분마다 기다렸다 같은 폴더를 다시 한다
+                    log("공유폴더에 닿지 못함 - 1분 뒤 다시 시도", str(e)[:80])
+                    while True:
+                        time.sleep(60)
+                        try:
+                            if (root / "_index").exists():
+                                break
+                        except OSError:
+                            pass
+                    folders.insert(done, folder)   # 지금 폴더를 바로 다음 차례로 되돌린다
+                    done -= 1
+                    continue
                 rec["err"] = str(e)[:300]
                 n_err += 1
             with STATE_P.open("a", encoding="utf-8") as f:
