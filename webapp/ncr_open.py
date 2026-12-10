@@ -355,6 +355,8 @@ def scan(today=None):
     for r in nc.execute("SELECT document_key, year, title, document_date, owner, status, "
                         "source_path FROM ncr_documents"):
         d = dict(r)
+        if d["status"] == "NCR 이전":
+            continue      # NCR 양식 이전(2011) 보수요청서 — 조치 표기가 없어 미결 판정 대상이 아니다(2026-12-07)
         d["dt"] = _d(d["document_date"])
         if not d["dt"]:
             continue

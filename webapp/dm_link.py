@@ -245,7 +245,7 @@ def _reload():
                         "source": src, "conf": conf, "score": score, "core": core,
                     })
 
-    _state.update(sig=_sig(), kb=kb, links=links, hist=hist, plant_key=plant_key,
+    _state.update(sig=_sig(), kb=kb, links=links, hist=hist, plant_key=plant_key, plant_counts={},
                   vocab=vocab, unmatched=unmatched,
                   totals={"units": n_units, "confirmed": n_conf, "estimated": n_est,
                           "low_conf_dropped": n_lowconf, "ncr_docs_indexed": len(seen_doc_dm)})
@@ -424,6 +424,31 @@ def equipment_for(dm_id, plant=None, status=None, source="all", q=None):
         },
         "unmatched": _state["unmatched"].get(dm_id, 0),
     }
+
+
+def plant_profile(eq_id):
+    """설비가 속한 공장의 NCR 손상기구 빈도 — 판정 사전확률용(FMS dm_prior).
+
+    {"plant", "total": 사건 수, "counts": {dm: 사건 수}}. 공장은 eCMS 태그 사전의 plant_nm 그룹이고,
+    사전에 없는 태그는 plant '' 로 돌려준다(공장을 짐작하지 않는다). 공장별 집계는 처음 한 번만 세고 캐시한다."""
+    if not _ensure():
+        return {"available": False, "plant": "", "total": 0, "counts": {}}
+    key = ncr_open._norm(eq_id)
+    if key not in _state["plant_key"]:
+        return {"available": True, "plant": "", "total": 0, "counts": {}}
+    plant = _plant(key, [])
+    cache = _state.setdefault("plant_counts", {})
+    if plant not in cache:
+        cnt = Counter()
+        for k, by_dm in _state["links"].items():
+            if _plant(k, next(iter(by_dm.values()), [])) != plant:
+                continue
+            for did, docs in by_dm.items():
+                c, e, _ = _count_events(docs)
+                cnt[did] += c + e
+        cache[plant] = cnt
+    cnt = cache[plant]
+    return {"available": True, "plant": plant, "total": sum(cnt.values()), "counts": dict(cnt)}
 
 
 def for_equipment(eq_id):
