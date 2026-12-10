@@ -4,8 +4,33 @@
     {
       "name": "inspection-webapp",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["webapp/app.py", "5050"],
+      "runtimeArgs": [
+        "webapp/app.py",
+        "5050"
+      ],
       "port": 5050
+    },
+    {
+      "name": "fms-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d D:\\Cowork\\library_for_stationary_equipment\\Fixed-equipment-inspection\\fixed-equipment-inspection && C:\\Users\\SEUNGHYUN.KWAK\\AppData\\Local\\Programs\\Python\\Python312\\python.exe app.py"
+      ],
+      "port": 1240
+    },
+    {
+      "name": "stitch-preview",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3.12",
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "FIH/stitch_ (1)/stitch_"
+      ],
+      "port": 8765
     }
   ]
 }
