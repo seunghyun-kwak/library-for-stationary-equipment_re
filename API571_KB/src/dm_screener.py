@@ -388,7 +388,10 @@ def score_dm(dm: dict, case: dict, parsed: dict) -> dict | None:
         return {"dm": dm, "excluded": True, "reason": why}
     if case["materials"] and ("ALL" in dm["materials"] or
                              any(m in dm["materials"] for m in case["materials"])):
-        n_metal = len([m for m in dm["materials"] if m not in NON_METAL])
+        # C-0.5Mo 는 탄소강과 Cr-Mo 저합금강 사이의 한 등급이다(build_kb 가 CS+LAS 기구에 자동으로 넣는다).
+        # 목록 폭을 셀 때 따로 세면 황화 부식(6종)이 7종이 되어 전 재질 취급을 받는다.
+        fam = set(dm["materials"])
+        n_metal = len([m for m in fam if m not in NON_METAL and not (m == "CMo" and fam & {"CS", "LAS"})])
         if "ALL" not in dm["materials"] and n_metal < BROAD_MATERIAL_N:
             score += W_MATERIAL
             evidence.append(f"[재질 +{W_MATERIAL}] {why}")

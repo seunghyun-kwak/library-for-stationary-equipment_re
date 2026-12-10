@@ -440,6 +440,7 @@
   "summary_ko": "재료의 천이온도 이하에서 소성변형 없이 순간적으로 파단하는 현상. 저온 + 기존 결함 + 인장응력 3요소가 동시에 성립할 때 발생.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS400"
   ],
@@ -796,6 +797,7 @@
   "summary_ko": "보일러 튜브에서 핵비등이 이탈(DNB)해 증기막이 형성되면서 열전달이 급감, 튜브 금속온도가 급상승해 파열되는 현상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -870,6 +872,7 @@
   "summary_ko": "열팽창계수가 크게 다른 이종금속 용접부(탄소강/저합금강 ↔ 오스테나이트계)에서 계면 응력과 탄소 이동으로 균열이 발생하는 현상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "NI"
@@ -1115,6 +1118,7 @@
    "CU",
    "CI",
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -1517,6 +1521,7 @@
   "summary_ko": "산소·부화공기 계통에서 금속이나 비금속이 발화·연소하는 현상. 입자 충돌, 오염(유지분), 급속 가압이 점화원이 된다.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "CU",
@@ -1673,6 +1678,7 @@
   "summary_ko": "설비 외면이 대기 중 습분·염분·오염물질에 노출되어 부식되는 현상. 도장 손상부, 물이 고이는 접촉부에서 집중된다.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "AL"
   ],
@@ -1757,6 +1763,7 @@
   "summary_ko": "보온·보냉재 아래로 침투한 물이 갇혀 외면을 부식시키는 현상. 300계에서는 외면 염화물 SCC로도 나타난다. 검사가 어려워 누락되기 쉬운 대표 기구.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "DSS"
@@ -1938,6 +1945,7 @@
   "summary_ko": "보일러 급수·보일러수·복수 계통에서 용존산소, pH 관리 불량으로 발생하는 부식. 산소 공식이 대표적.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "CU"
@@ -2022,6 +2030,7 @@
   "summary_ko": "CO2가 물에 녹아 생긴 탄산이 탄소강을 부식시키는 현상. 복수 배관 하부의 홈(grooving) 부식이 특징적.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -2102,6 +2111,7 @@
   "summary_ko": "연소가스가 이슬점 이하로 냉각되어 응축한 황산·염산이 저온부를 부식시키는 현상. 이코노마이저·공기예열기·스택이 대상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300"
   ],
@@ -2181,6 +2191,7 @@
   "summary_ko": "미생물의 대사 활동으로 국부 부식이 가속되는 현상. 정체수·침적물 하부에서 반구형·컵형 공식으로 나타난다.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -2355,6 +2366,7 @@
   "summary_ko": "증발·비등으로 가성소다가 국부 농축되어 금속을 급격히 녹이는 현상. 침적물 하부나 DNB 부위에서 광택 나는 함몰(gouging)로 나타난다.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300"
   ],
@@ -2592,6 +2604,7 @@
   "summary_ko": "고온에서 금속이 산소와 반응해 산화 스케일을 만들며 두께가 줄어드는 현상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -2673,6 +2686,7 @@
   "summary_ko": "260℃ 이상에서 황 화합물이 금속과 반응해 황화물 스케일을 만들며 전면적으로 감육시키는 현상. 정유공정 고온부의 대표 기구.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -2761,6 +2775,7 @@
   "summary_ko": "고온 침탄성 분위기에서 탄소가 금속 내부로 확산·침투해 탄화물을 형성, 경화·취화시키는 현상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -2841,6 +2856,7 @@
   "summary_ko": "고온에서 표면 탄소가 빠져나가 연질층이 생기고 강도·경도가 떨어지는 현상. 화재 노출 설비 평가 시 중요.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -2990,6 +3006,7 @@
   "summary_ko": "연료 중 바나듐·나트륨·황이 만든 저융점 용융 슬래그가 보호 산화막을 녹여 급격히 감육시키는 현상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "NI",
@@ -3070,6 +3087,7 @@
   "summary_ko": "고온 암모니아·질소 분위기에서 질소가 금속에 침투해 단단하고 취성이 큰 질화층을 만드는 현상. 드물게 발생.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400"
@@ -3317,6 +3335,7 @@
   "summary_ko": "가성소다 환경에서 응력제거하지 않은 탄소강 등이 갈라지는 현상. 용접부 주변에 집중되며 국부 농축부에서 위험.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300"
   ],
@@ -3476,6 +3495,7 @@
   "materials": [
    "SS300",
    "CS",
+   "CMo",
    "LAS",
    "NI",
    "AL",
@@ -3560,6 +3580,7 @@
   "summary_ko": "흡수된 수소가 고강도·고경도 재료의 연성을 떨어뜨려 지연 균열을 일으키는 현상. 용접 HAZ와 볼트가 대표 대상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS400",
    "PHSS",
@@ -3952,6 +3973,7 @@
   "summary_ko": "염화암모늄·아민염이 증기상에서 석출해 침적물 아래에서 매우 빠른 국부 부식을 일으키는 현상. 백색 염 침적이 특징.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "A400",
@@ -4042,6 +4064,7 @@
   "summary_ko": "염화물이 가수분해되어 생긴 HCl이 응축수에 녹아 강산성을 띠면서 급격히 부식시키는 현상. 최초 응축점이 최악 지점.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "NI",
@@ -4127,6 +4150,7 @@
   "summary_ko": "수소가 함께 존재하는 고온 H2S 환경에서 황화부식이 크게 가속되는 현상. 수소화처리 설비 고온부의 지배 기구.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS400",
    "SS300"
@@ -4206,6 +4230,7 @@
   "summary_ko": "HF 알킬레이션 설비에서 불산이 탄소강 등을 부식시키는 현상. 탄소강의 잔류원소·실리콘 함량이 부식률을 크게 좌우한다.",
   "materials": [
    "CS",
+   "CMo",
    "CU",
    "A400",
    "NI",
@@ -4297,6 +4322,7 @@
   "summary_ko": "고 TAN 원유·유분이 220~400℃ 고유속 구간에서 금속을 깨끗하게 깎아내는 현상. 스케일 없이 날카로운 홈이 남는 것이 특징.",
   "materials": [
    "CS",
+   "CMo",
    "LAS",
    "SS300",
    "SS400",
@@ -4838,6 +4864,7 @@
   "summary_ko": "응력제거하지 않은 탄소강이 lean amine 환경에서 용접부를 따라 갈라지는 현상. PWHT가 결정적 대책.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -4917,6 +4944,7 @@
   "summary_ko": "습성 H2S 환경에서 부식으로 생긴 수소가 강 내부에 모여 블리스터, 계단형 내부균열(HIC), 용접부 적층균열(SOHIC), 경화부 균열(SSC)을 일으키는 4가지 손상의 총칭.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -5017,6 +5045,7 @@
   "summary_ko": "HF 환경에서 경도가 높은 탄소강·저합금강 부위가 수소에 의해 갈라지는 현상. 볼트와 용접 HAZ가 대상.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "A193-B7 등 고강도 볼트, 압축기 부품 취약",
@@ -5090,6 +5119,7 @@
   "summary_ko": "탄산염이 있는 알칼리 사워워터에서 응력제거하지 않은 탄소강이 용접부를 따라 갈라지는 현상. FCC 주분류탑 오버헤드가 대표.",
   "materials": [
    "CS",
+   "CMo",
    "LAS"
   ],
   "materials_note": "",
@@ -5201,6 +5231,7 @@
   "temp_note": "약 400°F(204℃) 이상 + 수소분압. Nelson 곡선(API RP 941)으로 판정",
   "morphology": [
    "EMBRITTLE",
+   "CRACK",
    "CRACK_IG",
    "BLISTER",
    "GENERAL_THIN"
@@ -5324,7 +5355,7 @@
    "prevention": "a) Titanium should not be used in known hydriding services such as amine or sour water, where the possibility of a leak is not acceptable.\nb) Where galvanic contact has promoted hydriding, the problem can be avoided by using all titanium construction or by electrically isolating the titanium from non-titanium components. Eliminating the galvanic couple may not prevent hydriding in alkaline sour water environments.",
    "inspection": "a) Specialized eddy current techniques are reported to have been able to detect hydriding damage.\nb) There are no other techniques to monitor or inspect for titanium hydriding other than the metallurgical and/or mechanical methods mentioned above.",
    "related_mechanisms": "Hydriding is a damage mechanism that is unique to a few materials including alloys of titanium and zirconium.",
-   "references": "1. B.E. Hopkinson and O. Fermin Herandez, “Use of Titanium in Petroleum Refining,” Materials Performance, September, 1990, pp.48-52.\n2. J.B. Cotton, “Using Titanium in the Chemical Plant,” Chemical Engineering Progress, Volume 66 , No. 10, 1907, p. 57.\n3. L.C. Covington, “Factors Affecting the Hydrogen Embrittlement of Titanium,” NACE Paper No.75, CORROSION/75, NACE International, Houston, TX, 1975.\n4. L.C. Covington, “The Influence of Surface Condition and Environment on the Hydriding of Titanium,” CORROSION, Volume 35, No. 8, 1979, pp. 378-382.\n5. I. Phillips, P. Pool and L.L. Shreir, “Hydride Formation During Cathodic Polarization of Ti” and “Effect of Temperature and pH of Solution on Hydride Growth,” Corrosion Science, Volume 14, 1974, pp. 533-542.\n6. L.A. Charlot and R.H. Westerman, “Low Temperature Hydriding of Zircaloy-2 and Titanium in Aqueous Solutions,” Electrochemical Technology, Volume 6, 1968.\n7. R.W. Schutz, J.S. Grauman., and C. Covington, “Determination of Cathodic Protection Limits for Prevention of Titanium Tube Hydride Embrittlement in Salt Water,” NACE Paper No. 110, CORROSION/89, NACE International, Houston, TX, 1989.\n8. Z.F. Wang, C.L. Briant and K.S. Kumar, “Electrochemical, Galvanic and Mechanical Responses of Grade 2 Titanium in 6% Sodium Chloride Solution, CORROSION, Volume 55, No. 2, 1999, pp. 128- 138. cooling medium is sea water. 5-62 through the crack tip. Mag. 200X. more of the cross section through the tip of the crack. Titanium hydrides are more clearly discernable. Mag. 400X. 5.2 Process Unit PFD’s Simplified process flow diagrams for several process units commonly found in many refineries are shown in this section. The PFD’s are highlighted to show some of the areas within the unit where many of the primary damage mechanisms can be found. The reader should be advised that this is not intended to be an all inclusive list of the damage mechanisms but should serve as a starting point for some of the major considerations. The process flow diagrams included in this section are listed below. A key to the Damage Mechanisms used on the PFD’s is shown in Table 5-4. 5.2.1 Crude Unit / Vacuum: See Figure 5-65. 5.2.2 Delayed Coker: See Figure 5-66. 5.2.3 Fluid Catalytic Cracking: See Figure 5-67. 5.2.4 FCC Light Ends Recovery: See Figure 5-68. 5.2.5 Catalytic Reforming – CCR: See Figure 5-69. 5.2.6 Catalytic Reforming – Fixed Bed: See Figure 5-70. 5.2.7 Hydroprocessing Units – Hydrotreating, Hydrocracking: See Figure 5-71. 5.2.8 Sulfuric Acid Alkylation: See Figure 5-72. 5.2.9 HF Alkylation: See Figure 5-73. 5.2.10 Amine Treating: See Figure 5-74. 5.2.11 Sulfur Recovery: See Figure 5-75. 5.2.12 Sour Water Stripper: See Figure 5-76. 5.2.13 Isomerization: See Figure 5-77. 5.2.14 Hydrogen Reforming: See Figure 5-78 5.2.15 Visbreaker: See Figure 5-79. 5.2.16 Caustic Treating: See Figure 5-80. DM# Damage Mechanism DM# Damage Mechanism 1 Sulfidation 34 Softening (Spheroidization) 2 Wet H2S Damage (Blistering/HIC/SOHIC/SSC) 35 Reheat Cracking 3 Creep / Stress Rupture 36 Sulfuric Acid Corrosion 4 High temp H2/H2S Corrosion 37 Hydrofluoric Acid Corrosion 5 Polythionic Acid Cracking 38 Flue Gas Dew Point Corrosion 6 Naphthenic Acid Corrosion 39 Dissimilar Metal Weld (DMW) Cracking 7 Ammonium Bisulfide Corrosion 40 Hydrogen Stress Cracking in HF 8 Ammonium Chloride Corrosion 41 Dealloying (Dezincification/ Denickelification) 9 HCl Corrosion 42 CO2 Corrosion 10 High Temperature Hydrogen Attack 43 Corrosion Fatigue 11 Oxidation 44 Fuel Ash Corrosion 12 Thermal Fatigue 45 Amine Corrosion 13 Sour Water Corrosion (acidic) 46 Corrosion Under Insulation (CUI) 14 Refractory Degradation 47 Atmospheric Corrosion 15 Graphitization 48 Ammonia Stress Corrosion Cracking 16 Temper Embrittlement 49 Cooling Water Corrosion 17 Decarburization 50 Boiler Water / Condensate Corrosion 18 Caustic Cracking 51 Microbiologically Induced Corrosion (MIC) 19 Caustic Corrosion 52 Liquid Metal Embrittlement 20 Erosion / Erosion-Corrosion 53 Galvanic Corrosion 21 Carbonate SCC 54 Mechanical Fatigue 22 Amine Cracking 55 Nitriding 23 Chloride Stress Corrosion Cracking 56 Vibration-Induced Fatigue 24 Carburization 57 Titanium Hydriding 25 Hydrogen Embrittlement 58 Soil Corrosion 26 Steam Blanketing 59 Metal Dusting 27 Thermal Shock 60 Strain Aging 28 Cavitation 61 Sulfate Stress Corrosion Cracking 29 Graphitic Corrosion (see Dealloying) 62 Phosphoric Acid Corrosion 30 Short term Overheating – Stress Rupture 63 Phenol (carbolic acid) Corrosion 31 Brittle Fracture 64 Ethanol Stress Corrosion Cracking 32 Sigma Phase/ Chi Embrittlement 65 Oxygen-Enhanced Ignition and Combustion 33 885oF (475oC) Embrittlement 66 Organic Acid Corrosion Of Distillation Tower Overhead Systems This page intentionally left blank. ANNEX A TECHNICAL INQUIRIES A.1 Introduction ........................................................................................................................... A-3 A.2 Inquiry Format ....................................................................................................................... A-3 This page intentionally left blank A.1 Introduction API will consider written requests for interpretations of API Recommended Practice 571. The API staff will make such interpretations in writing after consulting, if necessary, with the appropriate committee officers and committee members. The API committee responsible for maintaining RP 571 meets regularly to consider written requests for interpretations and revisions and to develop new criteria dictated by technological development. The committee’s activities in this regard are limited strictly to interpretations of the document and to the consideration of revisions to the current edition of the document on the basis of new data or technology. As a matter of policy, API does not approve, certify, rate, or endorse any item, construction, proprietary device, or activity, and accordingly, inquiries that require such consideration will be returned. Moreover, API does not act as a consultant on specific engineering problems or on the general understanding or application of RP 571. If, based on the inquiry information submitted, it is the opinion of the committee that the inquirer should seek other assistance, the inquiry will be returned with the recommendation that such assistance be obtained. All inquiries that cannot be understood because they lack information will be returned. A.2 Inquiry Format A.2.1 Inquiries shall be limited strictly to requests for interpretation of RP 571 or to the consideration of revisions to the document on the basis of new data or technology. Inquiries shall be submitted in the format described in A.2.2 . A.2.2 The process for submitting a technical inquiry is now explained in detail on the API website at: http://www.api.org/Standards/reqint.cfm. Please read the information on this page for any updates to the process. Please use the following link to access an online form for submitting your request: http://rfi.api.org/ Invoice To (J Check here if same as “Ship To”) Name: Title: Company: Department: Address: City: State/Province: Zip/Postal Code: Country: Telephone: Fax: Email: J Payment Enclosed J P.O. No. (Enclose Copy) J Charge My IHS Account No. J VISA J MasterCard J American Express J Diners Club J Discover Credit Card No.: Print Name (As It Appears on Card): Expiration Date: Signature: Quantity Title Total Subtotal Applicable Sales Tax (see below) Rush Shipping Fee (see below) Shipping and Handling (see below) Total (in U.S. Dollars) # To be placed on Standing Order for future editions of this publication, place a check mark in the SO column and sign here: Date: SO# Unit Price J API Member (Check if Yes) Ship To (UPS will not deliver to a P.O. Box) Name: Title: Company: Department: Address: City: State/Province: Zip/Postal Code: Country: Telephone: Fax: Email: Mail Orders – Payment by check or money order in U.S. dollars is required except for established accounts. State and local taxes, $10 processing fee, and 5% shipping must be added. Send mail orders to: API Publications, IHS, 15 Inverness Way East, c/o Retail Sales, Englewood, CO 80112-5776, USA. Purchase Orders – Purchase orders are accepted from established accounts. Invoice will include actual freight cost, a $10 processing fee, plus state and local taxes. Telephone Orders – If ordering by telephone, a $10 processing fee and actual freight costs will be added to the order. Sales Tax – All U.S. purchases must include applicable state and local sales tax. Customers claiming tax-exempt status must provide IHS with a copy of their exemption certificate. Shipping (U.S. Orders) – Orders shipped within the U.S. are sent via traceable means. Most orders are shipped the same day. Subscription updates are sent by First-Class Mail. Other options, including next-day service, air service, and fax transmission are available at additional cost. Call 1-800-854-7179 for more information. Shipping (International Orders) – Standard international shipping is by air express courier service. Subscription updates are sent by World Mail. Normal delivery is 3-4 days from shipping date. Rush Shipping Fee – Next Day Delivery orders charge is $20 in addition to the carrier charges. Next Day Delivery orders must be placed by 2:00 p.m. MST to ensure overnight delivery. Returns – All returns must be pre-approved by calling the IHS Customer Service Department at 1-800-624-3974 for information and assistance. There may be a 15% restocking fee. Special order items, electronic documents, and age-dated materials are non-returnable. Pricing and availability subject to change without notice. Effective January 1, 2011. API Members receive a 30% discount where applicable. The member discount does not apply to purchases made for the purpose of resale or for incorporation into commercial products, training courses, workshops, or other commercial enterprises. Online Orders www.api.org/pubs Phone Orders 1-800-854-7179 (Toll-free in the U.S. and Canada) | (+1) 303-397-7956 (Local and International) Fax Orders (+1) 303-397-2740 2011 PUBLICATIONS ORDER FORM API 510, Pressure Vessel Inspection Code: Maintenance Inspection, Rating, Repair, and Alteration API 570, Piping Inspection Code: In-service Inspection, Rating, Repair, and Alteration of Piping Systems RP 572, Inspection Practices for Pressure Vessels RP 573, Inspection of Fired Boilers and Heaters RP 574, Inspection Practices for Piping System Components RP 575, Inspection of Atmospheric & Low Pressure Storage Tanks RP 576, Inspection of Pressure-relieving Devices Std 579-1/ASME FFS-1, Fitness-For-Service $94.00 $88.00 $130.00 $149.00 $683.00 $132.00 $126.00 $130.00 THERE’SMORE WHERE THIS CAME FROM. API Monogram® Licensing Program Sales: (+1) 713-964-2662 Service: (+1) 202-962-4791 Fax: (+1) 202-682-8070 Email: certification@api.org Web: www.api.org/monogram API Quality Registrar (APIQR®) • ISO 9001 •ISO/TS 29001 •ISO 14001 •OHSAS 18001 •API Spec Q1® •API QualityPlus® •Dual Registration Sales: (+1) 713-964-2662 Service: (+1) 202-962-4791 Fax: (+1) 202-682-8070 Email: certification@api.org Web: www.api.org/apiqr API Individual Certification Programs (ICP®) Sales: (+1) 713-964-2662 Service: (+1) 202-682-8064 Fax: (+1) 202-682-8348 Email: icp@api.org Web: www.api.org/icp API Engine Oil Licensing and Certification System (EOLCS) Sales: (+1) 713-964-2662 Service: (+1) 202-682-8516 Fax: (+1) 202-962-4739 Email: eolcs@api.org Web: www.api.org/eolcs API Training Provider Certification Program (API TPCP™) Sales: (+1) 713-964-2662 Service: (+1) 202-682-8075 Fax: (+1) 202-682-8070 Email: tpcp@api.org Web: www.api.org/tpcp API Perforator Design Registration Program Sales: (+1) 713-964-2662 Service: (+1) 202-682-8490 Fax: (+1) 202-682-8070 Email: perfdesign@api.org Web: www.api.org/perforators API Credit Exchange (ACE™) Service: (+1) 202-682-8192 Fax: (+1) 202-682-8070 Email: exchange@api.org Web: www.api.org/ace API Diesel Exhaust Fluid Certification Program Phone: (+1) 202-682-8516 Fax: (+1) 202-962-4739 Email: info@apidef.org Web: www.apidef.org API WorkSafe™ Sales: (+1) 713-964-2662 Service: (+1) 202-682-8469 Fax: (+1) 202-682-8348 Email: apiworksafe@api.org Web: www.api.org/worksafe API-U Phone: (+1) 202-682-8053 Fax: (+1) 202-682-8070 Email: training@api.org Web: www.api-u.org API Data™ Phone: (+1) 202-682-8499 Fax: (+1) 202-962-4730 Email: apidata@api.org Web: www.APIDataNow.org API Publications Online: www.api.org/pubs Phone: 1-800-854-7179 (Toll-free: U.S./Canada) (+1) 303-397-7956 (Local/International) Fax: (+1) 303-397-2740 API Standards Phone: (+1) 202-682-8148 Fax: (+1) 202-962-4797 Email: standards.org Web: www.api.org/standards Request a Quotation: www.api.org/quote Product No. C57102"
+   "references": "1. B.E. Hopkinson and O. Fermin Herandez, “Use of Titanium in Petroleum Refining,” Materials Performance, September, 1990, pp.48-52.\n2. J.B. Cotton, “Using Titanium in the Chemical Plant,” Chemical Engineering Progress, Volume 66 , No. 10, 1907, p. 57.\n3. L.C. Covington, “Factors Affecting the Hydrogen Embrittlement of Titanium,” NACE Paper No.75, CORROSION/75, NACE International, Houston, TX, 1975.\n4. L.C. Covington, “The Influence of Surface Condition and Environment on the Hydriding of Titanium,” CORROSION, Volume 35, No. 8, 1979, pp. 378-382.\n5. I. Phillips, P. Pool and L.L. Shreir, “Hydride Formation During Cathodic Polarization of Ti” and “Effect of Temperature and pH of Solution on Hydride Growth,” Corrosion Science, Volume 14, 1974, pp. 533-542.\n6. L.A. Charlot and R.H. Westerman, “Low Temperature Hydriding of Zircaloy-2 and Titanium in Aqueous Solutions,” Electrochemical Technology, Volume 6, 1968.\n7. R.W. Schutz, J.S. Grauman., and C. Covington, “Determination of Cathodic Protection Limits for Prevention of Titanium Tube Hydride Embrittlement in Salt Water,” NACE Paper No. 110, CORROSION/89, NACE International, Houston, TX, 1989.\n8. Z.F. Wang, C.L. Briant and K.S. Kumar, “Electrochemical, Galvanic and Mechanical Responses of Grade 2 Titanium in 6% Sodium Chloride Solution, CORROSION, Volume 55, No. 2, 1999, pp. 128- 138. cooling medium is sea water. 5-62 through the crack tip. Mag. 200X. more of the cross section through the tip of the crack. Titanium hydrides are more clearly discernable. Mag. 400X. 5.2 Process Unit PFD’s Simplified process flow diagrams for several process units commonly found in many refineries are shown in this section. The PFD’s are highlighted to show some of the areas within the unit where many of the primary damage mechanisms can be found. The reader should be advised that this is not intended to be an all inclusive list of the damage mechanisms but should serve as a starting point for some of the major considerations. The process flow diagrams included in this section are listed below. A key to the Damage Mechanisms used on the PFD’s is shown in Table 5-4. 5.2.1 Crude Unit / Vacuum: See Figure 5-65. 5.2.2 Delayed Coker: See Figure 5-66. 5.2.3 Fluid Catalytic Cracking: See Figure 5-67. 5.2.4 FCC Light Ends Recovery: See Figure 5-68. 5.2.5 Catalytic Reforming – CCR: See Figure 5-69. 5.2.6 Catalytic Reforming – Fixed Bed: See Figure 5-70. 5.2.7 Hydroprocessing Units – Hydrotreating, Hydrocracking: See Figure 5-71. 5.2.8 Sulfuric Acid Alkylation: See Figure 5-72. 5.2.9 HF Alkylation: See Figure 5-73. 5.2.10 Amine Treating: See Figure 5-74. 5.2.11 Sulfur Recovery: See Figure 5-75. 5.2.12 Sour Water Stripper: See Figure 5-76. 5.2.13 Isomerization: See Figure 5-77. 5.2.14 Hydrogen Reforming: See Figure 5-78 5.2.15 Visbreaker: See Figure 5-79. 5.2.16 Caustic Treating: See Figure 5-80. DM# Damage Mechanism DM# Damage Mechanism 1 Sulfidation 34 Softening (Spheroidization) 2 Wet H2S Damage (Blistering/HIC/SOHIC/SSC) 35 Reheat Cracking 3 Creep / Stress Rupture 36 Sulfuric Acid Corrosion 4 High temp H2/H2S Corrosion 37 Hydrofluoric Acid Corrosion 5 Polythionic Acid Cracking 38 Flue Gas Dew Point Corrosion 6 Naphthenic Acid Corrosion 39 Dissimilar Metal Weld (DMW) Cracking 7 Ammonium Bisulfide Corrosion 40 Hydrogen Stress Cracking in HF 8 Ammonium Chloride Corrosion 41 Dealloying (Dezincification/ Denickelification) 9 HCl Corrosion 42 CO2 Corrosion 10 High Temperature Hydrogen Attack 43 Corrosion Fatigue 11 Oxidation 44 Fuel Ash Corrosion 12 Thermal Fatigue 45 Amine Corrosion 13 Sour Water Corrosion (acidic) 46 Corrosion Under Insulation (CUI) 14 Refractory Degradation 47 Atmospheric Corrosion 15 Graphitization 48 Ammonia Stress Corrosion Cracking 16 Temper Embrittlement 49 Cooling Water Corrosion 17 Decarburization 50 Boiler Water / Condensate Corrosion 18 Caustic Cracking 51 Microbiologically Induced Corrosion (MIC) 19 Caustic Corrosion 52 Liquid Metal Embrittlement 20 Erosion / Erosion-Corrosion 53 Galvanic Corrosion 21 Carbonate SCC 54 Mechanical Fatigue 22 Amine Cracking 55 Nitriding 23 Chloride Stress Corrosion Cracking 56 Vibration-Induced Fatigue 24 Carburization 57 Titanium Hydriding 25 Hydrogen Embrittlement 58 Soil Corrosion 26 Steam Blanketing 59 Metal Dusting 27 Thermal Shock 60 Strain Aging 28 Cavitation 61 Sulfate Stress Corrosion Cracking 29 Graphitic Corrosion (see Dealloying) 62 Phosphoric Acid Corrosion 30 Short term Overheating – Stress Rupture 63 Phenol (carbolic acid) Corrosion 31 Brittle Fracture 64 Ethanol Stress Corrosion Cracking 32 Sigma Phase/ Chi Embrittlement 65 Oxygen-Enhanced Ignition and Combustion 33 885oF (475oC) Embrittlement 66 Organic Acid Corrosion Of Distillation Tower Overhead Systems"
   }
  }
 ]

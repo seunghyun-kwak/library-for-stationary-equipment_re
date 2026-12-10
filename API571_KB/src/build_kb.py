@@ -11,6 +11,7 @@ data/api571_sections.json (PDF 추출 원문) + src/kb_meta.py (한글 판별 �
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 
@@ -26,9 +27,20 @@ KB_OUT = os.path.join(ROOT, "data", "api571_kb.json")
 DOCS = os.path.join(ROOT, "docs")
 
 
+# 추출본 마지막 기구의 참고문헌 뒤에 부속서(ANNEX A 기술문의 안내·주문서 양식)가 붙어 있던 것을 끊는다
+_ANNEX = re.compile(r"\s*(This page intentionally left blank\.?\s*)?ANNEX\s+[A-Z]\b.*$", re.S | re.I)
+
+
+def _cut_annex(text: str) -> str:
+    return _ANNEX.sub("", text or "").rstrip()
+
+
 def load_sections() -> dict:
     with open(SECTIONS, encoding="utf-8") as f:
-        return {s["id"]: s for s in json.load(f)}
+        secs = json.load(f)
+    for s in secs:
+        s["references"] = _cut_annex(s.get("references", ""))
+    return {s["id"]: s for s in secs}
 
 
 def validate(meta: dict, sections: dict) -> None:
@@ -64,6 +76,18 @@ def validate(meta: dict, sections: dict) -> None:
         raise SystemExit("검증 실패:\n  " + "\n  ".join(errs))
 
 
+def _with_cmo(mats: list) -> list:
+    """탄소강(CS)과 Cr-Mo 저합금강(LAS)을 둘 다 대상으로 적은 기구는 C-0.5Mo 강(CMo)도 대상이다.
+
+    API 571 은 'carbon and low alloy steels' 로 묶어 적고 C-0.5Mo 는 그 사이에 든다. 메타에 CMo 를
+    기구마다 적지 않아 열교환기 A209-T1a 튜브가 보일러수 부식·CUI·가성 부식 등 30개 기구에서
+    '재질 불일치' 로 배제됐다(2026-11-23). CS 만, LAS 만 적은 기구(템퍼 취화 등)는 건드리지 않는다."""
+    if "CS" in mats and "LAS" in mats and "CMo" not in mats and "ALL" not in mats:
+        i = mats.index("CS") + 1
+        return list(mats[:i]) + ["CMo"] + list(mats[i:])
+    return list(mats)
+
+
 def build() -> list[dict]:
     sections = load_sections()
     validate(META, sections)
@@ -82,7 +106,7 @@ def build() -> list[dict]:
             "summary_ko": m["summary"],
 
             # 판별용 구조화 속성
-            "materials": m.get("mat", []),
+            "materials": _with_cmo(m.get("mat", [])),
             "materials_note": m.get("mat_note", ""),
             "equipment": m.get("eq", []),
             "fluids": m.get("fluid", []),

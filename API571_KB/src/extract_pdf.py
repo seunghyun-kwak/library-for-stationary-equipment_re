@@ -58,6 +58,8 @@ BARE = re.compile(r"^(4\.[2-5]\.\d{1,2}(?:\.\d{1,2})?|5\.1\.\d\.\d{1,2}(?:\.\d{1
 BULLET = re.compile(r"^([a-z]\)|\d{1,2}\)|\d{1,2}\.)\s*$")
 BULLET_START = re.compile(r"^([a-z]\)|\d{1,2}\)|\d{1,2}\.)\s+")
 FIGLINE = re.compile(r"^(Figure|Table)\s+[45AB]?-?\d", re.I)
+# 마지막 손상기구 뒤의 부속서(ANNEX A 기술문의 안내·주문서) — 참고문헌에 섞이지 않게 여기서 끊는다
+END_MARK = re.compile(r"^(ANNEX\s+[A-Z]\b|This page intentionally left blank)", re.I)
 
 
 def decrypt_with_acrobat(src: str) -> str:
@@ -169,6 +171,11 @@ def parse_sections(lines: list[str]) -> list[dict]:
     results = []
     for idx, (num, (start, title)) in enumerate(ordered):
         end = ordered[idx + 1][1][0] if idx + 1 < len(ordered) else len(lines)
+        if idx + 1 >= len(ordered):
+            for k in range(start + 1, len(lines)):
+                if END_MARK.match(lines[k].strip()):
+                    end = k
+                    break
         body = lines[start + 1:end]
 
         subs, cur, buf, j = {}, None, [], 0
