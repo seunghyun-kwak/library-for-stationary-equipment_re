@@ -12,7 +12,9 @@
   3. 조치 시급도는 규칙으로 판정하고 근거를 함께 출력한다.
 """
 import datetime
+import os
 import re
+import sys
 
 import codes as C
 import dm_screener as dm
@@ -127,6 +129,31 @@ def _first_sentence(text, limit=70):
         cut = s.rfind(" ", 0, limit)
         s = s[:cut if cut > 20 else limit].rstrip() + "…"
     return s
+
+
+def _load_weld_repair():
+    """NCR_Audit/src/weld_repair.py (표준·HTC Spec 조항 근거) — 같은 저장소 배치(앱은 core/ 아래)에서 찾는다.
+    없으면 용접 보수 항목만 빠지고 초안은 그대로 만든다."""
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "NCR_Audit", "src")
+    if os.path.isfile(os.path.join(src, "weld_repair.py")) and src not in sys.path:
+        sys.path.append(src)      # 뒤에 붙여 이 폴더의 같은 이름 모듈을 가리지 않는다
+    try:
+        import weld_repair
+        return weld_repair
+    except Exception:  # noqa: BLE001
+        return None
+
+
+WR = _load_weld_repair()
+
+
+def _weld_notes(inp, text, eq_codes):
+    if WR is None:
+        return []
+    c = {"title": "", "findings": text, "fluid": str(inp.get("service") or "")}
+    pipe = any(e.startswith("PIPING") for e in eq_codes)
+    return WR.weld_repair_notes(c, "PIPE" if pipe else (eq_codes[0] if eq_codes else ""))
 
 
 def build(inp, kb=None, top=3):
@@ -290,6 +317,11 @@ def build(inp, kb=None, top=3):
                  "균열 제거 Art. 3.4 / 교체)")
     a.append("  - 수리 용접 시 ASME Sec. IX 자격 절차서 적용, 수리 후 %s 로 확인"
              % (re.sub(r"\s+", " ", str(inp.get("nde") or "")).strip() or "적정 비파괴검사"))
+    wr = _weld_notes(inp, text, eq_codes)
+    if wr:
+        a.append("  - 용접 보수 시 확인 항목 (공법 확정은 작성자)")
+        for x in wr:
+            a.append("    · %s — %s %s" % (x["item"], x["cite"]["doc"], x["cite"]["clause"]))
 
     a.append("4. 재발 방지")
     prev = []
